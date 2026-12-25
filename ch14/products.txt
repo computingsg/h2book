@@ -1,0 +1,7 @@
+2041,Green tea,150
+3318,Prawn crackers,220
+1079,Oat biscuits,180
+2056,Soya milk,140
+4425,Raisins,120
+2069,Barley drink,130
+1079,Oat biscuits,190
