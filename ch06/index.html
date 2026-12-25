@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6: How does a program remember?</title>
+<meta name="description" content="Interactive practice with text files: predict what a program writes, and find the lines that break a format.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.lines{list-style:none;margin:12px 0;padding:0;counter-reset:n}
+.lines button{display:block;width:100%;text-align:left;font:15px/1.4 "JetBrains Mono",Consolas,monospace;margin:5px 0;overflow-wrap:anywhere}
+.lines button[aria-pressed=true]{border:2.5px solid var(--bad)}
+.lines p{margin:2px 0 10px 14px;font-size:15.5px}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 6</p>
+<h1>How does a program remember?</h1>
+<p>Text files. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#predict">Predict the file</a><a href="#lines">Find the broken lines</a><a href="#files">Files for the lab</a></nav>
+</div></header>
+<main>
+
+<section id="predict"><h2>Predict the file</h2>
+<p>Read the program, then type exactly what is in the file when it ends. Watch the mode, and look for every <span class="code">\n</span>.</p>
+<div class="panel two">
+<div><h3>names.txt before</h3><pre id="before"></pre><h3>The program</h3><pre id="prog"></pre></div>
+<div><h3><label for="after">names.txt after</label></h3><textarea id="after" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+<div class="bar" style="margin-top:10px"><button class="main" id="acheck">Check</button><button id="anew">New program</button></div>
+<p class="msg" id="amsg" aria-live="polite"></p></div>
+</div></section>
+
+<section id="lines"><h2>Find the broken lines</h2>
+<p>Each line should have the format <span class="code">title,name,days</span>, with a whole number of days and no extra spaces. Tap every line that breaks the format, and then check.</p>
+<div class="panel">
+<ol class="lines" id="list"></ol>
+<div class="bar"><button class="main" id="lcheck">Check</button><button id="lnew">New file</button></div>
+<p class="msg" id="lmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the lab</h2>
+<p>Download each file into the same folder as your notebook. Use <span class="code">shelf.txt</span> and <span class="code">requests.txt</span> for Lab 6, and <span class="code">marks.txt</span> and <span class="code">readings.txt</span> for the exam practice. The other files are for the examples in the chapter.</p>
+<div class="bar"><a class="ui" href="titles.txt" download>Download titles.txt</a><a class="ui" href="loans.txt" download>Download loans.txt</a><a class="ui" href="messy.txt" download>Download messy.txt</a><a class="ui" href="loan_file.py" download>Download loan_file.py</a><a class="ui" href="shelf.txt" download>Download shelf.txt</a><a class="ui" href="requests.txt" download>Download requests.txt</a><a class="ui" href="marks.txt" download>Download marks.txt</a><a class="ui" href="readings.txt" download>Download readings.txt</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Draft for review. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+
+/* ---------- 1. predict the file ---------- */
+let A;
+function aStart(){
+  const names=shuffle(['Mei','Raj','Siti','Bala','Nur','Wen','Farid','Hana']),start=names.splice(0,2);
+  const blocks=[pick(['w','a']),pick(['a','a','w'])].map(mode=>({mode,writes:names.splice(0,1+rnd(2)).map(n=>n+(rnd(3)?'\n':''))}));
+  let text=start.map(n=>n+'\n').join('');
+  for(const b of blocks){if(b.mode==='w') text='';text+=b.writes.join('')}
+  A={blocks,text};
+  $('before').textContent=start.join('\n');
+  $('prog').textContent=blocks.map(b=>`with open("names.txt", "${b.mode}") as file:\n`+b.writes.map(w=>`    file.write(${JSON.stringify(w)})`).join('\n')).join('\n\n');
+  $('after').value='';say('amsg',null,'');
+}
+function aCheck(){
+  const tidy=s=>s.replace(/\r/g,'').replace(/\n+$/,''),mine=tidy($('after').value),right=tidy(A.text);
+  if(!mine){say('amsg',null,'Type the contents of the file first.');return}
+  if(mine===right){say('amsg',true,'Correct. '+(A.blocks.some(b=>b.mode==='w')?'Mode "w" starts with an empty file.':'Mode "a" keeps everything that was there.'));return}
+  const flat=s=>s.replace(/\s/g,'');
+  say('amsg',false,flat(mine)===flat(right)?'The names are right, but the lines are not. A new line starts only after \\n, and spaces count.':A.blocks.some(b=>b.mode==='w')?'Not yet. What happens to the old contents when a file is opened with "w"?':'Not yet. Mode "a" keeps the old contents, and adds at the end.');
+}
+$('acheck').onclick=aCheck;$('anew').onclick=aStart;
+
+/* ---------- 2. find the broken lines ---------- */
+const TITLES=['Star Maps','Night Train','Coral Reef','Frog Pond','Tiger Moon','Lost City','Wild Orchids','Paper Boats'],PEOPLE=['Aisyah','Mr Tan','Devi','Farid','Mei','Arjun','Siti','Wen'];
+const BREAK=[
+  (t,p,d)=>[`${t},${p}`,'The number of days is missing.'],
+  (t,p,d)=>[`${t},${d}`,'The name is missing.'],
+  (t,p,d)=>[`${t},${p},${pick(['five','ten','two'])}`,'The number of days is a word, so int() fails.'],
+  (t,p,d)=>[`${t};${p};${d}`,'The separator is a semicolon, so split(",") gives one field.'],
+  (t,p,d)=>[`${p},${t},${d}`,'The name and the title are in the wrong order. A program cannot notice this, but a person can.'],
+  (t,p,d)=>[`Red, White and Blue,${p},${d}`,'The comma in the title makes a fourth field.'],
+  (t,p,d)=>[`${t},${p},${d}.5`,'The number of days is not a whole number.']];
+let L;
+function lStart(){
+  const t=shuffle([...TITLES]),p=shuffle([...PEOPLE]),k=2+rnd(3),bad=shuffle([...BREAK]).slice(0,k);
+  L=shuffle(t.slice(0,7).map((x,i)=>{const d=1+rnd(28),[line,why]=i<k?bad[i](x,p[i],d):[`${x},${p[i]},${d}`,''];return {line,why}}));
+  L.forEach(x=>x.on=false);say('lmsg',null,'');lShow(false);
+}
+function lShow(done){
+  $('list').replaceChildren(...L.map(x=>{
+    const li=document.createElement('li'),b=document.createElement('button');b.textContent=x.line;b.setAttribute('aria-pressed',x.on);
+    b.onclick=()=>{x.on=!x.on;b.setAttribute('aria-pressed',x.on);li.querySelector('p')?.remove()};li.append(b);
+    if(done&&(x.on||x.why)){const p=document.createElement('p'),ok=x.on&&x.why;p.className=ok?'good':'no';p.textContent=ok?x.why:x.on?'This line follows the format.':'';if(p.textContent) li.append(p)}
+    return li}));
+}
+function lCheck(){
+  const missed=L.filter(x=>x.why&&!x.on).length,wrong=L.filter(x=>x.on&&!x.why).length;lShow(true);
+  say('lmsg',!missed&&!wrong,!missed&&!wrong?'Correct. You found every broken line.':[missed?`${missed} broken line${missed>1?'s are':' is'} still hidden.`:'',wrong?`${wrong} of your lines follow${wrong>1?'':'s'} the format.`:''].filter(Boolean).join(' '));
+}
+$('lcheck').onclick=lCheck;$('lnew').onclick=lStart;
+
+aStart();lStart();
+</script>
+</body>
+</html>
