@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1: How do we turn a problem into steps?</title>
+<meta name="description" content="Interactive practice with algorithms: put steps in order, compare three kinds of loops, and find a light bag with a balance.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 10px;min-height:120px}
+.line.bad{border-color:var(--bad);border-width:2.5px}
+.bags{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;align-items:center}
+.bag{min-width:52px;height:52px;font-weight:600;background:#F3E3C4;color:#1B2A4B;border:2px solid #8A6A2F;border-radius:8px 8px 14px 14px}
+.bag.out{background:var(--soft);color:var(--mute);border-style:dashed}
+.pans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.pan{border:2px solid var(--ink);border-radius:6px 6px 22px 22px;padding:10px 12px;min-height:112px;position:relative;transition:transform .25s}
+.pan.up{transform:translateY(-8px)}.pan.down{transform:translateY(8px)}
+@media(prefers-reduced-motion:reduce){.pan{transition:none}}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:4px}.bag{min-width:46px;height:46px;padding:0}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 1</p>
+<h1>How do we turn a problem into steps?</h1>
+<p>Algorithms and problem solving. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#order">Put the steps in order</a><a href="#loops">One job, three loops</a><a href="#light">The light bag</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="order"><h2>Put the steps in order</h2>
+<p>Tap the steps in the right order to build the algorithm. Tap a step in your algorithm to take it out again. The indentation is a clue.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Algorithm"></div>
+<p id="pask"></p>
+<div class="two">
+<div><h3>Steps</h3><div id="pleft"></div></div>
+<div><h3>Your algorithm</h3><div class="slotbox" id="pright"></div></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="pcheck">Check</button><button id="preset">Start again</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="loops"><h2>One job, three loops</h2>
+<p>The job is to add up the weights of some bags. The book uses <span class="code">FOR</span> and <span class="code">WHILE</span>. Many languages have a third kind of loop, which tests its condition at the <em>end</em>. Python does not have one, but you may meet it as <span class="code">REPEAT</span> in pseudocode. Switch the loop. What changes, and what does not?</p>
+<div class="panel">
+<div class="bar" id="ltog" role="group" aria-label="Loop"></div>
+<div class="bar" id="ntog" role="group" aria-label="Number of bags" style="margin-top:10px"></div>
+<pre id="lcode"></pre>
+<div class="scroll"><table><thead><tr><th>Round</th><th>i</th><th>weight</th><th>total</th></tr></thead><tbody id="ltab"></tbody></table></div>
+<p class="ui" id="lout" aria-live="polite"></p>
+<div class="two">
+<div><h3>Always true</h3><ul><li>The total starts at 0, before the loop.</li><li>The same two steps repeat: read a weight, and add it.</li><li>Something must end the loop.</li><li>The answer comes after the loop.</li></ul></div>
+<div><h3>Depends on the loop</h3><ul id="ldiff"></ul></div>
+</div>
+</div>
+<h3>Carry the idea further</h3>
+<p>Java has a loop that the book does not use. Its steps come first, and it then goes round again <em>while</em> a condition is true:</p>
+<pre>do {
+    // steps
+} while (condition);</pre>
+<div class="panel">
+<p class="ui" id="fact" style="margin-top:0"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="light"><h2>The light bag</h2>
+<p>One of nine bags is lighter than the others. Tap a bag to move it to the left pan, then to the right pan, and then back to the table. Find the light bag, and be <em>sure</em> of it, in as few weighings as you can.</p>
+<div class="panel">
+<div class="bar" id="mtog" role="group" aria-label="Luck"></div>
+<h3 style="margin-top:14px">On the table</h3>
+<div class="bags" id="table"></div>
+<div class="pans"><div class="pan" id="pl"><h3>Left pan</h3><div class="bags" id="left"></div></div><div class="pan" id="pr"><h3>Right pan</h3><div class="bags" id="right"></div></div></div>
+<div class="bar"><button id="weigh">Weigh</button><button id="clear">Empty the pans</button><button id="bnew">New bags</button></div>
+<p class="msg" id="bmsg" aria-live="polite"></p>
+<ol id="blog"></ol>
+<div class="bar"><label for="pick">The light bag is</label><select id="pick"></select><button id="name">I am sure</button></div>
+</div>
+<p>With <strong>Worst luck</strong>, the balance always gives the least helpful answer that is still possible. This shows the worst case of your algorithm.</p>
+</section>
+
+<section id="files"><h2>Files for the lab</h2>
+<p><span class="code">served.py</span> is the program for Task 5 of Lab 1. Download it, or copy it into a cell in JupyterLab.</p>
+<div class="bar"><a class="ui" href="served.py" download>Download served.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+/* ---------- 1. steps in order: each rule says that one line must come before another ---------- */
+const PUZ={
+ total:{name:'Four bags',ask:'Add up the weights of four bags.',
+  lines:['total = 0','FOR i = 1 TO 4','    INPUT weight','    total = total + weight','NEXT i','OUTPUT total'],
+  rules:[[0,1,'The total must be 0 before the loop starts, not inside it or after it.'],[1,2,'The indented steps belong inside the loop.'],[1,3,'The indented steps belong inside the loop.'],[2,3,'You cannot add a weight before you have read it.'],[2,4,'The indented steps belong inside the loop.'],[3,4,'The indented steps belong inside the loop.'],[4,5,'The total is complete only after the loop.']]},
+ serve:{name:'Sharing rice',ask:'Give people what they need from 20 kg of rice, until somebody asks for more than is left.',
+  lines:['stock = 20','served = 0','INPUT need','WHILE need <= stock','    stock = stock - need','    served = served + 1','    INPUT need','ENDWHILE','OUTPUT served, stock'],
+  rules:[[0,3,'The condition uses the stock, so the stock needs a value first.'],[1,3,'The count must be 0 before the loop starts.'],[2,3,'The condition uses the need, so the first need must be read before the loop.'],[3,4,'The indented steps belong inside the loop.'],[3,5,'The indented steps belong inside the loop.'],[3,6,'The indented steps belong inside the loop.'],[4,6,'Take away this need before you read the next one, or you lose it.'],[4,7,'The indented steps belong inside the loop.'],[5,7,'The indented steps belong inside the loop.'],[6,7,'The indented steps belong inside the loop.'],[7,8,'The results are ready only after the loop.']]},
+ heavy:{name:'Heaviest bag',ask:'Find the weight of the heaviest of n bags. The user types n first, and then the weights.',
+  lines:['INPUT n','INPUT weight','heaviest = weight','FOR i = 2 TO n','    INPUT weight','    IF weight > heaviest THEN','        heaviest = weight','    ENDIF','NEXT i','OUTPUT heaviest'],
+  rules:[[0,1,'The user types n first, so read n before the first weight.'],[1,2,'Read the first weight before you store it as the heaviest so far.'],[2,3,'The loop needs a heaviest weight to compare with, so set it first.'],[3,4,'The indented steps belong inside the loop.'],[4,5,'Read the next weight before you compare it.'],[5,6,'The weight is stored only if the condition is true, so this step goes inside the IF.'],[6,7,'The step that is indented twice goes inside the IF.'],[7,8,'The IF block belongs inside the loop.'],[8,9,'You know the heaviest only after the loop.']]}};
+let P={k:'total'};
+function pStart(k){P={k:k||P.k,put:[]};const n=PUZ[P.k].lines.length,o=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));P.mix=o;say('pmsg',null,'');pShow()}
+function pShow(bad=[]){
+  const z=PUZ[P.k];toggle('ptog',Object.entries(PUZ).map(([k,v])=>[k,v.name]),P.k,pStart);$('pask').textContent=z.ask;
+  const mk=(i,f)=>{const b=el('button','line'+(bad.includes(i)?' bad':''),z.lines[i]);b.onclick=()=>{f(i);say('pmsg',null,'');pShow()};return b};
+  $('pleft').replaceChildren(...P.mix.filter(i=>!P.put.includes(i)).map(i=>mk(i,x=>P.put.push(x))));
+  $('pright').replaceChildren(...P.put.map(i=>mk(i,x=>P.put.splice(P.put.indexOf(x),1))));
+}
+$('preset').onclick=()=>pStart();
+$('pcheck').onclick=()=>{
+  const z=PUZ[P.k];if(P.put.length<z.lines.length){say('pmsg',false,`Use all the steps first. ${plural(z.lines.length-P.put.length,'step')} left.`);return}
+  const r=z.rules.find(([a,b])=>P.put.indexOf(a)>P.put.indexOf(b));
+  if(r){say('pmsg',false,r[2]);pShow([r[0],r[1]]);return}
+  say('pmsg',true,P.put.every((v,i)=>v===i)?'Correct. The algorithm works.':'Correct. Your order is a little different from the one in the book, but it works just as well.');
+};
+pStart();
+
+/* ---------- 2. three loops ---------- */
+const W=[4,7,5,6];
+const LOOP={
+ FOR:{code:['total = 0','FOR i = 1 TO n','    INPUT weight','    total = total + weight','NEXT i','OUTPUT total'],
+  diff:['The loop counts for you, so i changes by itself.','It is best when you know the number of rounds before you start.','With 0 bags, the steps never run.']},
+ WHILE:{code:['total = 0','i = 1','WHILE i <= n','    INPUT weight','    total = total + weight','    i = i + 1','ENDWHILE','OUTPUT total'],
+  diff:['The condition is tested before each round.','It goes on while the condition is true.','You must change i yourself.','With 0 bags, the steps never run.']},
+ REPEAT:{code:['total = 0','i = 1','REPEAT','    INPUT weight','    total = total + weight','    i = i + 1','UNTIL i > n','OUTPUT total'],
+  diff:['The condition is tested after each round.','It goes on until the condition is true.','You must change i yourself.','With 0 bags, the steps still run once.']}};
+let L={k:'FOR',n:4};
+function lRun(k,n){
+  const rows=[];let total=0,i=1;
+  const step=()=>{const w=i<=n?W[i-1]:null;if(w!==null)total+=w;rows.push([rows.length+1,i,w,w===null?null:total])};
+  if(k==='REPEAT'){do{step();i++}while(!(i>n))}else while(i<=n){step();i++}
+  return {rows,total};
+}
+function lShow(){
+  toggle('ltog',Object.keys(LOOP).map(k=>[k,k]),L.k,k=>{L.k=k;lShow()});
+  toggle('ntog',[[4,'4 bags'],[1,'1 bag'],[0,'0 bags']],L.n,n=>{L.n=n;lShow()});
+  $('lcode').textContent=LOOP[L.k].code.join('\n');
+  const {rows,total}=lRun(L.k,L.n);
+  $('ltab').replaceChildren(...rows.map(r=>{const t=el('tr');r.forEach(v=>t.append(el('td','',v===null?'?':v)));return t}));
+  const stuck=rows.some(r=>r[2]===null);
+  $('lout').textContent=stuck?'With 0 bags, this loop still asks for a weight, but there is no bag to weigh. The algorithm is wrong for n = 0.':rows.length?`${plural(rows.length,'round')}. Output: ${total}`:'No rounds. Output: 0, which is correct for 0 bags.';
+  $('ldiff').replaceChildren(...LOOP[L.k].diff.map(x=>el('li','',x)));
+}
+lShow();
+const FACTS=[
+ ['The steps always run at least once.',true,'The condition comes after the steps, as it does in REPEAT.'],
+ ['The loop stops as soon as the condition is true.',false,'It goes on while the condition is true, and stops when it is false. REPEAT is the other way round.'],
+ ['If the steps can never make the condition false, a loop that goes round once may never stop.',true,'Every loop needs something that ends it.'],
+ ['You must know the number of rounds before the loop starts.',false,'Only FOR needs this. A condition can depend on what happens inside the loop.'],
+ ['To add up weights, you must set the total to 0 before the loop.',true,'This belongs to the job, and not to the kind of loop.'],
+ ['A WHILE loop could do the same job.',true,'Write the steps once before a WHILE loop that repeats them. The three building blocks are enough for every algorithm.'],
+ ['It is safe for a list that may be empty.',false,'The steps run once even when there is nothing to do. Test for an empty list first.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 3. the light bag: "maybe" holds the bags that could still be the light one ---------- */
+let B={mode:'real'};
+function bStart(mode){B={mode:mode||B.mode,where:Array(9).fill(0),maybe:new Set([...Array(9).keys()]),light:rnd(9),log:[],over:false,tilt:0};say('bmsg',null,'');bShow()}
+const on=p=>B.where.flatMap((w,i)=>w===p?[i]:[]);
+const names=a=>a.map(i=>i+1).join(', ');
+function bShow(){
+  toggle('mtog',[['real','Ordinary luck'],['worst','Worst luck']],B.mode,bStart);
+  [['table',0],['left',1],['right',2]].forEach(([id,p])=>$(id).replaceChildren(...on(p).map(i=>{
+    const b=el('button','bag',i+1);b.setAttribute('aria-label',`Bag ${i+1}, ${['on the table','on the left pan','on the right pan'][p]}`);b.disabled=B.over;
+    b.onclick=()=>{B.where[i]=(p+1)%3;B.tilt=0;bShow();const f=[...document.querySelectorAll('.bag')].find(x=>x.textContent===String(i+1));if(f)f.focus()};return b})));
+  $('pl').className='pan'+(B.tilt===1?' up':B.tilt===2?' down':'');$('pr').className='pan'+(B.tilt===2?' up':B.tilt===1?' down':'');
+  $('blog').replaceChildren(...B.log.map(x=>el('li','',x)));
+  $('weigh').disabled=$('name').disabled=B.over;
+  const s=$('pick').value;$('pick').replaceChildren(...[...Array(9).keys()].map(i=>{const o=el('option','','Bag '+(i+1));o.value=i;return o}));if(s)$('pick').value=s;
+}
+$('weigh').onclick=()=>{
+  const l=on(1),r=on(2);
+  if(!l.length||l.length!==r.length){say('bmsg',false,!l.length&&!r.length?'Put some bags on the pans first.':'Put the same number of bags on each side. Otherwise the side with more bags simply goes down, and you learn very little.');return}
+  /* possible answers: 1 = left is lighter, 2 = right is lighter, 0 = equal */
+  const left=[1,2,0].map(a=>[a,[...B.maybe].filter(i=>B.where[i]===a)]);
+  let ans;
+  if(B.mode==='real')ans=B.where[B.light];
+  else ans=left.reduce((x,y)=>y[1].length>x[1].length?y:x)[0];
+  B.maybe=new Set(left.find(x=>x[0]===ans)[1]);B.tilt=ans;
+  const t=ans===0?'The pans are equal.':`The ${ans===1?'left':'right'} pan is lighter.`;
+  B.log.push(`${names(l)} against ${names(r)}. ${t}`);say('bmsg',null,t);bShow();
+};
+$('clear').onclick=()=>{if(B.over)return;B.where.fill(0);B.tilt=0;bShow()};
+$('bnew').onclick=()=>bStart();
+$('name').onclick=()=>{
+  const g=+$('pick').value,n=B.log.length,m=[...B.maybe].sort((a,b)=>a-b);
+  if(!B.maybe.has(g)){say('bmsg',false,`It cannot be bag ${g+1}. Look again at your weighings.`);return}
+  if(m.length>1){say('bmsg',false,`It could be bag ${g+1}, but you cannot be sure yet. It could also be ${m.length>3?`one of ${m.length-1} other bags`:'bag '+m.filter(i=>i!==g).map(i=>i+1).join(' or bag ')}.`);return}
+  B.over=true;
+  const w=B.mode==='worst';
+  say('bmsg',true,`Bag ${g+1} is the light one, and you proved it in ${plural(n,'weighing')}. `+(n===1?'That was lucky. Would the same algorithm always be so quick? Try Worst luck.':n===2?(w?'Even with the worst luck, 2 is enough. No algorithm can do better in the worst case.':'Well done. Does your algorithm always take 2? Try Worst luck.'):'It can always be done in 2. How many bags can one weighing rule out?'));bShow();
+};
+bStart();
+</script>
+</body>
+</html>
