@@ -1,0 +1,3 @@
+S1,Punggol Park,12
+S2,Bedok Jetty,8
+S3,Jurong Lake,10

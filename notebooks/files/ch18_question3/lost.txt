@@ -1,0 +1,5 @@
+L1;Kind=umbrella;Colour=red;Handle=wood
+L2;Kind=phone;Colour=black;Case=leather
+L3;Kind=umbrella;Colour=blue
+L4;Kind=book;Title=Star Maps;Language=English
+L5;Kind=bag;Colour=black;Size=small;Brand=none

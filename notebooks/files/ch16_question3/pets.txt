@@ -1,0 +1,6 @@
+VisitNo,PetID,PetName,Kind,VetID,VetName
+1,K1,Mochi,cat,V1,Dr Ong
+2,K2,Bingo,dog,V2,Dr Rajan
+3,K1,Mochi,cat,V2,Dr Rajan
+4,K3,Mochi,rabbit,V1,Dr Ong
+5,K2,Bingo,dog,V1,Dr Wong

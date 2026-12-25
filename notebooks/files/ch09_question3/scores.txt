@@ -1,0 +1,9 @@
+Satay House,4
+Nasi Lemak Corner,5
+Satay House,3
+Prata Place,4
+Nasi Lemak Corner,4
+Prata Place,9
+Satay House,5
+Prata Place,2
+Nasi Lemak Corner,5

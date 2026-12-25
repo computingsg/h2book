@@ -1,0 +1,8 @@
+2,7,water
+3,9,water
+1,5,water
+4,8,water
+7,3,wait
+8,6,wait
+6,2,wait
+9,4,wait

@@ -1,0 +1,6 @@
+adult,Clara,0
+child,Jun Hao,9
+group,Class 5B,12
+child,Kavya,3
+adult,Farid,0
+group,Tan family,5

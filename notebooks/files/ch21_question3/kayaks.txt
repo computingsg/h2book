@@ -1,0 +1,6 @@
+K01,Otter,1,Pasir Ris
+K02,Heron,2,Pasir Ris
+K03,Gecko,1,Changi
+K04,Tern,2,Sembawang
+K05,Dugong,3,Pasir Ris
+K06,Mullet,2,Changi

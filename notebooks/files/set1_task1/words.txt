@@ -1,0 +1,8 @@
+packet,a small piece of a message with a header
+array,values of one type in numbered places
+stack,a structure where the last one in is the first one out
+key,a value that identifies a record
+queue,a structure where the first one in is the first one out
+node,one element of a tree or a linked list
+branch,a way from one node to the next
+key,a value that identifies one record
