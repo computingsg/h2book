@@ -4,16 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 14: Can we find it in one step?</title>
-<meta name="description" content="Interactive practice with hash tables: place keys with chaining, linear probing and quadratic probing, and test a hash function until it breaks.">
+<meta name="description" content="Interactive practice with hash tables: place keys with chaining, linear probing and quadratic probing, compare three probing rules on the same keys, and test a hash function until it breaks.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.probe{border-collapse:collapse;width:100%;font:15px "JetBrains Mono",Consolas,monospace}
+.probe th{font:600 14px Poppins,system-ui,sans-serif;text-align:left}
+button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.probe th,.probe td{padding:5px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cells{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:14px 0}
+.cells div{border:2px solid var(--line);border-radius:6px;text-align:center;padding:3px 0 6px;font:15px "JetBrains Mono",Consolas,monospace;min-height:50px;box-sizing:border-box}
+.cells small{display:block;font-size:12px;opacity:.75}
+.cells .try{border-color:#C98A00;border-style:dashed}
+.cells .hit{border-color:#C98A00;background:#FFF6DF;color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+@media(max-width:600px){.two{grid-template-columns:1fr}.cells{grid-template-columns:repeat(6,1fr)}}
+</style>
 </head>
 <body>
 <header><div>
 <p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 14</p>
 <h1>Can we find it in one step?</h1>
 <p>Hash tables. Practise here, then go back to the book.</p>
-<nav aria-label="On this page"><a href="#place">Place the keys</a><a href="#break">Break the hash function</a><a href="#files">Files for the lab</a></nav>
+<nav aria-label="On this page"><a href="#place">Place the keys</a><a href="#same">One idea, many rules</a><a href="#break">Break the hash function</a><a href="#files">Files for the lab</a></nav>
 </div></header>
 <main>
 
@@ -24,6 +37,28 @@
 <p class="ui" id="ask"></p>
 <div class="slots" id="slots"></div>
 <p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="same"><h2>One idea, many rules</h2>
+<p>This table has 11 slots, and the hash function is key MOD 11. The keys are stored in the order shown. Switch the rule for collisions. What changes, and what stays the same?</p>
+<div class="panel">
+<div class="bar" id="rules" role="group" aria-label="Rule for collisions"></div>
+<p class="ui" id="rtext" aria-live="polite"></p>
+<table class="probe"><thead><tr><th>Key</th><th>Hash value</th><th>Slots tried</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="cells" id="cells" role="img"></div>
+<div class="bar"><label for="look">Search for</label><select id="look"></select><button id="rnew">New keys</button></div>
+<p class="ui" id="ltext" aria-live="polite"></p>
+<div class="two">
+<div><h3>Always true</h3><ul><li>The first slot to try is the hash value.</li><li>If a slot is full, the rule gives the next one to try.</li><li>A search follows the same path as the insertion, until it finds the key or an empty slot.</li></ul></div>
+<div><h3>Depends on the rule</h3><ul id="rdiff"></ul></div>
+</div>
+</div>
+<h3>Carry the idea further</h3>
+<p>Here is a rule that is not in the book. In the same table, attempt <i>i</i> looks at slot (hash value + 3 × <i>i</i>) MOD 11, so each attempt is 3 slots further on. Which facts are true?</p>
+<div class="panel">
+<p class="ui" id="fact" style="margin-top:0"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next fact</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
 </div></section>
 
 <section id="break"><h2>Break the hash function</h2>
@@ -87,7 +122,51 @@ function pTap(i){
 }
 $('plan').onchange=()=>pStart(false);$('pnew').onclick=()=>pStart(true);
 
-/* ---------- 2. break the function ---------- */
+/* ---------- 2. one idea, many rules ---------- */
+const N=11,step=k=>7-k%7;
+const RULE={
+  l:{name:'Linear probing',at:(k,i)=>(k%N+i)%N,text:'Attempt i looks at slot (hash value + i) MOD 11: the next slot, then the next.'},
+  q:{name:'Quadratic probing',at:(k,i)=>(k%N+i*i)%N,text:'Attempt i looks at slot (hash value + i × i) MOD 11: 1, 4, 9 and 16 slots away.'},
+  d:{name:'Double hashing',at:(k,i)=>(k%N+i*step(k))%N,text:'Attempt i looks at slot (hash value + i × step) MOD 11, where step = 7 − (key MOD 7).'}};
+function fill(rule,keys){ // the slots tried for each key, or null if a key finds no slot
+  const table=Array(N).fill(null),paths=[];
+  for(const k of keys){const seen=[];let ok=false;for(let i=0;i<N&&!ok;i++){const s=RULE[rule].at(k,i);seen.push(s);if(table[s]===null){table[s]=k;ok=true}}if(!ok)return null;paths.push(seen)}
+  return {table,paths};
+}
+function rKeys(){ // seven keys: at least three share a hash value, and every rule can store them all
+  for(;;){const s=new Set();while(s.size<7)s.add(10+Math.floor(Math.random()*90));const k=[...s],c=Array(N).fill(0);k.forEach(x=>c[x%N]++);
+    if(Math.max(...c)>=3&&Object.keys(RULE).every(r=>fill(r,k)))return k}
+}
+let R={keys:[71,49,60,38,17,28],rule:'l',look:38};
+function rShow(){
+  const {table,paths}=fill(R.rule,R.keys),rule=RULE[R.rule];
+  $('rules').replaceChildren(...Object.keys(RULE).map(r=>{const b=document.createElement('button');b.textContent=RULE[r].name;b.setAttribute('aria-pressed',r===R.rule);b.onclick=()=>{R.rule=r;rShow();$('rules').querySelector('[aria-pressed=true]').focus()};return b}));
+  $('rtext').textContent=rule.text;
+  $('rows').replaceChildren(...R.keys.map((k,i)=>{const tr=document.createElement('tr');[k,k%N,paths[i].join(' → ')+(R.rule==='d'&&paths[i].length>1?` (step ${step(k)})`:'')].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});return tr}));
+  const path=paths[R.keys.indexOf(R.look)],end=path[path.length-1];
+  $('cells').replaceChildren(...table.map((k,i)=>{const d=document.createElement('div'),n=document.createElement('small');n.textContent=i;d.className=i===end?'hit':path.includes(i)?'try':'';d.append(n,k===null?'':String(k));return d}));
+  $('cells').setAttribute('aria-label','Slots 0 to 10: '+table.map(k=>k===null?'empty':k).join(', '));
+  $('look').replaceChildren(...R.keys.map(k=>{const o=document.createElement('option');o.value=o.textContent=k;o.selected=k===R.look;return o}));
+  $('ltext').textContent=`To find ${R.look}, look in slot${path.length>1?'s':''} ${path.join(', ')}. This is the path that it took when it was stored.`;
+  const total=paths.reduce((t,x)=>t+x.length,0),li=x=>{const e=document.createElement('li');e.textContent=x;return e};
+  $('rdiff').replaceChildren(...[`Where the keys end up: ${table.map((k,i)=>k===null?null:`${k} in slot ${i}`).filter(Boolean).join(', ')}.`,`The work: ${total} slots tried to store ${R.keys.length} keys.`,R.rule==='d'?'Keys with the same hash value usually follow different paths.':'Keys with the same hash value follow the same path.'].map(li));
+}
+$('look').onchange=e=>{R.look=Number(e.target.value);rShow()};
+$('rnew').onclick=()=>{R.keys=rKeys();const n=fill('l',R.keys).paths.map(p=>p.length);R.look=R.keys[n.indexOf(Math.max(...n))];rShow()};
+
+const FACTS=[
+ ['The new rule changes the hash value of a key.',false,'The hash value is still key MOD 11. The rule matters only after a collision.'],
+ ['A search must use the new rule too.',true,'A search has to follow the path that the key took when it was stored.'],
+ ['Two keys with the same hash value follow the same path.',true,'Every key moves 3 slots at a time, so the same start gives the same path.'],
+ ['When a key is deleted, its slot can simply be marked as empty.',false,'A search would stop there, and miss keys that are further along the path. The slot needs a special mark.'],
+ ['The rule can reach every slot of the table.',true,'Steps of 3 visit all 11 slots before they come back to the start.'],
+ ['With this rule, the table can hold 12 keys.',false,'There are 11 slots, and each holds one key. No probing rule can change that.']];
+let fi=Math.floor(Math.random()*FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};
+
+/* ---------- 3. break the function ---------- */
 const FN={a:k=>k%10,b:k=>Math.floor(k/1000),c:k=>[...String(k)].reduce((t,d)=>t+ +d,0)%10};
 const SETS={run:()=>Array.from({length:100},(_,i)=>1000+i),tens:()=>Array.from({length:100},(_,i)=>1000+10*i),
   random:()=>{const s=new Set();while(s.size<100)s.add(1000+Math.floor(Math.random()*9000));return [...s]}};
@@ -107,7 +186,7 @@ function bShow(){
 document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{$('keys').value=SETS[b.dataset.set]().join(', ');bShow()});
 $('fn').onchange=bShow;$('keys').oninput=bShow;
 
-pStart(true);$('keys').value=SETS.run().join(', ');bShow();
+pStart(true);rShow();fShow();$('keys').value=SETS.run().join(', ');bShow();
 </script>
 </body>
 </html>
