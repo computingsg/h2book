@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 18: When is a table the wrong shape?</title>
+<meta name="description" content="Put the same data into tables, documents and a key-value store, share it between servers, and choose SQL or NoSQL for ten clients.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+.shape{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}.shape>div{max-width:100%;min-width:0}.shape .scroll table{min-width:0}
+.null{color:#8E0820}.doc{background:#fff;border:1.5px solid #C9CED8;border-radius:6px;padding:10px 12px;font:14px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#1B2A4B}
+.doc.on{border-color:#E50A2A;background:#FDECEE}.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+.srv>div{background:#fff;border:1.5px solid #1F5FA9;border-radius:6px;padding:10px 12px;font:15px/1.6 Poppins,sans-serif}.srv b{display:block}.srv .big{font-size:34px;font-weight:600;line-height:1.3}
+.moved{color:#8E0820;font-weight:600}select{max-width:100%}input.num{width:88px;font:16px Poppins,sans-serif;padding:9px 10px;border:1.5px solid var(--ink);border-radius:6px}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 18</p>
+<h1>When is a table the wrong shape?</h1>
+<p>SQL and NoSQL. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#shape">Three shapes</a><a href="#share">Share the work</a><a href="#copy">Two copies</a><a href="#client">Ten clients</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="shape"><h2>The same data in three shapes</h2>
+<p>Four things from the flea market are stored in three ways. Choose a job and a shape. First say how many records you must read or change. Then look.</p>
+<div class="panel">
+<div class="bar"><label class="ui" for="job">Job</label><select id="job"></select></div>
+<div class="bar" id="stog" role="group" aria-label="Shape"></div>
+<div class="shape" id="sdata"></div>
+<p class="ui" id="sask"></p>
+<div class="bar"><input class="num" id="snum" type="number" min="0" max="20" aria-label="Number of records"><button id="scheck" class="main">Check</button><button id="sshow">Show me</button></div>
+<p class="msg" id="smsg" aria-live="polite"></p>
+<div class="two"><div><h3>Always true</h3><ul><li>The facts are the same.</li><li>Each job can be done.</li><li>Each thing has a key that finds it.</li></ul></div>
+<div><h3>Depends on the shape</h3><ul id="sdiff"></ul></div></div>
+<h3>Always true, or not?</h3><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="share"><h2>Share the work between servers</h2>
+<p>Twelve things are spread over several servers. A rule decides which server has which key. Change the rule and the number of servers.</p>
+<div class="panel">
+<div class="bar" id="rtog" role="group" aria-label="Rule"></div>
+<div class="bar"><button id="less">Remove a server</button><button id="more">Add a server</button></div>
+<p class="ui" id="rrule"></p><div class="srv" id="rsrv"></div><p class="ui" id="rmsg" aria-live="polite"></p>
+<h3>Where is it?</h3><p class="ui" id="wask"></p><div class="bar" id="wbtn"></div><p class="msg" id="wmsg" aria-live="polite"></p><div class="bar"><button id="wnext">Another key</button></div>
+</div></section>
+
+<section id="copy"><h2>Two copies, one truth?</h2>
+<p>Two servers have a copy of the same number. Change it, ask both servers, and then cut the network between them.</p>
+<div class="panel">
+<div class="bar" id="ctog" role="group" aria-label="Kind of consistency"></div>
+<div class="srv"><div><b>Server A</b><span class="big" id="ca">10</span></div><div><b>Server B</b><span class="big" id="cb">10</span></div><div><b>Network</b><span id="cn"></span></div></div>
+<div class="bar"><button id="cadd" class="main">Add 1 at server A</button><button id="cask">Ask server B</button><button id="cgo">Let time pass</button><button id="ccut">Cut the network</button></div>
+<p class="msg" id="cmsg" aria-live="polite"></p>
+<h3>Which one would you choose?</h3><p class="ui" id="uask"></p><div class="bar"><button id="uev">Eventual</button><button id="ust">At once</button><button id="unext">Next case</button></div><p class="msg" id="umsg" aria-live="polite"></p>
+</div></section>
+
+<section id="client"><h2>Ten clients want your advice</h2>
+<p>First choose the database that fits better. Then choose the strongest reason.</p>
+<div class="panel"><p class="ui" id="aask"></p>
+<div class="bar"><button id="asql">SQL</button><button id="ano">NoSQL</button></div>
+<div class="bar" id="awhy" role="group" aria-label="Reason"></div>
+<p class="msg" id="amsg" aria-live="polite"></p><div class="bar"><button id="anext">Next client</button></div><p class="ui" id="ascore"></p>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p>The first file is for Lab 18, and the second one for Question 3 of the exam practice.</p>
+<div class="bar"><a class="ui" href="things.json" download>Download things.json</a><a class="ui" href="lost.txt" download>Download lost.txt</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+/* ---------- 1. three shapes ---------- */
+const T={Item:[['ItemID','Kind','Price','SellerID','Strings','Light','Cups','Grip'],['M1','guitar',80,'S1',6,null,null,null],['M2','plant',12,'S1',null,'sun',null,null],['M3','teapot',25,'S2',null,null,4,null],['M4','racket',15,'S1',null,null,null,'G5']],
+ Extra:[['ItemID','Extra'],['M1','bag'],['M1','tuner']],Seller:[['SellerID','Name','Stall'],['S1','Mr Lee',12],['S2','Mdm Goh',7]]};
+const D=[['M1','{"Kind": "guitar", "Price": 80,\n "Strings": 6,\n "Extras": ["bag", "tuner"],\n "Seller": {"Name": "Mr Lee", "Stall": 12}}'],['M2','{"Kind": "plant", "Price": 12,\n "Light": "sun",\n "Seller": {"Name": "Mr Lee", "Stall": 12}}'],['M3','{"Kind": "teapot", "Price": 25,\n "Cups": 4,\n "Seller": {"Name": "Mdm Goh", "Stall": 7}}'],['M4','{"Kind": "racket", "Price": 15,\n "Grip": "G5",\n "Seller": {"Name": "Mr Lee", "Stall": 12}}']];
+const SHAPE={table:['Tables',['Facts about a seller are stored once.','A join puts the parts together.','A new field changes the schema of all things.']],doc:['Documents',['Each thing has its own fields.','All about one thing is in one place.','Facts about a seller are stored several times.']],kv:['Key-value',['The key finds the value at once.','The database cannot look inside the value.','Your program does all the searching.']]};
+// job: [text, question, {shape: [count, touched keys, explanation]}]
+const JOBS=[
+ ['Show everything about the guitar (M1), also its seller',{table:[4,['M1','M1bag','M1tuner','S1'],'One row of Item, two rows of Extra and one row of Seller. A join puts them together.'],doc:[1,['M1'],'One document has it all.'],kv:[1,['M1'],'The key M1 leads directly to the whole value.']}],
+ ['Mr Lee moves to stall 20',{table:[1,['S1'],'The stall is stored once, in the table Seller.'],doc:[3,['M1','M2','M4'],'The stall is in each of his three documents. If you forget one, the data disagrees with itself.'],kv:[3,['M1','M2','M4'],'Three values must change. And your program must first open all four to find them, because the database cannot look inside.']}],
+ ['The teapot (M3) is sold for less: change its price',{table:[1,['M3'],'One row of Item.'],doc:[1,['M3'],'One document. Here all shapes are equally good.'],kv:[1,['M3'],'One value. Your program reads it, changes the price and writes the whole value back.']}],
+ ['Find all things that cost less than $20 (there is no index)',{table:[4,['M1','M2','M3','M4'],'All four rows of Item are read. The database does it for you, with WHERE Price < 20.'],doc:[4,['M1','M2','M3','M4'],'All four documents are read. The database can do it, because it knows the fields inside.'],kv:[4,['M1','M2','M3','M4'],'All four values are read, but the database cannot help. Your program must fetch and open each one.']}]];
+let sk='table',sj=0,seen=false;
+$('job').replaceChildren(...JOBS.map((x,i)=>{const o=el('option','',x[0]);o.value=i;return o}));
+function sShow(){toggle('stog',Object.entries(SHAPE).map(([k,v])=>[k,v[0]]),sk,k=>{sk=k;seen=false;$('snum').value='';say('smsg',null,'');sShow()});
+  const on=seen?JOBS[sj][1][sk][1]:[],box=$('sdata');
+  if(sk==='table')box.replaceChildren(...Object.keys(T).map(n=>{const w=el('div'),s=el('div','scroll'),b=el('table'),h=el('tr'),th=el('thead'),tb=el('tbody');T[n][0].forEach(f=>h.append(el('th','',f)));th.append(h);
+    T[n].slice(1).forEach(r=>{const id=n==='Extra'?r[0]+r[1]:r[0],tr=el('tr',on.includes(id)?'hot':'');r.forEach(v=>tr.append(el('td',v===null?'null':'',v===null?'NULL':String(v))));tb.append(tr)});b.append(th,tb);s.append(b);w.append(el('p','tn',n),s);return w}));
+  else box.replaceChildren(...D.map(([k,v])=>{const w=el('div');w.append(el('p','tn',k),el('pre','doc'+(on.includes(k)?' on':''),sk==='doc'?v:'"'+v.replace(/\n ?/g,' ').replace(/"/g,"'")+'"'));return w}));
+  $('sdiff').replaceChildren(...SHAPE[sk][1].map(x=>el('li','',x)));$('sask').textContent=JOBS[sj][0]+'. '+[1,2].includes(sj)?'How many records must you change?':'How many records must you read?'}
+$('job').onchange=e=>{sj=+e.target.value;seen=false;$('snum').value='';say('smsg',null,'');sShow()};
+$('scheck').onclick=()=>{if($('snum').value===''){say('smsg',false,'Write a number first.');return}const [n,,why]=JOBS[sj][1][sk],ok=+$('snum').value===n;if(ok){seen=true;sShow()}say('smsg',ok,ok?'Correct. '+why:+$('snum').value<n?'Not yet. There are more. Look at every place where these facts are stored.':'Not yet. That is too many. Which records do you really need?')};
+$('sshow').onclick=()=>{seen=true;sShow();const [n,,why]=JOBS[sj][1][sk];say('smsg',null,`It is ${n}. ${why}`)};sShow();
+const FACTS=[
+ ['A shape that is good for one job is good for every job.',false,'Documents make reading one thing easy, but moving a seller hard. Choose the shape for the jobs that happen most.'],
+ ['If a fact is stored in several places, a change can make the data inconsistent.',true,'This is true for documents, for spreadsheets, and for tables that are not in 3NF.'],
+ ['A music service always shows a playlist as a whole. One document for each playlist can save joins.',true,'What is read together is stored together. It is the same idea as for the guitar.'],
+ ['A program that uses documents never has to check whether a field is there.',false,'Each document can have its own fields, so the program must expect that one is missing.'],
+ ['You can store documents and still give each one a unique key.',true,'All three shapes need a key that finds one thing.'],
+ ['A key-value store is a good choice if people search by any detail.',false,'It finds a value by its key only. A document store can search inside.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 2. shards ---------- */
+const KEYS=['kite','kettle','kimono','karaoke set','bag','book','bowl','mirror','map','racket','teapot','umbrella'];
+const code=k=>[...k].reduce((a,c)=>a+c.charCodeAt(0),0);
+const RULE={hash:['Hash of the key',(k,n)=>code(k)%n,n=>`Add the ASCII codes of all characters, and take the remainder after division by ${n}.`],
+ letter:['First letter',(k,n)=>Math.floor((k.charCodeAt(0)-97)*n/26),n=>'The alphabet is cut into '+n+' parts: '+Array.from({length:n},(_,s)=>{const l=[...'abcdefghijklmnopqrstuvwxyz'].filter(c=>Math.floor((c.charCodeAt(0)-97)*n/26)===s);return `${l[0]} to ${l[l.length-1]} on server ${s}`}).join(', ')+'.']};
+let rk='hash',rn=3,old=null;
+function rShow(){toggle('rtog',Object.entries(RULE).map(([k,v])=>[k,v[0]]),rk,k=>{rk=k;old=null;rShow()});const f=RULE[rk][1];$('rrule').textContent=RULE[rk][2](rn);let mv=0,mx=0;
+  $('rsrv').replaceChildren(...Array.from({length:rn},(_,s)=>{const w=el('div'),ks=KEYS.filter(k=>f(k,rn)===s);mx=Math.max(mx,ks.length);w.append(el('b','','Server '+s));if(!ks.length)w.append(el('div','','(empty)'));ks.forEach(k=>{const m=old&&f(k,old)!==s;if(m)mv++;w.append(el('div',m?'moved':'',k))});return w}));
+  $('rmsg').textContent=`The fullest server has ${mx} of ${KEYS.length} things.`+(old?` ${plural(mv,'thing')} had to move (red).`:'');$('less').disabled=rn<=2;$('more').disabled=rn>=5}
+$('more').onclick=()=>{old=rn;rn++;rShow()};$('less').onclick=()=>{old=rn;rn--;rShow()};rShow();
+let wk,wn;
+function wNew(){const L='ABCDEFGHJKLMNPQRSTUVWXYZ';wk=L[rnd(L.length)]+(1+rnd(9));wn=3+rnd(3);const a=wk.charCodeAt(0),b=wk.charCodeAt(1);$('wask').textContent=`The key is ${wk}, and there are ${wn} servers, 0 to ${wn-1}. The rule is the hash of the key. The ASCII codes are ${a} and ${b}. Which server has it?`;
+  $('wbtn').replaceChildren(...Array.from({length:wn},(_,s)=>{const x=el('button','','Server '+s);x.onclick=()=>{const ok=(a+b)%wn===s;say('wmsg',ok,ok?`Correct. ${a} + ${b} = ${a+b}, and ${a+b} MOD ${wn} = ${s}.`:`Not yet. Add the two codes, divide by ${wn}, and look at the remainder.`)};return x}));say('wmsg',null,'')}
+$('wnext').onclick=wNew;wNew();
+
+/* ---------- 3. two copies ---------- */
+const CONS={ev:'Eventual consistency',st:'Correct at once'};let cs='ev',A=10,B=10,cut=false;
+function cShow(){toggle('ctog',Object.entries(CONS),cs,k=>{cs=k;A=B=10;cut=false;cShow();say('cmsg',null,k==='ev'?'Server A answers at once. Server B hears about it later.':'Server A waits until server B has the change, too.')});$('ca').textContent=A;$('cb').textContent=B;$('cn').textContent=cut?'cut':'working';$('ccut').textContent=cut?'Repair the network':'Cut the network'}
+$('cadd').onclick=()=>{if(cs==='ev'){A++;say('cmsg',null,'Saved at server A. Server B does not know it yet.')}else if(cut)say('cmsg',false,'Refused. Server B cannot be reached, so nothing is changed. The data is correct, but you must wait.');else{A++;B++;say('cmsg',true,'Saved on both servers. It took a little longer.')}cShow()};
+$('cask').onclick=()=>say('cmsg',A===B,A===B?`Server B says ${B}. This is the newest value.`:`Server B says ${B}, but the newest value is ${A}. The answer is old.`);
+$('cgo').onclick=()=>{if(A===B)say('cmsg',null,'Nothing is on its way. Both servers agree.');else if(cut)say('cmsg',false,'The change cannot reach server B, because the network is cut. Both servers still answer, but they disagree.');else{B=A;say('cmsg',true,'The change has reached server B. Both servers agree again.')}cShow()};
+$('ccut').onclick=()=>{cut=!cut;say('cmsg',null,cut?'The network between the servers is cut. Now try to add 1.':'The network works again.');cShow()};cShow();
+const USE=[['The number of people who like a song.','ev','Nobody is harmed if the number is old for a moment. It is more important that the app always answers.'],['The last seat on a school bus trip.','st','If two servers disagree, two people get the same seat.'],['The money on a stored-value card.','st','With an old value, somebody could spend the same money twice.'],['The profile picture of a player in a game.','ev','Some friends see the old picture for a few seconds, and that is fine.'],['The list of medicines that a patient must not get.','st','An old answer could be dangerous.'],['The comments under a video.','ev','A comment may appear a little later. In the end, all people see it.']];
+let ui=0;function uShow(){$('uask').textContent=USE[ui][0];say('umsg',null,'')}
+const uAns=k=>{const ok=USE[ui][1]===k;say('umsg',ok,(ok?'Correct. ':'Think again. ')+USE[ui][2])};$('uev').onclick=()=>uAns('ev');$('ust').onclick=()=>uAns('st');$('unext').onclick=()=>{ui=(ui+1)%USE.length;uShow()};uShow();
+
+/* ---------- 4. clients: [text, sql?, reasons (the first is the strongest), why] ---------- */
+const CL=[
+ ['A cinema sells seats. Hundreds of people book at the same time.',1,['A seat must never be sold twice.','Each film has a different length.','There are many seats.'],'A transaction makes sure that only one booking for a seat succeeds.'],
+ ['A shop for old things sells radios, coins, dolls and maps. Each kind has other details.',0,['The things have different fields.','The things are old.','Each thing has a price.'],'Each document has its own fields, so a new kind needs no change of the schema.'],
+ ['A school stores students, classes and marks. The office asks new questions every week.',1,['The data is linked, and joins answer new questions.','There are many students.','The marks are numbers.'],'The records look alike, are linked by keys, and SQL can answer questions that nobody planned.'],
+ ['Fifty thousand water meters send a value every minute.',0,['A huge amount of data must be written, all the time.','Water is important.','Each meter has a number.'],'A column-family store can share the writing between many servers.'],
+ ['An app suggests new friends: people whom your friends know.',0,['The links between people matter most.','People have different names.','Friends send photos.'],'A graph store follows links directly, without a chain of joins.'],
+ ['A charity pays money to families, and its accounts are checked every year.',1,['Each payment must be complete and correct at once.','Families have different sizes.','The accounts are checked only once each year.'],'Transactions and constraints keep the accounts correct.'],
+ ['A web shop keeps the shopping cart of each visitor for one day, and finds it by the visitor\u2019s number.',0,['It is always found by one key, and must be fast.','A cart has a price.','Visitors come from many countries.'],'This is the job of a key-value store.'],
+ ['A clinic plans appointments. Each has one doctor, one room and one patient.',1,['The records are linked, and a room must not be used twice.','Doctors work in shifts.','The clinic has many rooms.'],'Foreign keys and transactions protect the plan.'],
+ ['A website collects stories: some with photos, some with sound, some with a map.',0,['The content of each story is different, and it is read as a whole.','Stories have an author.','Many people like stories.'],'One document for each story keeps all its parts together.'],
+ ['A library lends books. It must always know who has which copy.',1,['Each loan links one member with one copy, and must be correct at once.','Books have titles.','Members like to read.'],'The records look alike, are linked by keys, and a copy cannot be lent twice.']];
+let ai=0,picked=false,ad=new Set();
+function aShow(){picked=false;$('aask').textContent=`${ai+1}. ${CL[ai][0]}`;$('awhy').replaceChildren();say('amsg',null,'');$('ascore').textContent=`Solved: ${ad.size} of ${CL.length}`}
+const aAns=k=>{if(picked)return;const ok=CL[ai][1]===k;if(!ok){say('amsg',false,'Think again. '+(CL[ai][1]?'What happens if two people change the data at the same moment, or if the parts are linked?':'Would the data fit well into one table, on one server?'));return}
+  picked=true;say('amsg',true,'Yes. And what is the strongest reason?');$('awhy').replaceChildren(...CL[ai][2].map((r,i)=>[rnd(1000),r,i]).sort((a,b)=>a[0]-b[0]).map(([,r,i])=>{const x=el('button','',r);x.onclick=()=>{if(i===0){ad.add(ai);$('ascore').textContent=`Solved: ${ad.size} of ${CL.length}`}say('amsg',i===0,i===0?'Correct. '+CL[ai][3]:'This may be true, but it does not help you to choose a database.')};return x}))};
+$('asql').onclick=()=>aAns(1);$('ano').onclick=()=>aAns(0);$('anext').onclick=()=>{ai=(ai+1)%CL.length;aShow()};aShow();
+</script>
+</body>
+</html>

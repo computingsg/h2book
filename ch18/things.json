@@ -1,0 +1,9 @@
+[
+    {"ThingID": "T1", "Name": "drill", "Watts": 600,
+     "Parts": ["charger", "case"]},
+    {"ThingID": "T2", "Name": "tent", "People": 4,
+     "Parts": ["poles", "pegs", "bag"]},
+    {"ThingID": "T3", "Name": "board game", "People": 4, "Minutes": 45},
+    {"ThingID": "T4", "Name": "ladder", "Metres": 2.5},
+    {"ThingID": "T5", "Name": "rice cooker", "Watts": 700, "People": 6}
+]
