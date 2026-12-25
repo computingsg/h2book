@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 25: Just because we can, should we?</title>
+<meta name="description" content="Share out rice with three fair rules, find the law that fits a story, and see how quickly a person without a name can be found.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+.shape{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}.shape>div{max-width:100%;min-width:0}.shape .scroll table{min-width:0}
+.null{color:#8E0820}.doc{background:#fff;border:1.5px solid #C9CED8;border-radius:6px;padding:10px 12px;font:14px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#1B2A4B}
+.doc.on{border-color:#E50A2A;background:#FDECEE}.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+.srv>div{background:#fff;border:1.5px solid #1F5FA9;border-radius:6px;padding:10px 12px;font:15px/1.6 Poppins,sans-serif}.srv b{display:block}.srv .big{font-size:34px;font-weight:600;line-height:1.3}
+.moved{color:#8E0820;font-weight:600}select{max-width:100%}input.num{width:88px;font:16px Poppins,sans-serif;padding:9px 10px;border:1.5px solid var(--ink);border-radius:6px}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+iframe{width:100%;border:1.5px solid #1B2A4B;border-radius:6px;background:#fff;display:block}
+textarea.css{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.5 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;padding:10px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B;tab-size:4}
+#csample{border:1.5px solid #C9CED8;border-radius:6px;padding:14px 16px;font:18px/1.5 Poppins,sans-serif;margin:10px 0}
+input[type=color]{width:56px;height:44px;padding:2px;border:1.5px solid var(--ink);border-radius:6px;background:#fff}
+input.txt{width:100%;box-sizing:border-box;font:16px/1.5 Poppins,sans-serif;padding:9px 11px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+table.k{border-collapse:collapse;font:15px/1.4 Poppins,sans-serif;width:100%}table.k td,table.k th{border:1px solid #C9CED8;padding:6px 9px;text-align:left}
+.meter{height:26px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;margin:6px 0 12px}.meter i{display:block;height:100%;background:#5A6B00;transition:width .4s}
+.cols{display:flex;align-items:flex-end;gap:4px;height:190px;border-bottom:1.5px solid var(--ink);margin-top:8px}.cols div{flex:1;background:#E50A2A;min-height:2px;position:relative}.cols span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:12px Poppins,sans-serif}
+.hours{display:flex;gap:4px;font:12px Poppins,sans-serif;text-align:center}.hours b{flex:1;font-weight:400}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 25</p>
+<h1>Just because we can, should we?</h1>
+<p>Computing, society and the law. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#rice">Three fair rules</a><a href="#law">Which law?</a><a href="#who">Find the person</a><a href="#duty">Which obligation?</a><a href="#prof">A professional</a><a href="#order">Steps in order</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="rice"><h2>Three fair rules</h2>
+<p>Four families need rice. The program sorts them by a rule, and gives out the bags from the top.</p>
+<div class="panel">
+<h3>Which rule?</h3><div class="bar" id="rtog" role="group" aria-label="Rule"></div>
+<h3>How many bags?</h3><div class="bar" id="rbag" role="group" aria-label="Number of bags"></div>
+<h3>Who gets rice?</h3><pre class="wrap" id="rout" aria-live="polite"></pre><p class="msg" id="rmsg"></p>
+<div class="two"><div><h3>Always true</h3><ul><li>The program sorts by the rule, and stops when the bags are gone.</li><li>The same data and the same rule give the same result.</li><li>People have chosen the rule.</li></ul></div>
+<div><h3>Depends on the rule</h3><ul id="rdiff"></ul></div></div>
+<h3>Now a rule that you have not met: draw lots</h3><p>The names go into a hat. Which facts still hold?</p><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="law"><h2>Which law may apply?</h2>
+<p>Look at the action, and not at your feeling. Choose the Act that fits <em>best</em>. The stories are invented, and this is not legal advice.</p>
+<div class="panel"><p class="ui" id="wask"></p><div class="bar" id="wbtn"></div><p class="msg" id="wmsg" aria-live="polite"></p><div class="bar"><button id="wnext">Next story</button></div></div></section>
+
+<section id="who"><h2>Find the person without a name</h2>
+<p>A club publishes eight loans without names. Choose the columns. A row is <strong>unique</strong> if no other row looks the same.</p>
+<div class="panel"><div class="bar" id="ubtn" role="group" aria-label="Columns"></div>
+<h3>What everybody can see</h3><pre class="wrap" id="uout"></pre><p class="msg" id="umsg" aria-live="polite"></p>
+<p>Can you publish the books <em>and</em> something about the age, so that nobody is unique by the other columns?</p></div></section>
+
+<section id="duty"><h2>Which obligation of the PDPA is it?</h2>
+<div class="panel"><p class="ui" id="xask"></p><div class="bar" id="xbtn"></div><p class="msg" id="xmsg" aria-live="polite"></p><div class="bar"><button id="xnext">Next case</button></div></div></section>
+
+<section id="prof"><h2>What would a professional do?</h2>
+<div class="panel"><p class="ui" id="yask"></p><div class="bar" id="ybtn"></div><p class="msg" id="ymsg" aria-live="polite"></p><div class="bar"><button id="ynext">Next situation</button></div></div></section>
+
+<section id="order"><h2>Steps in order</h2>
+<p>Drag each step into the list, or tap it to add it at the end. To fix a mistake, drag the step to another place, or use its arrows. You never have to start again.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Task"></div>
+<p id="pask"></p>
+<div class="two">
+<div id="pbank"><h3>Steps</h3><div id="pleft"></div></div>
+<div><h3>Your order</h3><div class="slotbox" id="pright"></div></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="pcheck">Check</button><button id="preset">Start again</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p>The ZIP file has the two short programs, and the file <span class="code">visits.txt</span> for Question 3. All people in it are invented.</p>
+<div class="bar"><a class="ui" href="chapter25.zip" download>Download chapter25.zip</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 1. rules ---------- */
+const FAM=[['Tan',1,0,2100],['Kumar',2,1,1500],['Rahman',3,4,900],['Lim',4,2,400]];
+const RU={queue:['First come, first served',f=>f[1],['Good for people who can come early.','It does not look at the need.']],kids:['Most children first',f=>-f[2],['Good for large families.','A person who lives alone always comes last.']],inc:['Lowest income first',f=>f[3],['It looks at the money that each person has.','Families must show private data. Is this necessary?']]};
+let rk='queue',rb=2;
+const give=(k,n)=>[...FAM].sort((a,b)=>RU[k][1](a)-RU[k][1](b)).slice(0,n).map(f=>f[0]);
+function rDraw(){toggle('rtog',Object.entries(RU).map(([k,v])=>[k,v[0]]),rk,k=>{rk=k;rDraw()});toggle('rbag',[1,2,3].map(n=>[String(n),String(n)]),String(rb),k=>{rb=+k;rDraw()});
+ const w=give(rk,rb);$('rout').textContent='family   place  children  income per person\n'+FAM.map(f=>f[0].padEnd(9)+String(f[1]).padEnd(7)+String(f[2]).padEnd(10)+('$'+f[3]).padEnd(8)+(w.includes(f[0])?'gets rice':'-')).join('\n');
+ const all=FAM.map(f=>f[0]).filter(n=>Object.keys(RU).every(k=>give(k,rb).includes(n)));
+ say('rmsg',null,all.length?'With '+plural(rb,'bag')+', these families get rice under all three rules: '+all.join(', ')+'.':'With '+plural(rb,'bag')+', no family gets rice under all three rules.');
+ $('rdiff').replaceChildren(...RU[rk][2].map(x=>el('li','',x)))}
+rDraw();
+const FACTS=[
+ ['People have chosen this rule.',true,'Drawing lots is also a decision. Somebody has said: chance is fair.'],
+ ['The same data always gives the same result.',false,'Another draw can have other winners.'],
+ ['The rule needs private data, such as the income.',false,'A name or a number is enough. This is an advantage of drawing lots.'],
+ ['Every family has the same chance.',true,'This is one meaning of fair. Giving more to those who need more is another.'],
+ ['The family with the greatest need surely gets rice.',false,'Chance does not know the need.'],
+ ['A test can prove that this is the right rule.',false,'A test shows that the program follows the rule. Whether the rule is right is a question of values.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* a quiz with one row of buttons */
+function quiz(ask,btn,msg,next,names,qs,hint){let i=0;const show=()=>{$(ask).textContent=qs[i][0];say(msg,null,'');$(btn).replaceChildren(...names.map((x,k)=>{const b=el('button','',x);b.dataset.k=k;b.onclick=()=>{const ok=k===qs[i][1];say(msg,ok,ok?'Correct. '+qs[i][2]:hint)};return b}))};
+ $(next).onclick=()=>{i=(i+1)%qs.length;show()};show()}
+
+/* ---------- 2. laws ---------- */
+quiz('wask','wbtn','wmsg','wnext',['Computer Misuse Act','PDPA','Protection from Harassment Act','POFMA'],[
+ ['A man guesses the password of his neighbour, and reads her e-mails. He changes nothing.',0,'Access without permission is enough.'],
+ ['A tuition centre gives the numbers of its students to a travel agency, without asking.',1,'An organisation discloses personal data without consent.'],
+ ['After a quarrel, a woman posts the address of another driver: "Let us all visit him!"',2,'This is doxxing: personal information is published so that others harass the person.'],
+ ['A website spreads the invented news that a bridge has fallen down. Many people panic.',3,'It is a false statement of fact, and a correction is in the public interest.'],
+ ['Somebody sends so many requests to a clinic that its website stops working.',0,'The use of a computer is blocked without permission.'],
+ ['A shop keeps copies of customer data in an open folder on the internet.',1,'The organisation has not protected the data.'],
+ ['For weeks, a person follows a former friend, and writes to her fifty times a day.',2,'This is stalking.'],
+ ['A student changes a mark in the school system with the password of a teacher.',0,'He has changed data without permission.']],
+ 'Another Act fits better. Was it about a computer, the data of an organisation, a person who is hurt, or a false fact for the public?');
+
+/* ---------- 3. unique rows ---------- */
+const LO=[['214',71,'Garden Birds'],['214',34,'Star Maps'],['214',17,'Living with Debt'],['214',38,'Kite Days'],['218',71,'Star Maps'],['218',16,'Kite Days'],['218',35,'Garden Birds'],['218',34,'Star Maps']];
+const grp=a=>a<20?'under 20':a<60?'20 to 59':'60 and over';
+const CC={block:['Block',r=>r[0]],age:['Age',r=>String(r[1])],group:['Age group',r=>grp(r[1])]};
+const on={block:true,age:true,group:false};
+function uniq(cs){const k=LO.map(r=>cs.map(c=>CC[c][1](r)).join('|'));return k.map(x=>k.filter(y=>y===x).length===1)}
+function uDraw(){$('ubtn').replaceChildren(...Object.keys(CC).map(c=>{const b=el('button','',CC[c][0]);b.dataset.c=c;b.setAttribute('aria-pressed',on[c]);b.onclick=()=>{on[c]=!on[c];if(on[c]&&c==='age')on.group=false;if(on[c]&&c==='group')on.age=false;uDraw();$('ubtn').querySelector('[data-c="'+c+'"]').focus()};return b}));
+ const cs=Object.keys(CC).filter(c=>on[c]),u=uniq(cs),n=u.filter(x=>x).length;
+ $('uout').textContent=LO.map((r,i)=>cs.map(c=>CC[c][1](r).padEnd(c==='group'?13:5)).join('')+r[2].padEnd(18)+(u[i]?'<- unique':'')).join('\n');
+ if(n)say('umsg',false,n+' of 8 rows are unique. Somebody who knows these facts about a neighbour now also knows the book.');
+ else if(on.group)say('umsg',true,'Nobody is unique by the other columns, and the school still learns something about the age. But the groups are small, so there is still some risk.');
+ else say('umsg',null,'Nobody is unique by the other columns.'+(cs.length?'':' But the school learns only the books.')+' Can you also show something about the age?')}
+uDraw();
+
+/* ---------- 4. obligations ---------- */
+quiz('xask','xbtn','xmsg','xnext',['Consent','Purpose limitation','Access and correction','Protection','Retention limitation'],[
+ ['A club still has the addresses of people who left twelve years ago, and it does not need them.',4,'Do not keep data longer than you need it.'],
+ ['An app collects telephone numbers from the address book, and never asks the user.',0,'Ask before you collect.'],
+ ['A torch app wants the date of birth and the names of the parents.',1,'No reasonable person expects this for a torch. Collect only what the purpose needs.'],
+ ['A gym refuses to tell a member what it has stored about her.',2,'People may ask for their data, and have mistakes corrected.'],
+ ['The list of patients is on a USB stick without encryption, and the stick is lost.',3,'An organisation must take reasonable care of the data.'],
+ ['A customer has moved, but the bank does not change the wrong address after his letter.',2,'Mistakes must be corrected when people ask.']],
+ 'Another obligation fits better. Is it about asking, about the reason, about the rights of the person, about safety, or about time?');
+
+/* ---------- 5. conduct ---------- */
+quiz('yask','ybtn','ymsg','ynext',['Say nothing','Explain the risk to the manager','Post it on the internet at once'],[
+ ['You find out that your company stores passwords as plain text.',1,'First, collect the facts and suggest a repair. If nothing changes, go one step higher.'],
+ ['The client asks whether the backup has been tested. It has not. Your team leader looks at the floor.',1,'Be honest: the client relies on it. Speak with your manager, so that the client gets a true answer.'],
+ ['Your program for a clinic sometimes mixes up two patients. The launch is tomorrow.',1,'The safety of the public comes before the date. The manager must know today.'],
+ ['A colleague tells you, as a friend, that he is getting married next year.',0,'This is private, and there is no danger to anybody. Respect for colleagues is part of the conduct, too.']],
+ 'Think of the public, of honesty, and of loyalty. Who could be hurt, and who can repair it?');
+
+/* ---------- 6. steps in order ---------- */
+const PUZ={"breach": {"name": "After a data breach", "ask": "Personal data of 2000 customers has been copied from a company.", "lines": ["The team notices that data is leaving the system", "It closes the hole, so that no more data is lost", "It assesses how many people are affected, and how serious it is", "It decides that the breach must be reported", "It notifies the Commission within three calendar days", "It writes a report, and improves the system"], "rules": [[0, 1, "You can stop only what you have noticed."], [1, 2, "In this plan, stop the loss first, and then count."], [2, 3, "The numbers are needed for the decision."], [3, 4, "The three days begin after this decision."], [4, 5, "In this plan, the lessons come at the end."]]}, "consent": {"name": "Collect data properly", "ask": "A club wants to send reminders by telephone.", "lines": ["Decide what the data is needed for", "Choose the smallest amount of data for this purpose", "Tell the members the purpose", "Ask the members for their consent", "Store the numbers safely", "Use the numbers for the reminders", "Delete the number when a member has left"], "rules": [[0, 1, "Without a purpose, you cannot know which data you need."], [1, 2, "Decide what you ask for before you explain it."], [2, 3, "People can agree only to what they know."], [3, 4, "No consent, no data."], [4, 5, "Protect the data before you use it."], [5, 6, "Delete it when you no longer need it."]]}, "speak": {"name": "Speak up", "ask": "A programmer finds a dangerous mistake.", "lines": ["Collect the facts and write them down", "Explain the risk to the manager, with a solution", "Go one step higher in the company, because nothing has changed", "Get advice from a professional society or a lawyer", "Decide whether to go outside the company"], "rules": [[0, 1, "Without facts, nobody can judge the risk."], [1, 2, "Give your manager the chance to act first."], [2, 3, "Try the ways inside the company first."], [3, 4, "Get advice before such a big step."]]}};
+let P={k:'breach'};
+function pStart(k){P={k:k||P.k,put:[]};const n=PUZ[P.k].lines.length,o=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));P.mix=o;say('pmsg',null,'');pShow()}
+function pShow(bad=[]){
+  const z=PUZ[P.k];toggle('ptog',Object.entries(PUZ).map(([k,v])=>[k,v.name]),P.k,pStart);$('pask').textContent=z.ask;
+  const text=(t,i)=>{const e=el(t,'',z.lines[i].trim());e.style.paddingLeft=z.lines[i].search(/\S/)+'ch';return e};
+  const grip=()=>{const g=el('span','grip','\u2807');g.setAttribute('aria-hidden','true');return g};
+  $('pleft').replaceChildren(...P.mix.filter(i=>!P.put.includes(i)).map(i=>{
+    const b=el('button','line');b.dataset.i=i;b.append(grip(),text('span',i));b.onclick=()=>{if(!dragged)place(i,P.put.length)};return b}));
+  $('pright').replaceChildren(...P.put.map((i,n)=>{
+    const d=el('div','placed'+(bad.includes(i)?' bad':''));d.dataset.i=i;d.append(grip(),text('code',i));
+    [['\u25B2','up','Move up',n===0,()=>place(i,n-1)],['\u25BC','down','Move down',n===P.put.length-1,()=>place(i,n+1)],['\u2715','out','Take out',false,()=>place(i,-1)]].forEach(([x,k,l,off,f])=>{
+      const b=el('button',k,x);b.setAttribute('aria-label',`${l}: ${z.lines[i].trim()}`);b.disabled=off;
+      b.onclick=()=>{f();const m=document.querySelector(`.placed[data-i="${i}"]`);if(m){const same=m.querySelector('.'+k);(same.disabled?m.querySelector(k==='up'?'.down':'.up'):same).focus()}};d.append(b)});
+    return d}));
+}
+/* put step i at position n of the program; -1 takes it out */
+function place(i,n){P.put=P.put.filter(x=>x!==i);if(n>=0)P.put.splice(n,0,i);say('pmsg',null,'');pShow()}
+/* drag with a mouse, or with the handle on a touch screen */
+let G=null,dragged=false;
+const boxOf=id=>$(id).getBoundingClientRect(),inside=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+$('order').addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.placed,.line');dragged=false;
+  if(!d||e.button||(e.target.closest('.placed')&&e.target.closest('button'))||(e.pointerType!=='mouse'&&!e.target.closest('.grip')))return;
+  const q=d.getBoundingClientRect();G={d,i:+d.dataset.i,x:e.clientX,y:e.clientY,dx:e.clientX-q.left,dy:e.clientY-q.top,w:q.width,id:e.pointerId};
+});
+addEventListener('pointermove',e=>{
+  if(!G||e.pointerId!==G.id)return;
+  if(!G.ghost){
+    if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6)return;
+    dragged=true;G.ghost=G.d.cloneNode(true);G.ghost.classList.add('ghost');G.ghost.style.width=G.w+'px';G.ghost.setAttribute('aria-hidden','true');document.body.append(G.ghost);G.d.classList.add('moving');G.mark=el('div','mark');
+  }
+  G.ghost.style.left=e.clientX-G.dx+'px';G.ghost.style.top=e.clientY-G.dy+'px';
+  const over=inside(boxOf('pright'),e.clientX,e.clientY);$('pright').classList.toggle('over',over);
+  if(over){const rows=[...$('pright').querySelectorAll('.placed:not(.moving)')];
+    const k=rows.findIndex(x=>{const q=x.getBoundingClientRect();return e.clientY<q.top+q.height/2});
+    G.n=k<0?rows.length:k;if(k<0)$('pright').append(G.mark);else rows[k].before(G.mark)}
+  else{G.mark.remove();G.n=inside(boxOf('pbank'),e.clientX,e.clientY)?-1:null}
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+});
+function drop(e){
+  if(!G||e.pointerId!==G.id)return;const g=G;G=null;
+  if(!g.ghost)return;
+  g.ghost.remove();g.mark.remove();g.d.classList.remove('moving');$('pright').classList.remove('over');
+  if(e.type==='pointerup'&&g.n!==null&&g.n!==undefined)place(g.i,g.n);
+  setTimeout(()=>dragged=false,0);
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('preset').onclick=()=>pStart();
+$('pcheck').onclick=()=>{
+  const z=PUZ[P.k];if(P.put.length<z.lines.length){say('pmsg',false,`Use all the steps first. ${plural(z.lines.length-P.put.length,'step')} left.`);return}
+  const r=z.rules.find(([a,b])=>P.put.indexOf(a)>P.put.indexOf(b));
+  if(r){say('pmsg',false,r[2]);pShow([r[0],r[1]]);return}
+  const pos=i=>P.put.indexOf(i),odd=z.block&&z.lines.findIndex((_,i)=>i>z.block[1]&&pos(i)>pos(z.block[0])&&pos(i)<pos(z.block[1]));
+  if(z.block&&odd>=0){say('pmsg',false,'This line is not indented, so it cannot stand in the middle of the function.');pShow([odd]);return}
+  say('pmsg',true,'Correct. Every step has what it needs.');
+};
+pStart();
+
+</script>
+</body>
+</html>
