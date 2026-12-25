@@ -63,7 +63,7 @@ table.k{border-collapse:collapse;font:15px/1.4 Poppins,sans-serif;width:100%}tab
 <div class="panel"><div class="bar" id="ktog" role="group" aria-label="Number of neighbours"></div>
 <div class="two"><div><svg class="plot" id="kplot" viewBox="0 0 360 350" role="img" aria-label="Things by months and loans, with the area where the model predicts repair"></svg>
 <p class="ui leg"><span><b style="color:#B00020">&#9679;</b> needs a repair</span><span>&#9633; in order</span><span>thick ring: test example</span></p></div>
-<div><h3>The scores</h3><pre class="wrap" id="kout"></pre><p class="msg" id="kmsg" aria-live="polite"></p></div></div></div></section>
+<div><h3>The scores</h3><pre class="wrap" id="kout"></pre><p class="ui">If neighbours are equally far away, a program must choose. So scikit-learn can give a slightly different score.</p><p class="msg" id="kmsg" aria-live="polite"></p></div></div></div></section>
 
 <section id="insp"><h2>Four inspectors, the same hundred things</h2>
 <p>Five of the hundred things are broken. Which inspector would you like to have?</p>
@@ -118,7 +118,6 @@ function sv(tag,at,txt){const e=document.createElementNS(NS,tag);for(const k in 
 
 /* ---------- 1. which k ---------- */
 /* mean scores of cross_validate() with cv=5, calculated with scikit-learn */
-const TS={1:1,3:.87,5:.87,7:.91,15:.82,25:.82}; /* on the training data, also from scikit-learn */
 const CV={1:.76,3:.80,5:.89,7:.84,15:.84,25:.64};
 const KT={1:'Every single example has its own island. On the training data, nothing is wrong, and on new data a lot is. This is overfitting.',3:'The islands are gone, but the border still follows a few single examples.',5:'The best mean in cross-validation. The border is simple, and most new examples are right.',7:'Nearly as good as k = 5. With so few examples, chance could change the order.',15:'The border hardly reacts to single examples any more.',25:'More than half of all training examples vote each time. The rare answer "repair" nearly always loses. This is underfitting.'};
 let kk=1;
@@ -129,7 +128,7 @@ function kDraw(){toggle('ktog',Object.keys(CV).map(k=>[k,'k = '+k]),String(kk),k
  for(let i=0;i<=30;i+=5)p.append(sv('line',{x1:X(i),y1:Y(0),x2:X(i),y2:Y(30),stroke:'#C9CFDA','stroke-width':.6}),sv('line',{x1:X(0),y1:Y(i),x2:X(30),y2:Y(i),stroke:'#C9CFDA','stroke-width':.6}),sv('text',{x:X(i),y:328,'text-anchor':'middle'},i),sv('text',{x:35,y:Y(i)+4,'text-anchor':'end'},i));
  p.append(sv('text',{x:192,y:346,'text-anchor':'middle'},'Months since the last check'),sv('text',{x:12,y:162,'text-anchor':'middle',transform:'rotate(-90 12 162)'},'Loans'));
  for(const[D,t]of[[TR,0],[TE,1]])for(const m of D){if(t)p.append(sv('circle',{cx:X(m[0]),cy:Y(m[1]),r:8.5,fill:'none',stroke:'#1B2A4B','stroke-width':2.4}));p.append(m[2]?sv('circle',{cx:X(m[0]),cy:Y(m[1]),r:4.8,fill:'#B00020'}):sv('rect',{x:X(m[0])-4,y:Y(m[1])-4,width:8,height:8,fill:'#fff',stroke:'#1B2A4B','stroke-width':1.8}))}
- $('kout').textContent='training data      '+TS[kk].toFixed(2)+'\ncross-validation   '+CV[kk].toFixed(2)+'\ntest data          '+acc(kk,TE).toFixed(2);
+ $('kout').textContent='training data      '+acc(kk,TR).toFixed(2)+'\ncross-validation   '+CV[kk].toFixed(2)+'\ntest data          '+acc(kk,TE).toFixed(2);
  say('kmsg',null,KT[kk]+' Choose k by cross-validation, and look at the test only once at the end.')}
 kDraw();
 
