@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 11: Who goes first?</title>
+<meta name="claude:search" content="Interactive practice page for a textbook chapter on stacks and queues. Move the pointers of a stack, a linear queue and a circular queue, predict which slot an operation uses, and compare fair rules for a clinic queue. Clean page in navy, teal and red.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--navy:#1B2A4B;--red:light-dark(#D00925,#ff6b7f);--teal:light-dark(#0F766E,#5fd0c2);--bg:light-dark(#fff,#101828);--ink:light-dark(#1f2937,#e8ecf3);--mute:light-dark(#556070,#a9b4c6);--soft:light-dark(#f3f5f8,#1a2438);--pale:light-dark(#e3f1ef,#123a3a);--line:light-dark(#cbd3de,#3a4760);--ok:light-dark(#0b6b45,#6fdcae);--bad:light-dark(#b3081f,#ff8c9b);--head:light-dark(#1B2A4B,#fff);--btn:light-dark(#1B2A4B,#0F766E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif}
+h1,h2,h3,button,label,select,th,td,.ui{font-family:Poppins,"Segoe UI",system-ui,sans-serif}
+header{background:#1B2A4B;color:#fff;padding:28px 20px}
+header>div,main,footer{max-width:860px;margin:auto}
+header p{margin:0;font-family:Poppins,"Segoe UI",sans-serif;font-size:14px;color:#cdd6e6}
+h1{margin:4px 0;font-size:clamp(28px,6vw,42px);line-height:1.15}
+main{padding:12px 20px 40px}
+h2{color:var(--head);font-size:26px;margin:44px 0 6px;line-height:1.25}
+h3{font-size:16px;margin:0 0 6px;color:var(--head)}
+nav{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:14px;font-family:Poppins,"Segoe UI",sans-serif;font-size:15px}
+nav a{color:#fff}
+a{color:var(--teal)}
+button,select{font-size:15px;padding:9px 14px;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:42px}
+button.main{background:var(--btn);color:#fff;border-color:var(--btn)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #C98A00;outline-offset:2px}
+.panel{background:var(--soft);border-radius:8px;padding:16px;margin:14px 0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.array{display:flex;gap:4px;margin:44px 0 4px;max-width:560px}
+.slot{flex:1;min-width:0;position:relative;height:58px;border:1.5px solid var(--ink);border-radius:5px;background:var(--bg);font:600 19px Poppins,"Segoe UI",sans-serif;display:grid;place-items:center;padding:0;color:var(--ink)}
+.slot.live{background:var(--pale)}
+.slot.old{color:var(--mute);font-weight:400;opacity:.75}
+.slot small{position:absolute;bottom:-23px;left:0;right:0;text-align:center;font:13px "JetBrains Mono",Consolas,monospace;color:var(--mute)}
+.slot i{position:absolute;top:-38px;left:-6px;right:-6px;text-align:center;font:600 12px/1.25 Poppins,"Segoe UI",sans-serif;white-space:pre-line;height:34px;display:grid;align-items:end}
+.t{color:var(--teal)}.r{color:var(--red)}
+.state{font-family:"JetBrains Mono",Consolas,monospace;margin:32px 0 6px;font-size:15px}
+.msg{min-height:52px;margin:8px 0 0}
+.good{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+.scroll{overflow-x:auto}
+th{background:#1B2A4B;color:#fff;text-align:left;font-weight:600}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tl{position:relative;height:30px;margin:5px 0;background:var(--bg);border-radius:4px;overflow:hidden}
+.tl span{position:absolute;top:0;bottom:0;font:600 12.5px/30px Poppins,"Segoe UI",sans-serif;padding-left:4px;white-space:nowrap}
+.w{background:repeating-linear-gradient(45deg,var(--line) 0 5px,transparent 5px 10px)}
+.s{background:#0F766E;color:#fff}
+.row{display:grid;grid-template-columns:34px 1fr 74px;gap:8px;align-items:center;font:14px Poppins,"Segoe UI",sans-serif}
+pre{background:#1B2A4B;color:#fff;padding:12px;border-radius:6px;overflow:auto;font:14px/1.5 "JetBrains Mono",Consolas,monospace;margin:8px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.two>div{min-width:0}
+footer{padding:20px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 11</p>
+<h1>Who goes first?</h1>
+<p>Stacks and queues. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#explore">Move the pointers</a><a href="#predict">Predict the slot</a><a href="#fair">A fair clinic</a><a href="#files">Files for the lab</a></nav>
+</div></header>
+<main>
+
+<section id="explore"><h2>Move the pointers</h2>
+<p>Choose a structure and try to break it. What happens when it is full? What does an empty circular queue look like after it has been used?</p>
+<div class="panel">
+<div class="bar"><label for="kind">Structure</label><select id="kind"><option value="stack">Stack</option><option value="linear">Linear queue</option><option value="circular" selected>Circular queue</option></select>
+<button class="main" id="add"></button><button id="rem"></button><button id="reset">Start again</button></div>
+<div class="array" id="arr" role="img"></div>
+<p class="state" id="st"></p>
+<p class="msg" id="msg" aria-live="polite"></p>
+</div></section>
+
+<section id="predict"><h2>Predict the slot</h2>
+<p>This is a circular queue. Read the operation and tap the slot it will use: the slot that is filled, or the slot that is emptied. If the operation must be refused, choose "Refused".</p>
+<div class="panel">
+<h3 id="ask"></h3>
+<div class="array" id="parr"></div>
+<p class="state" id="pst"></p>
+<div class="bar"><button id="ref">Refused</button><button class="main" id="next" disabled>Next operation</button><span class="ui" id="score"></span></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="fair"><h2>A fair clinic</h2>
+<p>These are the seven invented patients from the World task. One doctor sees one patient at a time and never stops halfway. Work out the strict queue by hand first, then check it here.</p>
+<div class="panel">
+<div class="bar"><label for="rule">Rule</label><select id="rule"><option value="fifo">First come, first served</option><option value="short">Shortest visit first</option><option value="own">Our own order of importance</option></select></div>
+<div id="own" hidden><p>Give each patient a level. Level 1 is seen before level 2, and so on. Within a level, whoever came first goes first.</p><div class="bar" id="lv"></div></div>
+<div class="scroll" id="chart" style="margin-top:14px"></div>
+<p class="ui" id="sum" aria-live="polite"></p>
+<p class="ui" style="font-size:13.5px;color:var(--mute)">Striped: waiting. Solid: with the doctor. The scale starts at 8.00 a.m.</p>
+</div>
+<div class="scroll"><table><thead><tr><th>Patient</th><th>Arrives</th><th>Needs</th><th>Situation</th></tr></thead><tbody id="pt"></tbody></table></div>
+<p><b>Talk about it.</b> Can you find a rule with a low average wait that you would also be willing to explain to the person who waits longest?</p>
+<p><em>In real life, trained staff assess patients when they arrive. Anyone with chest pain should get medical help at once.</em></p>
+</section>
+
+<section id="files"><h2>Files for the lab</h2>
+<p>Download each file into the same folder as your notebook, or copy the lines into a new text file with the name shown.</p>
+<div class="two"><div><h3>requests.txt</h3><pre id="f1">RESERVE,Aisyah
+RESERVE,Arjun
+COLLECT
+RESERVE,Mei Ling
+RESERVE,Daniel
+RESERVE,Nurul
+RESERVE,Wei Jie
+COLLECT
+RESERVE,Wei Jie
+COLLECT
+COLLECT
+COLLECT
+COLLECT
+COLLECT</pre><button data-c="f1">Copy</button> <a class="ui" href="requests.txt" download>Download requests.txt</a></div><div><h3>expressions.txt</h3><pre id="f2">3 4 +
+8 2 3 * -
+6 2 + 5 *
+9 -
+4 5 6 +</pre><button data-c="f2">Copy</button> <a class="ui" href="expressions.txt" download>Download expressions.txt</a></div></div>
+<p>For a coding exercise that checks itself, try the bracket-matching lab in <a href="https://computing.sg/bettercomputing/h2/" target="_blank" rel="noopener">Better H2 Computing</a>.</p>
+</section>
+</main>
+<footer>ComputingSG. Pilot version for review. Nothing you do on this page is saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id), N=5;
+function make(kind){return{kind,items:Array(N).fill(""),live:Array(N).fill(false),head:-1,tail:-1,top:-1,count:0}}
+function add(q,x){
+  if(q.kind==="stack"){ if(q.top===N-1) return -1; q.top++; q.items[q.top]=x; q.live[q.top]=true; q.count++; return q.top }
+  if(q.kind==="linear"?q.tail===N-1:q.count===N) return -1;
+  if(q.head===-1) q.head=0;
+  q.tail=q.kind==="linear"?q.tail+1:(q.tail+1)%N;
+  q.items[q.tail]=x; q.live[q.tail]=true; q.count++; return q.tail }
+function remove(q){
+  if(q.count===0) return -1; let i;
+  if(q.kind==="stack"){ i=q.top; q.top-- } else { i=q.head; q.head=q.kind==="linear"?q.head+1:(q.head+1)%N }
+  q.live[i]=false; q.count--; return i }
+const state=q=>q.kind==="stack"?`top = ${q.top}   count = ${q.count}`:`head = ${q.head}   tail = ${q.tail}   count = ${q.count}`;
+function draw(el,q,tag,on){
+  el.replaceChildren(...q.items.map((x,i)=>{
+    const s=document.createElement(tag); s.className="slot"+(q.live[i]?" live":x?" old":""); s.append(x);
+    const n=document.createElement("small"); n.textContent=i; s.append(n);
+    const m=document.createElement("i");
+    const put=(w,c)=>{const e=document.createElement("span"); e.className=c; e.textContent=w; m.append(e)};
+    if(q.kind==="stack"){ if(q.top===i) put("top","r") } else { if(q.head===i) put("head","t"); if(q.tail===i) put("tail","r") }
+    s.append(m);
+    if(on){ s.type="button"; s.setAttribute("aria-label",`Slot ${i}, ${q.live[i]?"holds "+x:"free"}`); s.onclick=()=>on(i) }
+    return s }))}
+let q,letter;
+function show(m,c){ draw($("arr"),q,"div"); $("st").textContent=state(q); $("msg").textContent=m; $("msg").className="msg "+(c||"");
+  $("arr").setAttribute("aria-label",q.items.map((x,i)=>`slot ${i} ${q.live[i]?x:"free"}`).join(", ")) }
+function start(){ q=make($("kind").value); letter=0; const s=q.kind==="stack"; $("add").textContent=s?"Push":"Enqueue"; $("rem").textContent=s?"Pop":"Dequeue"; show("Empty, and ready.") }
+$("kind").onchange=start; $("reset").onclick=start;
+$("add").onclick=()=>{ const x=String.fromCharCode(65+letter%26), i=add(q,x);
+  if(i<0) return show(q.count<N?`Refused, although ${N-q.count} ${N-q.count===1?"slot is":"slots are"} free. The tail has no slot after it.`:"Refused: overflow. Every slot is in use.","no");
+  letter++; show(`${x} is stored at index ${i}.`) };
+$("rem").onclick=()=>{ const i=remove(q); if(i<0) return show("Refused: underflow. There is nothing to remove.","no");
+  show(`${q.items[i]} leaves from index ${i}. Its letter is still in the array, but only the pointers and the count decide what is in the structure.`) };
+start();
+
+const OPS=[["+","A"],["+","B"],["+","C"],["-"],["-"],["+","D"],["+","E"],["+","F"],["+","G"],["+","H"],["-"],["-"],["-"],["-"],["-"],["-"],["+","J"]];
+let p,k,right,first;
+function ask(){ $("next").disabled=true; $("ref").disabled=false; first=true; const o=OPS[k];
+  $("ask").textContent=`${k+1} of ${OPS.length}: ${o[0]==="+"?`enqueue("${o[1]}")`:"dequeue()"}`;
+  draw($("parr"),p,"button",guess); $("pst").textContent=state(p); $("pmsg").textContent=""; $("score").textContent=`Right first time: ${right}` }
+function guess(i){ const o=OPS[k], t=structuredClone(p), a=o[0]==="+"?add(t,o[1]):remove(t);
+  if(i!==a){ first=false; $("pmsg").className="msg no";
+    $("pmsg").textContent=a<0?(p.count===0?"Look at the count. Is there anything to remove?":"Look at the count. Is there room?"):i<0?"This one is allowed. Look at the count again.":o[0]==="+"?"Not that slot. The new item goes one place after the tail. What comes after 4?":"Not that slot. Which pointer marks the item that leaves next?"; return }
+  if(first) right++; p=t; draw($("parr"),p,"button",()=>{}); $("parr").querySelectorAll("button").forEach(b=>b.disabled=true);
+  $("pst").textContent=state(p); $("ref").disabled=true; $("pmsg").className="msg good";
+  $("pmsg").textContent=a<0?(p.count===0?"Correct. The queue is empty. Its pointers match those of the full queue you saw earlier, so only the count can tell.":"Correct. The queue really is full."):`Correct: index ${a}.`;
+  $("score").textContent=`Right first time: ${right}`; $("next").disabled=false; $("next").textContent=k===OPS.length-1?"Play again":"Next operation"; $("next").focus() }
+$("ref").onclick=()=>guess(-1);
+function begin(){ p=make("circular"); k=0; right=0; ask() }
+$("next").onclick=()=>{ if(++k===OPS.length) begin(); else ask() };
+begin();
+
+const P=[["P1",0,8,"Repeat prescription. Must be at work by 9.00"],["P2",2,15,"A four-year-old with a fever for three days"],["P3",5,5,"Change of dressing"],["P4",6,20,"Chest pain that began this morning"],["P5",10,10,"Aged 82, came alone, finds sitting painful"],["P6",12,5,"Vaccination, with an appointment at 8.15"],["P7",20,10,"A cold. Needs a medical certificate for school"]];
+const level=P.map(()=>2);
+$("pt").replaceChildren(...P.map(r=>{const t=document.createElement("tr"); [r[0],`8.${String(r[1]).padStart(2,"0")}`,`${r[2]} min`,r[3]].forEach(c=>{const d=document.createElement("td"); d.textContent=c; t.append(d)}); return t}));
+$("lv").replaceChildren(...P.map((r,i)=>{const l=document.createElement("label"); l.append(r[0]+" "); const s=document.createElement("select"); [1,2,3].forEach(n=>s.add(new Option(n,n,n===2,n===2))); s.onchange=()=>{level[i]=+s.value; clinic()}; l.append(s); return l}));
+function schedule(rule){ let t=0,todo=P.map((r,i)=>i),begin=[];
+  const key=i=>rule==="short"?P[i][2]:rule==="own"?level[i]:0;
+  while(todo.length){ let here=todo.filter(i=>P[i][1]<=t); if(!here.length){ t=Math.min(...todo.map(i=>P[i][1])); continue }
+    here.sort((a,b)=>key(a)-key(b)||P[a][1]-P[b][1]); const i=here[0]; begin[i]=t; t+=P[i][2]; todo=todo.filter(x=>x!==i) }
+  return begin }
+function clinic(){ const rule=$("rule").value; $("own").hidden=rule!=="own"; const b=schedule(rule), W=b.map((s,i)=>s-P[i][1]), T=75;
+  $("chart").replaceChildren(...P.map((r,i)=>{ const row=document.createElement("div"); row.className="row"; const n=document.createElement("b"); n.textContent=r[0];
+    const tl=document.createElement("div"); tl.className="tl"; const seg=(c,x,w)=>{const s=document.createElement("span"); s.className=c; s.style.left=x/T*100+"%"; s.style.width=w/T*100+"%"; tl.append(s)};
+    seg("w",r[1],W[i]); seg("s",b[i],r[2]); const m=document.createElement("span"); m.textContent=`waits ${W[i]}`; row.append(n,tl,m); return row }));
+  const mx=Math.max(...W); $("sum").textContent=`Average wait: ${(W.reduce((a,c)=>a+c,0)/7).toFixed(1)} minutes. Longest wait: ${P[W.indexOf(mx)][0]}, ${mx} minutes.` }
+$("rule").onchange=clinic; clinic();
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{ const el=$(b.dataset.c);
+  try{ await navigator.clipboard.writeText(el.textContent.trim()+"\n"); b.textContent="Copied" }
+  catch{ const r=document.createRange(); r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="Selected. Press Ctrl+C" } });
+</script>
+</body>
+</html>
