@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 7: How fast can we find something?</title>
+<meta name="description" content="Interactive practice with searching: carry out a binary search, compare it with a linear search, and match code to its Big-O.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.items{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:12px 0}
+.items button{padding:2px 0;min-width:0;min-height:62px;font-weight:600;font-size:16px;border-color:var(--ink);background:var(--pale);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.items small{font:12.5px "JetBrains Mono",Consolas,monospace;color:var(--mute);font-weight:400}
+.items .out{background:var(--bg);border-color:var(--line);opacity:.5}
+.items .hit{border:3px solid #C98A00}
+@media(max-width:620px){.items{grid-template-columns:repeat(5,1fr)}}
+input[type=range]{width:100%;accent-color:#0F766E}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 7</p>
+<h1>How fast can we find something?</h1>
+<p>Searching and Big-O notation. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#search">Binary search</a><a href="#size">How many looks?</a><a href="#bigo">Match the Big-O</a><a href="#files">Files for the lab</a></nav>
+</div></header>
+<main>
+
+<section id="search"><h2>Carry out a binary search</h2>
+<p>Tap the item that a binary search looks at next. If there are two middle items, take the one on the left. When nothing is left to search, choose "Not in the list".</p>
+<div class="panel">
+<p class="ui" id="sask" style="margin-top:0"></p>
+<div class="items" id="items"></div>
+<div class="bar"><button id="none">Not in the list</button><button id="snew">New search</button></div>
+<p class="msg" id="smsg" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>low</th><th>high</th><th>mid</th><th>Item</th><th>What happens</th></tr></thead><tbody id="trace"></tbody></table></div>
+</div></section>
+
+<section id="size"><h2>How many looks?</h2>
+<p>Move the slider to make the list longer. The numbers show the worst case.</p>
+<div class="panel">
+<label for="n">Number of items: <b id="nout"></b></label>
+<input type="range" id="n" min="0" max="9" value="3" step="1">
+<table><tbody><tr><th scope="row">Linear search</th><td id="lin"></td></tr><tr><th scope="row">Binary search</th><td id="bin"></td></tr></tbody></table>
+</div></section>
+
+<section id="bigo"><h2>Match the Big-O</h2>
+<p>Choose the worst-case Big-O for each piece of code. The list <span class="code">items</span> has <i>n</i> items.</p>
+<div class="panel">
+<pre id="code"></pre>
+<div class="bar" id="opts" role="group" aria-label="Big-O"></div>
+<p class="msg" id="omsg" aria-live="polite"></p>
+<div class="bar"><button id="onew">Next code</button></div>
+</div></section>
+
+<section id="files"><h2>Files for the lab</h2>
+<p>Download each file into the same folder as your notebook. Use <span class="code">catalogue.txt</span> for Lab 7, and <span class="code">members.txt</span> for Question 3 of the exam practice. <span class="code">searches.py</span> has the functions from the chapter.</p>
+<div class="bar"><a class="ui" href="catalogue.txt" download>Download catalogue.txt</a><a class="ui" href="members.txt" download>Download members.txt</a><a class="ui" href="searches.py" download>Download searches.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Draft for review. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+
+/* ---------- 1. binary search ---------- */
+let S;
+function sStart(){
+  const all=new Set();while(all.size<15)all.add(1+rnd(99));
+  const a=[...all].sort((x,y)=>x-y);let target=a[rnd(15)];
+  if(rnd(3)===0){do target=1+rnd(99);while(all.has(target))}
+  S={a,target,low:0,high:14,looks:0,over:false};$('trace').replaceChildren();say('smsg',null,'');sShow();
+}
+function sShow(hit){
+  $('sask').textContent=S.over?`The target was ${S.target}.`:`Search for ${S.target}.`;
+  $('items').replaceChildren(...S.a.map((v,i)=>{
+    const b=document.createElement('button'),n=document.createElement('small');n.textContent=i;b.append(n,String(v));
+    const out=i<S.low||i>S.high;b.className=(out?'out':'')+(hit===i?' hit':'');b.setAttribute('aria-label',`Index ${i}, item ${v}${out?', thrown away':''}`);
+    b.disabled=S.over;if(S.over)b.style.opacity=out&&hit!==i?.5:1;b.onclick=()=>sTap(i);return b}));
+}
+function sTap(i){
+  const {a,target,low,high}=S;
+  if(low>high){say('smsg',false,'Nothing is left to search. What does that tell you?');return}
+  const mid=Math.floor((low+high)/2);
+  if(i!==mid){say('smsg',false,i<low||i>high?`Index ${i} was thrown away already. Look between ${low} and ${high}.`:`Not index ${i}. Work out (${low} + ${high}) // 2.`);return}
+  S.looks++;const v=a[mid],tr=document.createElement('tr');let what;
+  if(v===target){what='Found';S.over=true}else if(v<target){S.low=mid+1;what=`Too small, so low = ${S.low}`}else{S.high=mid-1;what=`Too large, so high = ${S.high}`}
+  for(const x of [low,high,mid,v,what]){const d=document.createElement('td');d.textContent=x;tr.append(d)}
+  $('trace').append(tr);
+  if(S.over){say('smsg',true,`Found at index ${mid} after ${S.looks} look${S.looks>1?'s':''}. A linear search needs ${mid+1}.`);sShow(mid)}
+  else{say('smsg',true,`${v} is too ${v<target?'small':'large'}. Throw away that half.`);sShow(mid);$('items').children[mid].focus({preventScroll:true})}
+}
+$('none').onclick=()=>{
+  if(S.over) return;
+  if(S.low<=S.high){say('smsg',false,'Not yet. Some items could still be the target.');return}
+  S.over=true;say('smsg',true,`Correct: low is ${S.low} and high is ${S.high}, so nothing is left. This took ${S.looks} looks. A linear search needs 15.`);sShow();
+};
+$('snew').onclick=sStart;
+
+/* ---------- 2. how many looks ---------- */
+function nShow(){const n=10**$('n').value,f=x=>x.toLocaleString('en-SG');$('nout').textContent=f(n);$('n').setAttribute('aria-valuetext',f(n));$('lin').textContent=f(n);$('bin').textContent=n.toString(2).length}
+$('n').oninput=nShow;
+
+/* ---------- 3. match the Big-O ---------- */
+const O=['O(1)','O(log n)','O(n)','O(n²)'];
+const CODE=[
+ ['print(items[0])\nprint(items[-1])',0,'Two steps, however long the list is.'],
+ ['total = 0\nfor i in range(100):\n    total = total + i',0,'The loop always runs 100 times. It does not depend on n.'],
+ ['for item in items:\n    print(item)',2,'One loop over the data.'],
+ ['for item in items:\n    print(item)\nfor item in items:\n    print(item * 2)',2,'Two loops, one after the other: 2n steps. Drop the 2.'],
+ ['for a in items:\n    for b in items:\n        print(a, b)',3,'A loop inside a loop: n times n steps.'],
+ ['for i in range(n):\n    for j in range(i):\n        print(items[i], items[j])',3,'About half of n² steps. Drop the half.'],
+ ['k = n\nwhile k > 1:\n    print(items[k - 1])\n    k = k // 2',1,'k is halved each time, so the loop runs about log₂ n times.'],
+ ['low = 0\nhigh = n - 1\nwhile low <= high:\n    mid = (low + high) // 2\n    if items[mid] < target:\n        low = mid + 1\n    else:\n        high = mid - 1',1,'Half of the items are thrown away each time.'],
+ ['for i in range(0, n, 2):\n    print(items[i])',2,'n / 2 steps. Drop the half: the steps still double when n doubles.'],
+ ['for item in items:\n    for k in range(5):\n        print(item * k)',2,'The inner loop always runs 5 times, so this is 5n steps.']];
+let q=-1,deck=[];
+function oStart(){
+  if(!deck.length){deck=CODE.map((_,i)=>i);for(let i=deck.length-1;i>0;i--){const j=rnd(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}if(deck[0]===q)deck.push(deck.shift())}
+  q=deck.shift();$('code').textContent=CODE[q][0];say('omsg',null,'');
+}
+$('opts').replaceChildren(...O.map((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>i===CODE[q][1]?say('omsg',true,`Correct, ${o}. ${CODE[q][2]}`):say('omsg',false,`Not ${o}. What happens to the number of steps when n doubles?`);return b}));
+$('onew').onclick=oStart;
+
+sStart();nShow();oStart();
+</script>
+</body>
+</html>
