@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 15: How do numbers become everything else?</title>
+<meta name="description" content="Convert between binary, decimal and hexadecimal, mix colours from bytes, and follow characters from code point to bytes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.cells{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.cell{min-width:58px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B;text-align:center;padding:4px 8px;font:14px "JetBrains Mono",Consolas,monospace}
+.cell b{display:block;font-size:22px;line-height:1.3}.cell small{display:block;color:#5B6472}.cell.on{background:#E5EEF9;border-color:#1F5FA9}
+button.cell{cursor:pointer}.sum{font:600 16px "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere;margin:8px 0}
+.panel input[type=text]{font:18px "JetBrains Mono",Consolas,monospace;padding:9px 12px;border:1.5px solid var(--ink);border-radius:6px;max-width:100%;background:#fff;color:#1B2A4B}
+.mix{display:grid;grid-template-columns:3fr 2fr;gap:20px;align-items:center}.mix label{display:block;margin:10px 0}.mix input[type=range]{width:100%}
+#sliders label{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin:10px 0}#sliders input{width:100%}
+.view,#tin{margin:8px 0}
+.sw{height:96px;border:1.5px solid var(--ink);border-radius:8px}.cap{text-align:center}
+.scroll{overflow-x:auto}.scroll table{border-collapse:collapse;width:100%}.scroll td,.scroll th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;font:15px "JetBrains Mono",Consolas,"Noto Sans Tamil","Noto Sans SC",monospace;white-space:nowrap}
+.view{border:1.5px solid var(--ink);border-radius:8px;background:#fff;color:#1B2A4B;padding:12px;min-height:54px;font-size:20px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:620px){.two,.mix{grid-template-columns:1fr;gap:8px}.cell{min-width:36px;padding:4px}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 15</p>
+<h1>How do numbers become everything else?</h1>
+<p>Number bases and characters. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#base">One number, many bases</a><a href="#conv">Convert</a><a href="#mix">Mix a colour</a><a href="#char">Characters to bytes</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="base"><h2>One number, many bases</h2>
+<p>Tap the bits of one byte to switch them on and off. Then change the base below. The number stays the same. Only the way to write it changes.</p>
+<div class="panel">
+<div class="cells" id="bits" role="group" aria-label="Eight bits"></div>
+<p class="sum" id="three" aria-live="polite"></p>
+<h3>Look at it in another base</h3>
+<div class="bar" id="btog" role="group" aria-label="Base"></div>
+<div class="cells" id="places"></div>
+<p class="sum" id="psum"></p>
+<div class="two">
+<div><h3>Always true</h3><ul><li>The place on the right is worth 1.</li><li>Each place is worth the base times the place to its right.</li><li>Multiply each digit by its place, and add. The result is the number.</li><li>The last digit is the remainder after a division by the base.</li></ul></div>
+<div><h3>Depends on the base</h3><ul id="bdiff"></ul></div>
+</div>
+</div>
+<h3>Carry the idea further</h3>
+<p>Is each statement true? Some use bases that you have not met.</p>
+<div class="panel">
+<p class="ui" id="fact" style="margin-top:0"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="conv"><h2>Convert</h2>
+<p>Work on paper first. If your answer is wrong, you get a hint, and you can try again.</p>
+<div class="panel">
+<div class="bar" id="ctog" role="group" aria-label="Kind of question"></div>
+<p class="ui" id="cask"></p>
+<div class="bar"><label class="ui" for="cin">Your answer</label><input type="text" id="cin" size="14" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="ccheck">Check</button><button id="cshow">Show the working</button><button id="cnext">Next number</button></div>
+<p class="msg" id="cmsg" aria-live="polite"></p>
+<p class="ui" id="cscore"></p>
+</div></section>
+
+<section id="mix"><h2>Mix a colour</h2>
+<p>A colour on a web page is three bytes: red, green and blue. Move the sliders until your colour matches the one on the left. The code of the target is there to help you, but in hexadecimal.</p>
+<div class="panel">
+<div class="two"><div class="cap ui"><div class="sw" id="target"></div><span id="tcode"></span></div><div class="cap ui"><div class="sw" id="mine"></div><span id="mcode"></span></div></div>
+<div id="sliders"></div>
+<div class="bar"><button id="mcheck">Check</button><button id="mnext">New colour</button></div>
+<p class="msg" id="mmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="char"><h2>Characters to bytes</h2>
+<p>Type or paste some text in any language, or choose an example. Every character has a code point, and UTF-8 turns it into one to four bytes. In Tamil, a vowel sign has a code point of its own.</p>
+<div class="panel">
+<div class="bar" id="ex" role="group" aria-label="Examples"></div>
+<div class="bar"><label class="ui" for="tin">Text</label><input type="text" id="tin" size="24" maxlength="40"></div>
+<div class="scroll"><table><thead><tr><th>Character</th><th>Code point</th><th>In hexadecimal</th><th>Bytes in UTF-8</th></tr></thead><tbody id="tab"></tbody></table></div>
+<p class="ui" id="count" aria-live="polite"></p>
+<h3>Read the same bytes with another encoding</h3>
+<div class="bar" id="dtog" role="group" aria-label="Encoding of the reader"></div>
+<div class="view" id="view"></div>
+<p class="msg" id="dmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p><span class="code">greetings.txt</span> has one greeting in four languages, and <span class="code">greetings.py</span> counts its characters and bytes, for the World task.</p>
+<div class="bar"><a class="ui" href="greetings.py" download>Download greetings.py</a><a class="ui" href="greetings.txt" download>Download greetings.txt</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+
+
+/* ---------- 1. one number in many bases ---------- */
+const D='0123456789ABCDEF',digs=(n,b)=>n.toString(b).toUpperCase();
+let B={n:45,b:2};
+const BASES=[[2,'Base 2'],[10,'Base 10'],[16,'Base 16'],[8,'Base 8'],[5,'Base 5']];
+const DIFF={2:['There are two digits: 0 and 1.','A byte needs up to eight digits.','A circuit can store the digits directly.'],
+ 10:['There are ten digits: 0 to 9.','A byte needs up to three digits.','People learn it in primary school.'],
+ 16:['There are sixteen digits: 0 to 9 and A to F.','A byte always fits into two digits.','Each digit is exactly four bits.'],
+ 8:['There are eight digits: 0 to 7.','A byte needs up to three digits.','Each digit is exactly three bits.'],
+ 5:['There are five digits: 0 to 4.','A byte needs up to four digits.','A digit does not match a fixed number of bits.']};
+function bShow(){
+  $('bits').replaceChildren(...[128,64,32,16,8,4,2,1].map(v=>{const on=!!(B.n&v),c=el('button','cell'+(on?' on':''));c.append(el('small','',String(v)),el('b','',on?'1':'0'));c.setAttribute('aria-pressed',on);c.setAttribute('aria-label','Bit for '+v);c.onclick=()=>{B.n^=v;bShow();document.querySelector(`#bits [aria-label="Bit for ${v}"]`).focus()};return c}));
+  $('three').textContent=`Binary ${digs(B.n,2).padStart(8,'0')}   Decimal ${B.n}   Hexadecimal ${digs(B.n,16).padStart(2,'0')}`;
+  toggle('btog',BASES,B.b,b=>{B.b=b;bShow()});
+  const s=digs(B.n,B.b),parts=[...s].map((d,i)=>[d,B.b**(s.length-1-i)]);
+  $('places').replaceChildren(...parts.map(([d,v])=>{const c=el('div','cell'+(d!=='0'?' on':''));c.append(el('small','',String(v)),el('b','',d),el('small','',`${D.indexOf(d)} × ${v}`));return c}));
+  $('psum').textContent=parts.map(([d,v])=>D.indexOf(d)*v).join(' + ')+(parts.length>1?' = '+B.n:'');
+  $('bdiff').replaceChildren(...DIFF[B.b].map(x=>el('li','',x)));
+}
+bShow();
+const FACTS=[
+ ['In base 7, the digit 7 is never used.',true,'A base of 7 has the digits 0 to 6. Seven itself is written as 10.'],
+ ['In every base, the base itself is written as 10.',true,'It is one times the base, and no ones. In binary, 10 is two. In hexadecimal, 10 is sixteen.'],
+ ['The same number needs more digits in a larger base.',false,'It is the other way round. Each digit of a larger base holds more, so you need fewer of them.'],
+ ['A number that ends with 0 in base 5 can be divided by 5.',true,'The last digit is the remainder after a division by the base, in every base.'],
+ ['A number in base 8 that ends with 0 is always odd.',false,'It can be divided by 8, so it is even.'],
+ ['Hours, minutes and seconds are a little like base 60.',true,'A minute is worth 60 seconds, and an hour 60 minutes. Each place is worth 60 times the next.'],
+ ['A file is smaller if you show it in hexadecimal.',false,'The bits in the file stay the same. Only the way to show them changes.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 2. convert ---------- */
+const NAME={2:'binary',10:'decimal',16:'hexadecimal'};
+const KIND=[['10-2','Decimal to binary'],['2-10','Binary to decimal'],['10-16','Decimal to hexadecimal'],['16-10','Hexadecimal to decimal'],['2-16','Binary to hexadecimal'],['16-2','Hexadecimal to binary']];
+let C={k:'10-2',right:0,tried:0};
+function cNew(k){if(k)C.k=k;[C.from,C.to]=C.k.split('-').map(Number);C.n=20+rnd(C.k==='10-2'||C.k==='2-10'?200:C.from===10||C.to===10?980:4000);C.first=true;
+  toggle('ctog',KIND,C.k,cNew);$('cask').textContent=`Write ${digs(C.n,C.from)} (${NAME[C.from]}) in ${NAME[C.to]}.`;$('cin').value='';say('cmsg',null,'')}
+function working(n,from,to){
+  if(from===10){const r=[];let m=n;while(m){r.push(`${m} ÷ ${to} = ${Math.floor(m/to)} remainder ${m%to}${m%to>9?' ('+D[m%to]+')':''}`);m=Math.floor(m/to)}return r.join('; ')+`. Read the remainders from the last to the first: ${digs(n,to)}.`}
+  if(to===10){const s=digs(n,from);return [...s].map((d,i)=>D.indexOf(d)*from**(s.length-1-i)).join(' + ')+` = ${n}.`}
+  const h=digs(n,16);return [...h].map(d=>`${D.indexOf(d).toString(2).padStart(4,'0')} is ${d}`).join(', ')+`. The answer is ${digs(n,to)}.`}
+function hint(v){
+  if([...v].some(d=>!D.slice(0,C.to).includes(d)))return `This is not a ${NAME[C.to]} number. Its digits are 0 to ${C.to===16?'9 and A to F':C.to-1}.`;
+  const g=parseInt(v,C.to),rev=[...digs(C.n,C.to)].reverse().join('');
+  if(v===rev)return 'The digits are right, but the wrong way round. The first remainder is the last digit.';
+  if(C.to!==10&&[...v].pop()!==[...digs(C.n,C.to)].pop())return 'Look at the last digit again. It is the first remainder, or the group of bits on the right.';
+  return `Your answer is ${g>C.n?'too large':'too small'}. Check it by converting it back.`}
+function cCheck(){const v=$('cin').value.toUpperCase().replace(/\s/g,'').replace(/^0+(?=.)/,'');if(!v){say('cmsg',false,'Type your answer first.');return}
+  const ok=v===digs(C.n,C.to);if(C.first){C.tried++;if(ok)C.right++;C.first=false}
+  say('cmsg',ok,ok?'Correct. '+working(C.n,C.from,C.to):'Not yet. '+hint(v));$('cscore').textContent=`Right the first time: ${C.right} of ${C.tried}`}
+$('ccheck').onclick=cCheck;$('cin').onkeydown=e=>{if(e.key==='Enter')cCheck()};$('cshow').onclick=()=>{C.first=false;say('cmsg',null,working(C.n,C.from,C.to))};$('cnext').onclick=()=>cNew();cNew();
+
+/* ---------- 3. colours ---------- */
+let M={me:[128,128,128]};const code=c=>'#'+c.map(x=>digs(x,16).padStart(2,'0')).join('');
+$('sliders').replaceChildren(...['Red','Green','Blue'].map((nm,i)=>{const l=el('label','ui'),s=el('span'),r=el('input');r.type='range';r.min=0;r.max=255;r.value=128;r.id='s'+i;r.oninput=()=>{M.me[i]=+r.value;mShow()};s.id='l'+i;l.append(s,r);return l}));
+function mShow(){$('mine').style.background=code(M.me);$('mcode').textContent='Yours: '+code(M.me);['Red','Green','Blue'].forEach((nm,i)=>$('l'+i).textContent=`${nm}: ${M.me[i]}, or ${digs(M.me[i],16).padStart(2,'0')}`)}
+function mNew(){M.t=[0,1,2].map(()=>rnd(256));$('target').style.background=code(M.t);$('tcode').textContent='Target: '+code(M.t);say('mmsg',null,'');mShow()}
+$('mcheck').onclick=()=>{const d=M.me.map((x,i)=>x-M.t[i]),w=d.map(Math.abs),i=w.indexOf(Math.max(...w));
+  if(w[i]===0)say('mmsg',true,'Correct. All three bytes are the same.');
+  else if(w[i]<=8)say('mmsg',true,`Your eyes cannot tell them apart, but the bytes are different. ${['Red','Green','Blue'][i]} is ${M.t[i]} in the target.`);
+  else say('mmsg',false,`${['Red','Green','Blue'][i]} is the furthest away. You need ${d[i]>0?'less':'more'} of it. Convert ${digs(M.t[i],16).padStart(2,'0')} to decimal.`)};
+$('mnext').onclick=mNew;mNew();
+
+/* ---------- 4. characters ---------- */
+const EX=['Good morning','早上好','Selamat pagi','காலை வணக்கம்','café €5 😀'];
+let enc='utf-8';const bytes=s=>[...new TextEncoder().encode(s)],hx=x=>digs(x,16).padStart(2,'0');
+const latin=b=>b.map(x=>x<32||(x>126&&x<160)?'\u25A1':String.fromCharCode(x)).join('');
+const READ={'utf-8':['UTF-8',b=>new TextDecoder().decode(new Uint8Array(b)),'The writer and the reader use the same encoding, so the text is right.'],
+ latin:['Latin-1',latin,'Latin-1 makes one character of every byte. English survives, because its codes are the same. A small box stands for a code that has no visible sign.'],
+ ascii:['ASCII',b=>b.map(x=>x<128?String.fromCharCode(x):'?').join(''),'ASCII knows only the codes 0 to 127. Here, a question mark stands for every byte that it does not know.']};
+function tShow(){const s=$('tin').value,b=bytes(s),cs=[...s];
+  $('tab').replaceChildren(...cs.map(c=>{const r=el('tr');[c===' '?'(space)':c,c.codePointAt(0),digs(c.codePointAt(0),16),bytes(c).map(hx).join(' ')].forEach(x=>r.append(el('td','',String(x))));return r}));
+  $('count').textContent=plural(cs.length,'character')+' and '+plural(b.length,'byte')+'.';
+  toggle('dtog',Object.entries(READ).map(([k,v])=>[k,v[0]]),enc,k=>{enc=k;tShow()});$('view').textContent=READ[enc][1](b);
+  const only=b.every(x=>x<128);say('dmsg',null,only&&enc!=='utf-8'?'Every character here is in ASCII, so all three encodings agree. A test with English text only would not show the problem.':READ[enc][2])}
+$('ex').replaceChildren(...EX.map(x=>{const b=el('button','',x);b.onclick=()=>{$('tin').value=x;tShow()};return b}));
+$('tin').oninput=tShow;$('tin').value=EX[1];tShow();
+</script>
+</body>
+</html>
