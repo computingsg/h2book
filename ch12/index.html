@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 12: How do we store data that keeps changing?</title>
+<meta name="description" content="Interactive practice with linked lists: change the pointers, see what the wrong order does, and trace a list stored in two arrays.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css">
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 12</p>
+<h1>How do we store data that keeps changing?</h1>
+<p>Linked lists. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#links">Change the pointers</a><a href="#arrays">Trace two arrays</a><a href="#files">Files for the lab</a></nav>
+</div></header>
+<main>
+
+<section id="links"><h2>Change the pointers</h2>
+<p>Choose a task, then tap statements to run them one at a time. The picture shows what each one really does. Try the wrong order too, and see who gets lost.</p>
+<div class="panel">
+<div class="bar"><label for="task">Task</label><select id="task"></select></div>
+<p id="goal"></p>
+<div class="scroll"><div class="pic" id="pic" role="img"></div></div>
+<div class="bar" id="bank"></div>
+<ol class="log code" id="log" aria-label="Statements run so far"></ol>
+<div class="bar"><button id="undo">Undo</button><button id="again">Start again</button><button class="main" id="check">Check my list</button></div>
+<p class="msg" id="msg" aria-live="polite"></p>
+</div></section>
+
+<section id="arrays"><h2>Trace two arrays</h2>
+<p>The names are kept in alphabetical order. The value −1 is a null pointer. Read the operation, change the values that need to change, then check. A new name uses the first free slot, and a deleted slot goes to the front of the free list.</p>
+<div class="panel">
+<h3 id="ask"></h3>
+<div class="scroll"><table class="grid"><thead><tr id="slots"></tr></thead><tbody><tr id="data"></tr><tr id="next"></tr></tbody></table></div>
+<div class="bar" style="margin-top:14px"><label id="lh">head <select id="head"></select></label><label id="lf">free <select id="free"></select></label></div>
+<div class="bar" style="margin-top:14px"><button class="main" id="mark">Check</button><button id="show">Show the answer</button><button id="on" disabled>Next operation</button><span class="ui" id="score"></span></div>
+<p class="msg" id="amsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the lab</h2>
+<p>Download each file into the same folder as your notebook. Use <span class="code">changes.txt</span> for Lab 12, and <span class="code">results.txt</span> for Question 3 of the exam practice.</p>
+<div class="bar"><a class="ui" href="changes.txt" download>Download changes.txt</a><a class="ui" href="results.txt" download>Download results.txt</a><a class="ui" href="linked_list.py" download>Download linked_list.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Draft for review. Nothing you do on this page is saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+
+/* ---------- 1. pointers ---------- */
+// A state holds the variables and, for each node, the index of its next node. null means None.
+const STATEMENTS={
+  "new.next = previous.next":s=>{s.next[s.new]=s.next[s.previous]},
+  "previous.next = new":s=>{s.next[s.previous]=s.new},
+  "new.next = head":s=>{s.next[s.new]=s.head},
+  "head = new":s=>{s.head=s.new},
+  "previous.next = previous.next.next":s=>{const n=s.next[s.previous]; if(n===null) return "previous.next is None, and None has no next. Python would stop with an AttributeError."; s.next[s.previous]=s.next[n]},
+  "head = head.next":s=>{if(s.head===null) return "head is None, and None has no next. Python would stop with an AttributeError."; s.head=s.next[s.head]}
+};
+const TASKS=[
+ {name:"Insert in the middle",goal:"Insert Court between Playground and Garden.",data:["Lobby","Playground","Garden","Court"],previous:1,fresh:true,want:[0,1,3,2],bank:["previous.next = new","new.next = previous.next","new.next = head","head = new"]},
+ {name:"Insert at the front",goal:"Insert Gate before Lobby.",data:["Lobby","Playground","Garden","Gate"],previous:null,fresh:true,want:[3,0,1,2],bank:["head = new","new.next = head"]},
+ {name:"Delete from the middle",goal:"Delete Playground.",data:["Lobby","Playground","Garden"],previous:0,want:[0,2],bank:["head = head.next","previous.next = previous.next.next"]},
+ {name:"Delete the first node",goal:"Delete Lobby.",data:["Lobby","Playground","Garden"],previous:0,want:[1,2],bank:["previous.next = previous.next.next","head = head.next"]}];
+let T,S,past;
+function walk(s){ const seen=[]; let c=s.head; while(c!==null&&!seen.includes(c)){ seen.push(c); c=s.next[c] } return {seen,loop:c!==null} }
+function el(n,a,txt){ const e=document.createElementNS("http://www.w3.org/2000/svg",n); for(const k in a) e.setAttribute(k,a[k]); if(txt!==undefined) e.textContent=txt; return e }
+const at=i=>i<3?[4+i*146,74]:[150,186], NW=94, NX=24, NH=40;
+function drawPic(hot){
+  const v=el("svg",{viewBox:"0 0 480 "+(T.fresh?270:150)}), d=el("defs",{});
+  [["a","var(--ink)"],["b","var(--teal)"],["c","var(--red)"]].forEach(([id,c])=>{ const m=el("marker",{id,viewBox:"0 0 8 8",refX:7,refY:4,markerWidth:8,markerHeight:8,markerUnits:"userSpaceOnUse",orient:"auto-start-reverse"}); const p=el("path",{d:"M0 0L8 4L0 8Z"}); p.style.cssText=`fill:${c};stroke:none`; m.append(p); d.append(m) }); v.append(d);
+  const {seen}=walk(S);
+  const line=(path,c,mk)=>v.append(el("path",{d:path,class:c,"marker-end":`url(#${mk})`}));
+  T.data.forEach((name,i)=>{ const [x,y]=at(i), g=el("g",{class:seen.includes(i)?"in":i===S.new&&S.next[i]===null&&!past.length?"":"lost"});
+    g.append(el("rect",{x,y,width:NW,height:NH,rx:4}),el("rect",{x:x+NW,y,width:NX,height:NH,rx:4}),el("text",{x:x+NW/2,y:y+26,"text-anchor":"middle",...(name.length>8?{textLength:86}:{})},name)); v.append(g) });
+  T.data.forEach((name,i)=>{ const [x,y]=at(i), j=S.next[i], ox=x+NW+NX/2, oy=y+NH/2, h=hot===i, c=h?"hot":"", mk=h?"c":"a";
+    v.append(el("circle",{cx:ox,cy:oy,r:3.5,fill:"currentColor"}));
+    if(j===null){ if(i<3) { if(i===2){ line(`M${ox} ${oy}H${x+NW+NX+16}`,c,mk); v.append(el("text",{x:x+NW+NX+20,y:oy+5,class:"n"},"None")) } } else v.append(el("text",{x:x+NW+NX+8,y:oy+5,class:"n"},"None")); return }
+    const [tx,ty]=at(j);
+    if(j===i) line(`M${ox} ${oy}C${ox+62} ${oy} ${ox+56} ${y+NH+34} ${x+NW/2+20} ${y+NH+30}Q${x+NW/2} ${y+NH+28} ${x+NW/2} ${y+NH+4}`,c,mk);
+    else if(i<3&&j===i+1) line(`M${ox} ${oy}H${tx-3}`,c,mk);
+    else if(i<3&&j<3) line(`M${ox} ${oy}V${y-22}H${tx+NW/2}V${ty-4}`,c,mk);
+    else if(i<3) line(`M${ox} ${oy}L${tx+NW/2+34} ${ty-4}`,c,mk);
+    else line(`M${ox} ${oy}V${y-16}L${tx+NW/2+20} ${ty+NH+4}`,c,mk) });
+  // variables
+  const tag=(name,i,dx,below)=>{ if(i===null){ if(name==="head") v.append(el("text",{x:4,y:18,class:"v"},"head = None")); return } const [x,y]=at(i), cx=x+dx;
+    if(below){ v.append(el("text",{x:cx,y:y+NH+34,class:"v","text-anchor":"middle"},name)); line(`M${cx} ${y+NH+20}V${y+NH+4}`,"v","b") }
+    else { v.append(el("text",{x:cx,y:y-48,class:"v","text-anchor":"middle"},name)); line(`M${cx} ${y-42}V${y-4}`,"v","b") } };
+  if(S.head===S.new&&S.new!==null){ const [x,y]=at(3); v.append(el("text",{x:x-58,y:y+10,class:"v"},"head")); line(`M${x-16} ${y+6}H${x-4}`,"v","b") } else tag("head",S.head,24);
+  if(S.previous!==null) tag("previous",S.previous,36,true);
+  if(S.new!==null){ const [x,y]=at(3); v.append(el("text",{x:x-58,y:y+34,class:"v"},"new")); line(`M${x-24} ${y+29}H${x-4}`,"v","b") }
+  v.style.color="var(--ink)"; $("pic").replaceChildren(v);
+  $("pic").setAttribute("aria-label",describe()) }
+function describe(){ const {seen,loop}=walk(S); return "From the head: "+(seen.map(i=>T.data[i]).join(", then ")||"nothing")+(loop?", and then round again without end.":", then None.") }
+function lost(){ const {seen}=walk(S); return T.data.filter((_,i)=>!seen.includes(i)&&i!==S.new) }
+function set(){ T=TASKS[$("task").value]; past=[]; S={head:0,previous:T.previous,new:T.fresh?3:null,next:T.fresh?[1,2,null,null]:[1,2,null]};
+  $("goal").textContent=T.goal; $("bank").replaceChildren(...T.bank.map(c=>{ const b=document.createElement("button"); b.className="code"; b.textContent=c; b.onclick=()=>run(c); return b }));
+  $("log").replaceChildren(); say("Nothing has run yet."); drawPic() }
+function say(m,c){ $("msg").textContent=m; $("msg").className="msg "+(c||"") }
+function run(c){ const before=structuredClone(S), err=STATEMENTS[c](S); if(err){ S=before; say(err,"no"); return }
+  past.push(before); const li=document.createElement("li"); li.textContent=c; $("log").append(li);
+  drawPic(S.next.findIndex((n,i)=>n!==before.next[i])); const L=lost(); say(describe()+(L.length?` Cannot be reached: ${L.join(", ")}.`:"")) }
+$("undo").onclick=()=>{ if(!past.length) return; S=past.pop(); $("log").lastChild.remove(); drawPic(); say(describe()) };
+$("again").onclick=set; $("task").replaceChildren(...TASKS.map((t,i)=>new Option(t.name,i))); $("task").onchange=set;
+$("check").onclick=()=>{ const {seen,loop}=walk(S), ok=!loop&&seen.join()===T.want.join();
+  if(ok) say(`Correct. ${describe()}${past.length>(T.fresh?2:1)?" It can be done in fewer statements.":""}`,"good");
+  else if(loop) say("The list never ends. A traversal would go round for ever. Undo, and ask which pointer you still needed when you changed it.","no");
+  else if(!past.length) say("Run a statement first.","no");
+  else say(`Not yet. ${describe()} The list should be ${T.want.map(i=>T.data[i]).join(", ")}.`,"no") };
+set();
+
+/* ---------- 2. arrays ---------- */
+const OPS=[["+","Chen"],["-","Farid"],["+","Gopal"],["-","Bala"],["+","Ang"],["-","Hui"]];
+let A,k,right,clean;
+const fresh=()=>({data:["Farid","Bala","Hui","Devi","",""],next:[2,3,-1,0,5,-1],head:1,free:4});
+function apply(a,[op,x]){ const b=structuredClone(a); let p=-1,c=b.head;
+  if(op==="+"){ const s=b.free; b.free=b.next[s]; b.data[s]=x; while(c!==-1&&b.data[c]<x){ p=c; c=b.next[c] } b.next[s]=c; if(p<0) b.head=s; else b.next[p]=s }
+  else { while(b.data[c]!==x){ p=c; c=b.next[c] } if(p<0) b.head=b.next[c]; else b.next[p]=b.next[c]; b.next[c]=b.free; b.free=c }
+  return b }
+function pick(v){ const s=document.createElement("select"); fill(s,v); return s }
+function fill(s,v){ s.replaceChildren(...[-1,0,1,2,3,4,5].map(n=>new Option(n<0?"−1":n,n,n===v,n===v))) }
+function cell(t,x){ const c=document.createElement(t); c.append(x); return c }
+function step(){ clean=true; const [op,x]=OPS[k]; $("ask").textContent=`${k+1} of ${OPS.length}: ${op==="+"?"insert":"delete"} ${x}`;
+  $("slots").replaceChildren(cell("th","Slot"),...A.data.map((_,i)=>cell("th",i)));
+  $("data").replaceChildren(cell("th","data"),...A.data.map(d=>cell("td",d||"")));
+  $("next").replaceChildren(cell("th","next"),...A.next.map((n,i)=>{ const s=pick(n); s.setAttribute("aria-label",`next of slot ${i}`); return cell("td",s) }));
+  fill($("head"),A.head); fill($("free"),A.free); clear(); lock(false); $("on").disabled=true; note(""); tally() }
+const sel=()=>[...$("next").querySelectorAll("select"),$("head"),$("free")];
+const want=b=>[...b.next,b.head,b.free];
+function clear(){ sel().forEach(s=>s.parentElement.classList.remove("bad")) }
+function lock(x){ sel().forEach(s=>s.disabled=x); $("mark").disabled=x; $("show").disabled=x }
+function note(m,c){ $("amsg").textContent=m; $("amsg").className="msg "+(c||"") }
+function tally(){ $("score").textContent=`Right first time: ${right}` }
+function list(a){ const o=[]; let c=a.head; while(c!==-1){ o.push(a.data[c]); c=a.next[c] } return o.join(", ") }
+function done(b,m,c){ A=b; [...$("data").children].slice(1).forEach((d,i)=>d.textContent=b.data[i]); lock(true); note(`${m} The list is now ${list(b)}.`,c); $("on").disabled=false; $("on").textContent=k===OPS.length-1?"Play again":"Next operation"; tally(); $("on").focus() }
+$("mark").onclick=()=>{ clear(); const b=apply(A,OPS[k]), w=want(b), s=sel(), bad=s.filter((e,i)=>+e.value!==w[i]);
+  if(!bad.length){ if(clean) right++; return done(b,"Correct.","good") }
+  clean=false; bad.forEach(e=>e.parentElement.classList.add("bad")); note(`${bad.length} ${bad.length===1?"value is":"values are"} not right yet. ${OPS[k][0]==="+"?"Which slot does the new name use, who comes before it, and who comes after?":"Who came before the deleted name, and what happens to its slot?"}`,"no") };
+$("show").onclick=()=>{ clear(); const b=apply(A,OPS[k]), w=want(b); sel().forEach((e,i)=>e.value=w[i]); done(b,"Compare this with your own answer.") };
+$("on").onclick=()=>{ if(++k===OPS.length) begin(); else step() };
+function begin(){ A=fresh(); k=0; right=0; step() }
+begin();
+</script>
+</body>
+</html>
