@@ -1,0 +1,12 @@
+Wei Jie,Chess set,3
+Nurul,Umbrella,12
+Kavya,Calculator,1
+Arjun,Football,8
+Mei,Atlas,20
+Farid,Badminton racket,5
+Siti,Sewing kit,12
+Clara,Bicycle pump,2
+Hafiz,Screwdriver set,15
+Priya,Board game,7
+Jun Hao,Camping lamp,4
+Devi,Recipe book,9

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 8: What is the best way to sort?</title>
+<meta name="description" content="Interactive practice with sorting: carry out a bubble sort, an insertion sort and a merge, then work out which sort produced a list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.row{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0;align-items:center;min-height:48px}
+.cell{font:600 16px Poppins,system-ui,sans-serif;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B}
+.cell.done{background:#E3F1EF;border-color:#0F766E}
+.cell.now{background:#FFF6DF;border:3px solid #C98A00}
+.gap{min-width:44px;height:44px;padding:0;border:1.5px dashed #0F766E;background:transparent;color:#0F766E;font-size:20px}
+.lab{font:14px Poppins,system-ui,sans-serif;color:var(--mute);min-width:64px}
+@media(max-width:620px){.cell,.gap{min-width:38px}.lab{min-width:100%}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 8</p>
+<h1>What is the best way to sort?</h1>
+<p>Sorting algorithms. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#bubble">Bubble sort</a><a href="#insert">Insertion sort</a><a href="#merge">Merge</a><a href="#which">Which sort?</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="bubble"><h2>Carry out a bubble sort</h2>
+<p>Compare the two gold items. Should they swap, or stay? Green items are in their final places.</p>
+<div class="panel">
+<div class="row" id="brow"></div>
+<div class="bar"><button id="bswap">Swap</button><button id="bstay">Stay</button><button id="bstop">Stop: it is sorted</button><button id="bnew">New list</button></div>
+<p class="msg" id="bmsg" aria-live="polite"></p>
+<p class="ui" id="bcount"></p>
+</div></section>
+
+<section id="insert"><h2>Carry out an insertion sort</h2>
+<p>The gold item is next. Tap the gap in the green part where it belongs.</p>
+<div class="panel">
+<p class="ui" id="iask" style="margin-top:0"></p>
+<div class="row" id="irow"></div>
+<p class="msg" id="imsg" aria-live="polite"></p>
+<div class="bar"><button id="inew">New list</button></div>
+</div></section>
+
+<section id="merge"><h2>Merge two sorted lists</h2>
+<p>Take the next item from the front of one list. If the two front items are equal, take the one on the left list.</p>
+<div class="panel">
+<div class="row" id="mleft"></div><div class="row" id="mright"></div><div class="row" id="mout"></div>
+<div class="bar"><button id="tl">Take from left</button><button id="tr">Take from right</button><button id="mnew">New lists</button></div>
+<p class="msg" id="mmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="which"><h2>Which sort is this?</h2>
+<p>You see a list at the start, and again part of the way through a sort. Which sort was it?</p>
+<div class="panel">
+<div class="row" id="w0"></div><div class="row" id="w1"></div>
+<div class="bar" id="wopts" role="group" aria-label="Sorts"></div>
+<p class="msg" id="wmsg" aria-live="polite"></p>
+<div class="bar"><button id="wnew">Next list</button></div>
+</div></section>
+
+<section id="files"><h2>Files for the lab</h2>
+<p>Download each file into the same folder as your notebook. Use <span class="code">reminders.txt</span> for Lab 8, and <span class="code">runs.txt</span> for Question 3 of the exam practice. <span class="code">sorts.py</span> has the functions from the chapter.</p>
+<div class="bar"><a class="ui" href="reminders.txt" download>Download reminders.txt</a><a class="ui" href="runs.txt" download>Download runs.txt</a><a class="ui" href="sorts.py" download>Download sorts.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Draft for review. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const numbers=n=>{const s=new Set();while(s.size<n)s.add(1+rnd(99));const a=[...s];for(let i=n-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const asc=a=>[...a].sort((x,y)=>x-y);
+const cell=(v,c='')=>{const e=document.createElement('span');e.className='cell '+c;e.textContent=v;return e};
+const label=x=>{const e=document.createElement('span');e.className='lab';e.textContent=x;return e};
+const lock=(ids,on)=>ids.forEach(i=>$(i).disabled=on);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+/* ---------- 1. bubble sort ---------- */
+let B;
+function bStart(){do{B={a:numbers(6)}}while(B.a.every((v,i)=>!i||B.a[i-1]<v));Object.assign(B,{j:0,last:5,pass:1,swapped:false,comps:0,swaps:0,ask:false,over:false});say('bmsg',null,'');bShow()}
+function bShow(){
+  $('brow').replaceChildren(...B.a.map((v,i)=>cell(v,B.over||i>B.last?'done':!B.ask&&(i===B.j||i===B.j+1)?'now':'')));
+  $('bcount').textContent=`${B.ask||B.over?'End of pass':'Pass'} ${B.pass}. ${plural(B.comps,'comparison')}, ${plural(B.swaps,'swap')}.`;
+  lock(['bswap','bstay'],B.over||B.ask);$('bstop').disabled=B.over;
+}
+function bMove(swap){
+  const x=B.a[B.j],y=B.a[B.j+1];
+  if(swap!==(x>y)){say('bmsg',false,x>y?`${x} is larger than ${y}, so they are in the wrong order.`:`${x} is smaller than ${y}, so they are in the right order.`);return}
+  B.comps++;let m=swap?`Swapped ${x} and ${y}.`:`${x} and ${y} stay.`;
+  if(swap){B.a[B.j]=y;B.a[B.j+1]=x;B.swapped=true;B.swaps++}
+  B.j++;
+  if(B.j>=B.last){
+    if(!B.swapped){m+=' That pass made no swaps. What should the sort do now?';B.ask=true}
+    else{B.last--;B.pass++;B.j=0;B.swapped=false;m+=` The pass is over: ${B.a[B.last+1]} is in its final place.`;
+      if(B.last===0){B.over=true;B.pass--;m+=' Only one item is left, so the list is sorted.'}}
+  }
+  say('bmsg',true,m);bShow();
+}
+$('bswap').onclick=()=>bMove(true);$('bstay').onclick=()=>bMove(false);$('bnew').onclick=bStart;
+$('bstop').onclick=()=>{
+  if(!B.ask){say('bmsg',false,'Not yet. The sort can stop only after a whole pass with no swaps.');return}
+  B.ask=false;B.over=true;say('bmsg',true,`Correct. No swaps in a whole pass means that the list is sorted. It took ${plural(B.comps,'comparison')}.`);bShow();
+};
+
+/* ---------- 2. insertion sort ---------- */
+let I;
+function iStart(){I={a:numbers(6),i:1};say('imsg',null,'');iShow()}
+function iShow(){
+  const {a,i}=I,over=i>=a.length,k=[];
+  $('iask').textContent=over?'Sorted.':`Insert ${a[i]}.`;
+  for(let p=0;p<=a.length;p++){
+    if(!over&&p<=i){const b=document.createElement('button');b.className='gap';b.textContent='+';b.setAttribute('aria-label',p===0?`Before ${a[0]}`:p===i?`After ${a[i-1]}`:`Between ${a[p-1]} and ${a[p]}`);b.onclick=()=>iPut(p);k.push(b)}
+    if(p<a.length)k.push(cell(a[p],p===i?'now':p<i?'done':''));
+  }
+  $('irow').replaceChildren(...k);
+}
+function iPut(p){
+  const {a,i}=I,v=a[i];let right=i;while(right>0&&a[right-1]>v)right--;
+  if(p!==right){say('imsg',false,p>right?`${a[p-1]} is larger than ${v}, so ${v} must go further left.`:`${v} is larger than ${a[p]}, so it must go further right.`);return}
+  a.splice(i,1);a.splice(p,0,v);I.i++;
+  say('imsg',true,(i===p?`${v} stays where it is.`:`${v} goes in, and ${plural(i-p,'item')} moved right.`)+(I.i>=a.length?' The whole list is sorted.':''));iShow();
+}
+$('inew').onclick=iStart;
+
+/* ---------- 3. merge ---------- */
+let M;
+function mStart(){const a=numbers(8),n=3+rnd(3);const l=asc(a.slice(0,n)),r=asc(a.slice(n));if(rnd(3)===0){r[0]=l[0];r.sort((x,y)=>x-y)}M={l,r,o:[],c:0,over:false};say('mmsg',null,'');mShow()}
+function mShow(){
+  const f=(a,n)=>[label(n),...a.map((v,i)=>cell(v,i===0&&!M.over?'now':''))];
+  $('mleft').replaceChildren(...f(M.l,'Left'));$('mright').replaceChildren(...f(M.r,'Right'));
+  $('mout').replaceChildren(label('Result'),...M.o.map(v=>cell(v,'done')));lock(['tl','tr'],M.over);
+}
+function mTake(left){
+  const a=M.l[0],b=M.r[0],ok=left===(a<=b);
+  if(!ok){say('mmsg',false,a===b?'They are equal, so take the one on the left list.':`${left?b:a} is smaller than ${left?a:b}.`);return}
+  M.c++;M.o.push((left?M.l:M.r).shift());
+  if(!M.l.length||!M.r.length){const n=M.l.length+M.r.length;M.o.push(...M.l.splice(0),...M.r.splice(0));M.over=true;say('mmsg',true,`One list is empty, so the other ${plural(n,'item')} went straight in. You made ${plural(M.c,'comparison')} for 8 items.`)}
+  else say('mmsg',true,`Took ${M.o[M.o.length-1]}.`);
+  mShow();
+}
+$('tl').onclick=()=>mTake(true);$('tr').onclick=()=>mTake(false);$('mnew').onclick=mStart;
+
+/* ---------- 4. which sort ---------- */
+const S=['Insertion sort','Bubble sort','Quicksort','Merge sort'];
+const WHY=['After 3 insertions, the first four items are in order, and the rest have not moved.','After 2 passes, the two largest items are at the end, in order.','The first item was the pivot. Smaller items are on its left, and the others are on its right.','Each half is in order, and only the last merge is left.'];
+const STATE=[
+  a=>[...asc(a.slice(0,4)),...a.slice(4)],
+  a=>{a=[...a];for(let l=7;l>5;l--)for(let j=0;j<l;j++)if(a[j]>a[j+1])[a[j],a[j+1]]=[a[j+1],a[j]];return a},
+  a=>[...a.slice(1).filter(x=>x<a[0]),a[0],...a.slice(1).filter(x=>x>a[0])],
+  a=>[...asc(a.slice(0,4)),...asc(a.slice(4))]];
+let W={k:-1};
+function wStart(){
+  let a,k,all;do{k=rnd(4)}while(k===W.k);
+  do{a=numbers(8);all=STATE.map(f=>f(a).join())}while(new Set([...all,a.join(),asc(a).join()]).size<6||a[0]<25||a[0]>75);
+  W={a,k,s:STATE[k](a)};$('w0').replaceChildren(label('Start'),...a.map(v=>cell(v)));$('w1').replaceChildren(label('Later'),...W.s.map(v=>cell(v)));say('wmsg',null,'');
+}
+$('wopts').replaceChildren(...S.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>i===W.k?say('wmsg',true,`Correct, ${n.toLowerCase()}. ${WHY[i]}`):say('wmsg',false,[
+  'Not an insertion sort. Is the left part sorted, with the rest untouched?','Not a bubble sort. Are the largest items at the end, in order?','Not a quicksort. Is the first item now between smaller and larger ones?','Not a merge sort. Is each half in order?'][i]);return b}));
+$('wnew').onclick=wStart;
+
+bStart();iStart();mStart();wStart();
+</script>
+</body>
+</html>
