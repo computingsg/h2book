@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 22: How do we keep a secret and prove who sent it?</title>
+<meta name="description" content="Send one message with three ciphers, change a signed message, choose the right key, play the firewall, and put the steps of a digital signature in order.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+.shape{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}.shape>div{max-width:100%;min-width:0}.shape .scroll table{min-width:0}
+.null{color:#8E0820}.doc{background:#fff;border:1.5px solid #C9CED8;border-radius:6px;padding:10px 12px;font:14px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#1B2A4B}
+.doc.on{border-color:#E50A2A;background:#FDECEE}.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+.srv>div{background:#fff;border:1.5px solid #1F5FA9;border-radius:6px;padding:10px 12px;font:15px/1.6 Poppins,sans-serif}.srv b{display:block}.srv .big{font-size:34px;font-weight:600;line-height:1.3}
+.moved{color:#8E0820;font-weight:600}select{max-width:100%}input.num{width:88px;font:16px Poppins,sans-serif;padding:9px 10px;border:1.5px solid var(--ink);border-radius:6px}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+iframe{width:100%;border:1.5px solid #1B2A4B;border-radius:6px;background:#fff;display:block}
+textarea.css{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.5 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;padding:10px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B;tab-size:4}
+#csample{border:1.5px solid #C9CED8;border-radius:6px;padding:14px 16px;font:18px/1.5 Poppins,sans-serif;margin:10px 0}
+input[type=color]{width:56px;height:44px;padding:2px;border:1.5px solid var(--ink);border-radius:6px;background:#fff}
+input.txt{width:100%;box-sizing:border-box;font:16px/1.5 Poppins,sans-serif;padding:9px 11px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+table.k{border-collapse:collapse;font:15px/1.4 Poppins,sans-serif;width:100%}table.k td,table.k th{border:1px solid #C9CED8;padding:6px 9px;text-align:left}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 22</p>
+<h1>How do we keep a secret and prove who sent it?</h1>
+<p>Authentication, encryption and digital signatures. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#ciph">Three ciphers</a><a href="#sig">Change a message</a><a href="#key">Which key?</a><a href="#order">Steps in order</a><a href="#fire">Firewall</a><a href="#cia">Which goal?</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="ciph"><h2>One message, three ciphers</h2>
+<p>These are toys. Never use them for a real secret. But they show how the real methods work.</p>
+<div class="panel">
+<div class="bar" id="ctog" role="group" aria-label="Cipher"></div>
+<label class="ui" for="cmsg">Your message</label><input class="txt" id="cmsg" maxlength="40" value="The code is 4821" autocomplete="off">
+<div class="two"><div><h3>The sender uses</h3><p id="ck1"></p><h3>An attacker sees</h3><pre class="wrap" id="cout"></pre></div>
+<div><h3>The receiver uses</h3><p id="ck2"></p><h3>The receiver reads</h3><pre class="wrap" id="cback"></pre></div></div>
+<h3>Now be the attacker</h3><p id="catk"></p><div class="bar"><button id="ctry">Try to read it</button></div><pre class="wrap" id="cres" aria-live="polite"></pre>
+<div class="two"><div><h3>Always true</h3><ul><li>A key turns plaintext into ciphertext.</li><li>The attacker may know the method.</li><li>With the right key, the receiver gets the same message back.</li></ul></div>
+<div><h3>Depends on the cipher</h3><ul id="cdiff"></ul></div></div>
+<h3>Always true, or not?</h3><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="sig"><h2>Change a message on its way</h2>
+<p>Mdm Goh sends the message on the left. You are the attacker. Change the message, and choose how it is protected. Does Arjun notice?</p>
+<div class="panel">
+<div class="bar" id="stog" role="group" aria-label="Protection"></div>
+<div class="two"><div><h3>Mdm Goh sends</h3><pre class="wrap" id="sorig"></pre><p class="ui" id="sval"></p></div>
+<div><h3><label for="smsg">You change it to</label></h3><input class="txt" id="smsg" value="Send Mei 91 dollars" maxlength="60" autocomplete="off"><p class="ui" id="sval2"></p>
+<label class="ui"><input type="checkbox" id="sfix"> Also replace the value with a new one</label></div></div>
+<div class="bar"><button id="sgo" class="main">Send it to Arjun</button></div><p class="msg" id="sres" aria-live="polite"></p>
+</div></section>
+
+<section id="key"><h2>Which key?</h2>
+<p>Mei and Farid both have a public and a private key.</p>
+<div class="panel"><p class="ui" id="kask"></p><div class="bar" id="kbtn"></div><p class="msg" id="kmsg" aria-live="polite"></p><div class="bar"><button id="knext">Next situation</button></div></div></section>
+
+<section id="order"><h2>Steps in order</h2>
+<p>Drag each step into the list, or tap it to add it at the end. To fix a mistake, drag the step to another place, or use its arrows. You never have to start again.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Task"></div>
+<p id="pask"></p>
+<div class="two">
+<div id="pbank"><h3>Steps</h3><div id="pleft"></div></div>
+<div><h3>Your order</h3><div class="slotbox" id="pright"></div></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="pcheck">Check</button><button id="preset">Start again</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="fire"><h2>Play the firewall</h2>
+<p>The first rule that fits decides. Go through the rules from top to bottom.</p>
+<div class="panel">
+<div style="overflow-x:auto"><table class="k"><thead><tr><th>Rule</th><th>From</th><th>To port</th><th>Action</th></tr></thead><tbody id="rules"></tbody></table></div>
+<p class="ui" id="wask"></p><div class="bar" id="wbtn"></div><p class="msg" id="wmsg" aria-live="polite"></p><div class="bar"><button id="wnext">Next packet</button></div>
+</div></section>
+
+<section id="cia"><h2>Which goal is harmed most?</h2>
+<div class="panel"><p class="ui" id="gask"></p><div class="bar" id="gbtn"></div><p class="msg" id="gmsg" aria-live="polite"></p><div class="bar"><button id="gnext">Next event</button></div></div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p>The ZIP file has the four short programs, the login for Lab 22, and <span class="code">notices.txt</span> for Question 3.</p>
+<div class="bar"><a class="ui" href="chapter22.zip" download>Download chapter22.zip</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 1. ciphers ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder(),hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+const shift=(s,k)=>[...s].map(c=>/[A-Z]/.test(c)?String.fromCharCode((c.charCodeAt(0)-65+k+26)%26+65):/[a-z]/.test(c)?String.fromCharCode((c.charCodeAt(0)-97+k+26)%26+97):c).join('');
+const KEY=enc.encode('orchid'),xor=(a,k)=>a.map((x,i)=>x^k[i%k.length]);
+const N=3233,PUB=17,PRI=2753,pw=(b,e,n)=>{let r=1;b%=n;while(e){if(e&1)r=r*b%n;b=b*b%n;e>>=1}return r};
+const CI={
+ caesar:{name:'Caesar shift',k1:'the key 3',k2:'the same key 3',out:m=>shift(m,3),back:m=>shift(shift(m,3),-3),atk:'There are only 25 keys. Try them all.',
+  go:m=>{const c=shift(m,3);return Array.from({length:25},(_,i)=>String(i+1).padStart(2)+': '+shift(c,-(i+1))).join('\n')+'\n\nOne line makes sense. Too few keys: the cipher is broken.'},diff:['One shared key.','So few keys that you can try them all.']},
+ sym:{name:'Symmetric key',k1:'the shared key "orchid"',k2:'the same key "orchid"',out:m=>hex(xor(enc.encode(m),KEY)),back:m=>dec.decode(xor(xor(enc.encode(m),KEY),KEY)),atk:'You do not have the key. Try "laptop" instead.',
+  go:m=>'With "laptop": '+[...xor(xor(enc.encode(m),KEY),enc.encode('laptop'))].map(x=>x>31&&x<127?String.fromCharCode(x):'.').join('')+'\n\nIt makes no sense. But if you catch the key on its way to the receiver, you can read everything.',diff:['One shared key, which must travel to the receiver.','Fast, also for long data.']},
+ asym:{name:'Public and private key',k1:'the receiver\u2019s public key: 17, with n = 3233',k2:'the receiver\u2019s private key: 2753, with n = 3233',out:m=>[...enc.encode(m)].map(x=>pw(x,PUB,N)).join(' '),back:m=>dec.decode(Uint8Array.from([...enc.encode(m)].map(x=>pw(pw(x,PUB,N),PRI,N)))),atk:'You know the public key 17. Try to decrypt with it.',
+  go:m=>'With the public key: '+[...enc.encode(m)].map(x=>pw(pw(x,PUB,N),PUB,N)).join(' ')+'\n\nIt makes no sense. The public key can only encrypt. (Here, n is so small that you could calculate the private key. With real numbers, nobody can.)',diff:['Two different keys. The public key may be known by everybody.','No secret key has to travel.','Slow. It is used for short data.']}};
+let ck='asym';
+function cDraw(){const c=CI[ck],m=$('cmsg').value;toggle('ctog',Object.entries(CI).map(([k,v])=>[k,v.name]),ck,k=>{ck=k;cDraw()});
+ $('ck1').textContent=c.k1;$('ck2').textContent=c.k2;$('cout').textContent=c.out(m)||'(nothing)';$('cback').textContent=c.back(m)||'(nothing)';$('catk').textContent=c.atk;$('cres').textContent='';$('cdiff').replaceChildren(...c.diff.map(x=>el('li','',x)))}
+$('cmsg').oninput=cDraw;$('ctry').onclick=()=>$('cres').textContent=CI[ck].go($('cmsg').value);cDraw();
+const FACTS=[
+ ['A good cipher is safe even if the attacker knows the method.',true,'Only the key must be secret. The methods of real ciphers are public.'],
+ ['The sender and the receiver always use the same key.',false,'This is true only for symmetric encryption.'],
+ ['Encryption stops an attacker from copying the message.',false,'The attacker can copy it, but cannot read it without the key.'],
+ ['A letterbox works like a public key: everybody can put a letter in.',true,'And only the owner of the small key can take the letters out.'],
+ ['If 1000 customers send secrets to one bank, the bank needs 1000 public keys.',false,'All customers can use the same public key of the bank.'],
+ ['A SHA-256 hash is a fourth cipher.',false,'A hash has no key, and nobody can turn it back into the message.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 2. change a message ---------- */
+const ORIG='Send Mei 19 dollars',sum=s=>enc.encode(s).reduce((a,b)=>a+b,0)%256;
+const sha=async s=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))));
+const SG={none:'No protection',sum:'Checksum',hash:'SHA-256 hash',sign:'Digital signature'};
+let sk='sum',sid=0;
+const val=async(k,s)=>k==='sum'?String(sum(s)):(await sha(s)).slice(0,16)+'\u2026';
+async function sDraw(){const me=++sid;toggle('stog',Object.entries(SG),sk,k=>{sk=k;sDraw()});$('sorig').textContent=ORIG;say('sres',null,'');
+ const a=await val(sk,ORIG),b=await val(sk,$('smsg').value);if(me!==sid)return;
+ const lab={sum:'Checksum: ',hash:'Hash: ',sign:'Signed digest: '}[sk];
+ $('sval').textContent=sk==='none'?'':lab+a+(sk==='sign'?' (encrypted with her private key)':'');
+ $('sval2').textContent=sk==='none'?'':(sk==='sum'?'Checksum':'Digest')+' of your message: '+b;$('sfix').disabled=sk==='none'}
+$('smsg').oninput=sDraw;
+$('sgo').onclick=async()=>{const m=$('smsg').value,fix=$('sfix').checked;
+ if(m===ORIG){say('sres',null,'You have not changed anything. The message is accepted, as it should be.');return}
+ if(sk==='none'){say('sres',false,'Arjun notices nothing. There is nothing to compare.');return}
+ if(sk==='sign'){say('sres',true,fix?'Arjun notices it. You can calculate the new digest, but you cannot sign it, because you do not have the private key of Mdm Goh.':'Arjun notices it. The digest of your message is not the digest that Mdm Goh has signed.');return}
+ if(fix){say('sres',false,'Arjun notices nothing. Everybody can calculate a '+(sk==='sum'?'checksum':'hash')+', and so can you. Which protection needs a secret?');return}
+ const same=await val(sk,ORIG)===await val(sk,m);
+ say('sres',!same,same?'Arjun notices nothing! Your message has the same checksum. A simple checksum finds accidents, but not every change.':'Arjun notices it. The two values are different. But what if you replace the value, too?')};
+sDraw();
+
+/* ---------- 3. which key ---------- */
+const KS=['Mei\u2019s public key','Mei\u2019s private key','Farid\u2019s public key','Farid\u2019s private key'];
+const KQ=[
+ ['Mei encrypts a secret for Farid. Which key does she use?',2,'Everybody may use it, but only Farid can decrypt the result.'],
+ ['Farid decrypts the secret from Mei. Which key does he use?',3,'It belongs to the public key that Mei has used.'],
+ ['Mei signs a message to Farid. Which key does she use?',1,'Only Mei has it, so only Mei can make this signature.'],
+ ['Farid checks the signature of Mei. Which key does he use?',0,'Everybody can check a signature with the public key of the sender.'],
+ ['Farid answers with a secret for Mei. Which key does he use?',0,'Now Mei is the receiver, so it is her public key.'],
+ ['A teacher wants to check who signed the message from Farid. Which key does the teacher use?',2,'The teacher needs only the public key of the sender.'],
+ ['Farid has lost his phone. Which key on it must never fall into the wrong hands?',3,'With it, a thief could read his secrets, and sign in his name.']];
+let ki=0;function kShow(){$('kask').textContent=KQ[ki][0];say('kmsg',null,'');$('kbtn').replaceChildren(...KS.map((x,i)=>{const b=el('button','',x);b.dataset.k=i;b.onclick=()=>{const ok=i===KQ[ki][1];say('kmsg',ok,ok?'Correct. '+KQ[ki][2]:'No. Ask two questions. Is it about a secret or a signature? And who must be the only person that can do this?')};return b}))}
+$('knext').onclick=()=>{ki=(ki+1)%KQ.length;kShow()};kShow();
+
+/* ---------- 4. steps in order ---------- */
+const PUZ={"sign": {"name": "Sign and check", "ask": "Mdm Goh signs a message, and Arjun checks it. Arjun first decrypts the signature, and then hashes the message.", "lines": ["Mdm Goh hashes the message to get a digest", "She encrypts the digest with her private key", "She sends the message with the signature", "Arjun decrypts the signature with her public key", "He hashes the message that he has received", "He compares the two digests", "He accepts the message"], "rules": [[0, 1, "She must have the digest before she can encrypt it."], [1, 2, "The signature must be ready before she sends it."], [2, 3, "Arjun can start only when the message has arrived."], [3, 4, "In this task, he decrypts the signature first."], [4, 5, "He needs both digests before he can compare."], [5, 6, "He accepts the message only after the comparison."]]}, "https": {"name": "Open a secure page", "ask": "You open a page with https and log in.", "lines": ["The server sends its certificate", "The browser checks who has signed the certificate", "Both sides agree on a new symmetric key", "You enter your name and password", "The browser sends them, encrypted with the symmetric key", "The server hashes the password and compares", "The server sends your page"], "rules": [[0, 1, "The browser can check only what it has received."], [1, 2, "First be sure who it is, and then agree on a key."], [2, 3, "Never enter a password before the connection is secure."], [3, 4, "The browser can send only what you have entered."], [4, 5, "The server needs the password before it can hash it."], [5, 6, "You see your page only after the comparison."]]}, "pass": {"name": "Store a password", "ask": "A new user registers and later logs in.", "lines": ["The user chooses a long password", "The server makes a random salt", "The server hashes the password together with the salt", "The server stores the salt and the hash", "The user types the password again to log in", "The server hashes the input with the stored salt", "The server compares the two hashes"], "rules": [[0, 1, "A salt is made for each new password."], [1, 2, "The hash needs the salt."], [2, 3, "Only the hash is stored, so it must be ready."], [3, 4, "The user can log in only after the registration is complete."], [4, 5, "First the input, and then its hash."], [5, 6, "Both hashes are needed for the comparison."]]}};
+let P={k:'sign'};
+function pStart(k){P={k:k||P.k,put:[]};const n=PUZ[P.k].lines.length,o=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));P.mix=o;say('pmsg',null,'');pShow()}
+function pShow(bad=[]){
+  const z=PUZ[P.k];toggle('ptog',Object.entries(PUZ).map(([k,v])=>[k,v.name]),P.k,pStart);$('pask').textContent=z.ask;
+  const text=(t,i)=>{const e=el(t,'',z.lines[i].trim());e.style.paddingLeft=z.lines[i].search(/\S/)+'ch';return e};
+  const grip=()=>{const g=el('span','grip','\u2807');g.setAttribute('aria-hidden','true');return g};
+  $('pleft').replaceChildren(...P.mix.filter(i=>!P.put.includes(i)).map(i=>{
+    const b=el('button','line');b.dataset.i=i;b.append(grip(),text('span',i));b.onclick=()=>{if(!dragged)place(i,P.put.length)};return b}));
+  $('pright').replaceChildren(...P.put.map((i,n)=>{
+    const d=el('div','placed'+(bad.includes(i)?' bad':''));d.dataset.i=i;d.append(grip(),text('code',i));
+    [['\u25B2','up','Move up',n===0,()=>place(i,n-1)],['\u25BC','down','Move down',n===P.put.length-1,()=>place(i,n+1)],['\u2715','out','Take out',false,()=>place(i,-1)]].forEach(([x,k,l,off,f])=>{
+      const b=el('button',k,x);b.setAttribute('aria-label',`${l}: ${z.lines[i].trim()}`);b.disabled=off;
+      b.onclick=()=>{f();const m=document.querySelector(`.placed[data-i="${i}"]`);if(m){const same=m.querySelector('.'+k);(same.disabled?m.querySelector(k==='up'?'.down':'.up'):same).focus()}};d.append(b)});
+    return d}));
+}
+/* put step i at position n of the program; -1 takes it out */
+function place(i,n){P.put=P.put.filter(x=>x!==i);if(n>=0)P.put.splice(n,0,i);say('pmsg',null,'');pShow()}
+/* drag with a mouse, or with the handle on a touch screen */
+let G=null,dragged=false;
+const boxOf=id=>$(id).getBoundingClientRect(),inside=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+$('order').addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.placed,.line');dragged=false;
+  if(!d||e.button||(e.target.closest('.placed')&&e.target.closest('button'))||(e.pointerType!=='mouse'&&!e.target.closest('.grip')))return;
+  const q=d.getBoundingClientRect();G={d,i:+d.dataset.i,x:e.clientX,y:e.clientY,dx:e.clientX-q.left,dy:e.clientY-q.top,w:q.width,id:e.pointerId};
+});
+addEventListener('pointermove',e=>{
+  if(!G||e.pointerId!==G.id)return;
+  if(!G.ghost){
+    if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6)return;
+    dragged=true;G.ghost=G.d.cloneNode(true);G.ghost.classList.add('ghost');G.ghost.style.width=G.w+'px';G.ghost.setAttribute('aria-hidden','true');document.body.append(G.ghost);G.d.classList.add('moving');G.mark=el('div','mark');
+  }
+  G.ghost.style.left=e.clientX-G.dx+'px';G.ghost.style.top=e.clientY-G.dy+'px';
+  const over=inside(boxOf('pright'),e.clientX,e.clientY);$('pright').classList.toggle('over',over);
+  if(over){const rows=[...$('pright').querySelectorAll('.placed:not(.moving)')];
+    const k=rows.findIndex(x=>{const q=x.getBoundingClientRect();return e.clientY<q.top+q.height/2});
+    G.n=k<0?rows.length:k;if(k<0)$('pright').append(G.mark);else rows[k].before(G.mark)}
+  else{G.mark.remove();G.n=inside(boxOf('pbank'),e.clientX,e.clientY)?-1:null}
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+});
+function drop(e){
+  if(!G||e.pointerId!==G.id)return;const g=G;G=null;
+  if(!g.ghost)return;
+  g.ghost.remove();g.mark.remove();g.d.classList.remove('moving');$('pright').classList.remove('over');
+  if(e.type==='pointerup'&&g.n!==null&&g.n!==undefined)place(g.i,g.n);
+  setTimeout(()=>dragged=false,0);
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('preset').onclick=()=>pStart();
+$('pcheck').onclick=()=>{
+  const z=PUZ[P.k];if(P.put.length<z.lines.length){say('pmsg',false,`Use all the steps first. ${plural(z.lines.length-P.put.length,'step')} left.`);return}
+  const r=z.rules.find(([a,b])=>P.put.indexOf(a)>P.put.indexOf(b));
+  if(r){say('pmsg',false,r[2]);pShow([r[0],r[1]]);return}
+  const pos=i=>P.put.indexOf(i),odd=z.block&&z.lines.findIndex((_,i)=>i>z.block[1]&&pos(i)>pos(z.block[0])&&pos(i)<pos(z.block[1]));
+  if(z.block&&odd>=0){say('pmsg',false,'This line is not indented, so it cannot stand in the middle of the function.');pShow([odd]);return}
+  say('pmsg',true,'Correct. Every step has what it needs.');
+};
+pStart();
+
+/* ---------- 5. firewall ---------- */
+const RU=[['198.51.100.7','any','block'],['any','443','allow'],['10.0.0.5','22','allow'],['any','any','block']];
+$('rules').replaceChildren(...RU.map((r,i)=>{const t=el('tr');t.append(el('td','',String(i+1)),...r.map(x=>el('td','',x)));return t}));
+const PK=[['203.0.113.9','443'],['198.51.100.7','443'],['10.0.0.5','22'],['203.0.113.9','22'],['10.0.0.5','443'],['10.0.0.5','3306'],['198.51.100.7','22'],['192.0.2.44','443']];
+const fire=([a,p])=>RU.findIndex(r=>(r[0]==='any'||r[0]===a)&&(r[1]==='any'||r[1]===p));
+let wi=0;function wShow(){$('wask').textContent=`A packet comes from ${PK[wi][0]} to port ${PK[wi][1]}. Which rule decides?`;say('wmsg',null,'');$('wbtn').replaceChildren(...RU.map((r,i)=>{const b=el('button','','Rule '+(i+1));b.dataset.k=i;b.onclick=()=>{const w=fire(PK[wi]);say('wmsg',i===w,i===w?`Correct. The packet is ${RU[w][2]==='allow'?'allowed':'blocked'}.`:i<w?'This rule does not fit. Compare the address and the port.':'An earlier rule fits already. Start at the top.')};return b}))}
+$('wnext').onclick=()=>{wi=(wi+1)%PK.length;wShow()};wShow();
+
+/* ---------- 6. confidentiality, integrity, availability ---------- */
+const GO=['Confidentiality','Integrity','Availability'];
+const GQ=[
+ ['A nurse leaves a list of patients on the bus.',0,'Strangers can read it.'],
+ ['Somebody changes the marks of a class.',1,'The data is no longer correct.'],
+ ['The ticket website fails on the first day of sale.',2,'People who may use it cannot.'],
+ ['A cable error turns one digit of a meter reading into another.',1,'Also an accident can harm integrity.'],
+ ['A fire destroys the only copy of the photos of a village.',2,'Nobody can use them any more. A backup in another place would help.'],
+ ['Somebody looks over your shoulder while you type your PIN.',0,'A secret is known to another person.']];
+let gi=0;function gShow(){$('gask').textContent=GQ[gi][0];say('gmsg',null,'');$('gbtn').replaceChildren(...GO.map((x,i)=>{const b=el('button','',x);b.dataset.k=i;b.onclick=()=>{const ok=i===GQ[gi][1];say('gmsg',ok,(ok?'Correct. ':'Another goal is harmed more. ')+(ok?GQ[gi][2]:'Can the wrong people read it, is it wrong, or can nobody use it?'))};return b}))}
+$('gnext').onclick=()=>{gi=(gi+1)%GQ.length;gShow()};gShow();
+</script>
+</body>
+</html>
