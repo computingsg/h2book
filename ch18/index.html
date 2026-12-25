@@ -42,7 +42,7 @@ pre{white-space:pre-wrap}
 <p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 18</p>
 <h1>When is a table the wrong shape?</h1>
 <p>SQL and NoSQL. Practise here, then go back to the book.</p>
-<nav aria-label="On this page"><a href="#shape">Three shapes</a><a href="#share">Share the work</a><a href="#copy">Two copies</a><a href="#client">Ten clients</a><a href="#files">Files</a></nav>
+<nav aria-label="On this page"><a href="#shape">Three shapes</a><a href="#share">Share the work</a><a href="#copy">Two copies</a><a href="#client">Ten clients</a><a href="#mongo">SQL and MongoDB</a><a href="#files">Files</a></nav>
 </div></header>
 <main>
 
@@ -89,9 +89,18 @@ pre{white-space:pre-wrap}
 <p class="msg" id="amsg" aria-live="polite"></p><div class="bar"><button id="anext">Next client</button></div><p class="ui" id="ascore"></p>
 </div></section>
 
+<section id="mongo"><h2>Optional: the same question in SQL and MongoDB</h2>
+<p>This part is enrichment for projects. The 2027 syllabus asks for programs with SQL databases only. Choose a job and a language, and look for the idea that stays the same.</p>
+<div class="panel">
+<div class="bar"><label class="ui" for="mj">Job</label><select id="mj"></select></div>
+<div class="bar" id="mtog" role="group" aria-label="Language"></div><pre id="mcode"></pre>
+<div class="two"><div><h3>Always true</h3><ul id="msame"></ul></div><div><h3>Depends on the language</h3><ul id="mdiff"></ul></div></div>
+<h3>Can you translate?</h3><p class="ui" id="mask"></p><div class="bar" id="mbtn"></div><p class="msg" id="mmsg" aria-live="polite"></p><div class="bar"><button id="mnext">Another one</button></div>
+</div></section>
+
 <section id="files"><h2>Files for the chapter</h2>
-<p>The first file is for Lab 18, and the second one for Question 3 of the exam practice.</p>
-<div class="bar"><a class="ui" href="things.json" download>Download things.json</a><a class="ui" href="lost.txt" download>Download lost.txt</a></div>
+<p>The first file is for Lab 18, and the second one for Question 3 of the exam practice. The program <span class="code">mongo_market.py</span> is for the optional section, and needs a MongoDB server on your computer.</p>
+<div class="bar"><a class="ui" href="things.json" download>Download things.json</a><a class="ui" href="lost.txt" download>Download lost.txt</a><a class="ui" href="mongo_market.py" download>Download mongo_market.py</a></div>
 </section>
 </main>
 <footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
@@ -180,6 +189,28 @@ function aShow(){picked=false;$('aask').textContent=`${ai+1}. ${CL[ai][0]}`;$('a
 const aAns=k=>{if(picked)return;const ok=CL[ai][1]===k;if(!ok){say('amsg',false,'Think again. '+(CL[ai][1]?'What happens if two people change the data at the same moment, or if the parts are linked?':'Would the data fit well into one table, on one server?'));return}
   picked=true;say('amsg',true,'Yes. And what is the strongest reason?');$('awhy').replaceChildren(...CL[ai][2].map((r,i)=>[rnd(1000),r,i]).sort((a,b)=>a[0]-b[0]).map(([,r,i])=>{const x=el('button','',r);x.onclick=()=>{if(i===0){ad.add(ai);$('ascore').textContent=`Solved: ${ad.size} of ${CL.length}`}say('amsg',i===0,i===0?'Correct. '+CL[ai][3]:'This may be true, but it does not help you to choose a database.')};return x}))};
 $('asql').onclick=()=>aAns(1);$('ano').onclick=()=>aAns(0);$('anext').onclick=()=>{ai=(ai+1)%CL.length;aShow()};aShow();
+
+/* ---------- 5. SQL and MongoDB: [job, sql, mongo, what stays the same] ---------- */
+const MJ=[
+ ['Find all things that cost less than $20',"SELECT *\nFROM Item\nWHERE Price < 20;",'items.find({"Price": {"$lt": 20}})','A condition chooses the records.'],
+ ['Show only the kinds, sorted by price',"SELECT Kind\nFROM Item\nORDER BY Price ASC;",'items.find({}, {"Kind": 1, "_id": 0}).sort("Price", 1)','You choose the fields and the order.'],
+ ['Add a kite',"INSERT INTO Item(ItemID, Kind, Price)\nVALUES ('M5', 'kite', 15);",'items.insert_one({"_id": "M5", "Kind": "kite", "Price": 15})','A new record needs a key that no other record has.'],
+ ['Set the price of M3 to 22',"UPDATE Item SET Price = 22\nWHERE ItemID = 'M3';",'items.update_one({"_id": "M3"}, {"$set": {"Price": 22}})','A change needs two parts: which records, and what is new.'],
+ ['Count the things that cost more than $20',"SELECT COUNT(*)\nFROM Item\nWHERE Price > 20;",'items.count_documents({"Price": {"$gt": 20}})','The database counts, and not your program.'],
+ ['Delete M2',"DELETE FROM Item\nWHERE ItemID = 'M2';",'items.delete_one({"_id": "M2"})','Without a condition, you could lose everything.']];
+const ML={sql:['SQL',['You write a statement, as text.','A fixed table must exist first.','The key has any name that you choose.']],mongo:['MongoDB',['You call a method, with dictionaries.','The collection appears with the first document.','The key is always called _id.']]};
+let ml='sql',mi=0;$('mj').replaceChildren(...MJ.map((x,i)=>{const o=el('option','',x[0]);o.value=i;return o}));
+function mShow(){toggle('mtog',Object.entries(ML).map(([k,v])=>[k,v[0]]),ml,k=>{ml=k;mShow()});$('mcode').textContent=MJ[mi][ml==='sql'?1:2];$('msame').replaceChildren(el('li','',MJ[mi][3]),el('li','','You say what you want, and the database finds the way.'));$('mdiff').replaceChildren(...ML[ml][1].map(x=>el('li','',x)))}
+$('mj').onchange=e=>{mi=+e.target.value;mShow()};mShow();
+// [sql condition, right filter, wrong, wrong, why]
+const MQ=[
+ ['WHERE Price >= 15','{"Price": {"$gte": 15}}','{"Price": {"$gt": 15}}','{"Price": ">= 15"}','$gte means greater than or equal.'],
+ ["WHERE Kind = 'kite'",'{"Kind": "kite"}','{"kite": "Kind"}','{"Kind": {"$set": "kite"}}','For "equal", the field and the value are enough.'],
+ ["WHERE Kind = 'kite' AND Price < 20",'{"Kind": "kite", "Price": {"$lt": 20}}','{"Kind": "kite"}, {"Price": 20}','{"Kind": "kite", "Price": {"$gt": 20}}','Several fields in one filter mean AND.'],
+ ["WHERE Kind != 'kite'",'{"Kind": {"$ne": "kite"}}','{"Kind": {"$lt": "kite"}}','{"$ne": "Kind"}','$ne means not equal.'],
+ ['DELETE FROM Item; (no WHERE)','{}','{"Item": "all"}','{"_id": "M1"}','An empty filter fits every document. Be careful with it.']];
+let qi=0;function mqShow(){const q=MQ[qi];$('mask').textContent=`Which filter does the same as this? ${q[0]}`;say('mmsg',null,'');$('mbtn').replaceChildren(...[1,2,3].map(k=>[rnd(1000),k]).sort((a,b)=>a[0]-b[0]).map(([,k])=>{const x=el('button','code',q[k]);x.onclick=()=>say('mmsg',k===1,(k===1?'Correct. ':'Not yet. ')+q[4]);return x}))}
+$('mnext').onclick=()=>{qi=(qi+1)%MQ.length;mqShow()};mqShow();
 </script>
 </body>
 </html>
