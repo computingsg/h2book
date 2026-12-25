@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 19: How does a message cross the world?</title>
+<meta name="description" content="Send packets through a network, cut its lines, compare packet switching with circuit switching and TCP with UDP, and put the steps of a DNS lookup in order.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+.shape{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}.shape>div{max-width:100%;min-width:0}.shape .scroll table{min-width:0}
+.null{color:#8E0820}.doc{background:#fff;border:1.5px solid #C9CED8;border-radius:6px;padding:10px 12px;font:14px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#1B2A4B}
+.doc.on{border-color:#E50A2A;background:#FDECEE}.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+.srv>div{background:#fff;border:1.5px solid #1F5FA9;border-radius:6px;padding:10px 12px;font:15px/1.6 Poppins,sans-serif}.srv b{display:block}.srv .big{font-size:34px;font-weight:600;line-height:1.3}
+.moved{color:#8E0820;font-weight:600}select{max-width:100%}input.num{width:88px;font:16px Poppins,sans-serif;padding:9px 10px;border:1.5px solid var(--ink);border-radius:6px}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+#order .placed code,#order .line span{font:15px/1.45 Poppins,sans-serif}
+#nsvg{display:block;width:100%;max-width:640px;height:auto;margin:6px auto;background:#fff;border-radius:6px}
+#nsvg .hit{cursor:pointer}#nsvg text{font-family:Poppins,sans-serif}
+.pks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pk{background:#fff;color:#1B2A4B;border:1.5px solid #A84300;border-radius:5px;padding:6px 9px;font:14px "JetBrains Mono",Consolas,monospace;white-space:pre}
+.pk.lost{border-style:dashed;color:#8E0820;border-color:#8E0820}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 19</p>
+<h1>How does a message cross the world?</h1>
+<p>Networks, protocols and packets. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#net">Send packets</a><a href="#tcp">TCP and UDP</a><a href="#order">Steps in order</a><a href="#ip">Addresses</a><a href="#proto">Protocols</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="net"><h2>Send a message through the network</h2>
+<p>The message is cut into six packets. Send them one by one. Between two packets, you can cut a line, or repair it. The number on a line is its delay.</p>
+<div class="panel">
+<div class="bar" id="ntog" role="group" aria-label="Kind of switching"></div>
+<svg id="nsvg" viewBox="0 0 640 250" role="img" aria-label="A network with a sender, five routers and a receiver"></svg>
+<div class="bar"><button id="nsend" class="main">Send the next packet</button><button id="nnew">Start again</button></div>
+<p class="msg" id="nmsg" aria-live="polite"></p>
+<details><summary class="ui">Cut or repair a line with buttons</summary><div class="bar" id="ncut"></div></details>
+<div class="scroll"><table><thead><tr><th>Packet</th><th>Data</th><th>Route</th><th>Arrives at time</th></tr></thead><tbody id="nlog"></tbody></table></div>
+<p class="ui" id="nord"></p>
+<div class="two"><div><h3>Always true</h3><ul><li>The message is the same at the end.</li><li>Data goes from router to router.</li><li>Somebody must choose a route.</li></ul></div>
+<div><h3>Depends on the switching</h3><ul id="ndiff"></ul></div></div>
+<h3>Always true, or not?</h3><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="tcp"><h2>TCP or UDP?</h2>
+<p>This network loses about one packet in four. Send the same eight packets with each protocol, several times.</p>
+<div class="panel">
+<div class="bar" id="ttog" role="group" aria-label="Protocol"></div>
+<div class="bar"><button id="tsend" class="main">Send eight packets</button></div>
+<div class="pks" id="tpk"></div><p class="msg" id="tmsg" aria-live="polite"></p>
+<h3>Which one would you choose?</h3><p class="ui" id="uask"></p><div class="bar"><button id="utcp">TCP</button><button id="uudp">UDP</button><button id="unext">Next case</button></div><p class="msg" id="umsg" aria-live="polite"></p>
+</div></section>
+
+<section id="order"><h2>Put the steps in order</h2>
+<p>Drag each step into the box, or tap it to add it at the end. To fix a mistake, drag the step to another place, or use its arrows. You never have to start again.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Task"></div>
+<p id="pask"></p>
+<div class="two">
+<div id="pbank"><h3>Steps</h3><div id="pleft"></div></div>
+<div><h3>Your order</h3><div class="slotbox" id="pright"></div></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="pcheck">Check</button><button id="preset">Start again</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="ip"><h2>Could this be an IPv4 address?</h2>
+<p>Four numbers from 0 to 255, with dots between them. Decide as fast as you can.</p>
+<div class="panel"><p class="tn" id="iask"></p>
+<div class="bar"><button id="iyes">Yes</button><button id="ino">No</button><button id="inext">Next one</button></div>
+<p class="msg" id="imsg" aria-live="polite"></p><p class="ui" id="iscore"></p>
+</div></section>
+
+<section id="proto"><h2>Which protocol does this job?</h2>
+<p>Each protocol has one job, and relies on the ones below it.</p>
+<div class="panel"><p class="ui" id="qask"></p><div class="bar" id="qbtn"></div><p class="msg" id="qmsg" aria-live="polite"></p><div class="bar"><button id="qnext">Next job</button></div>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p>The first file is for Question 3 of the exam practice. The programs <span class="code">server.py</span> and <span class="code">client.py</span> are for the optional Section 19.6. Start the server first, and then the client in another window.</p>
+<div class="bar"><a class="ui" href="arrived.txt" download>Download arrived.txt</a><a class="ui" href="packets.py" download>Download packets.py</a><a class="ui" href="server.py" download>Download server.py</a><a class="ui" href="client.py" download>Download client.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 1. the network ---------- */
+const POS={S:[44,125],A:[170,50],B:[330,38],C:[480,62],D:[210,200],E:[420,196],R:[596,125]};
+const LINES=[['S','A',1],['S','D',2],['A','B',1],['B','C',1],['A','D',2],['B','E',2],['D','E',1],['C','E',2],['C','R',1],['E','R',3]];
+const MSG='Hi Mei! See you at 6 pm.',PK=MSG.match(/.{1,4}/g);
+const SW={packet:['Packet switching',['Each packet finds its own way.','Many people can share a line.','If a line breaks, later packets go around it.','Packets can arrive in another order.']],circuit:['Circuit switching',['One route is reserved before anything is sent.','Nobody else can use it, even in a pause.','If a line on the route breaks, the call ends.','Everything arrives in order.']]};
+let nk='packet',cutL=new Set(),sent=[],circ=null,dead=false;
+const lid=(a,b)=>LINES.findIndex(l=>(l[0]===a&&l[1]===b)||(l[0]===b&&l[1]===a));
+/* the fastest route; a line that one of the last two packets used costs 2 more */
+function route(busy){const dist={S:0},prev={},todo=new Set(Object.keys(POS));
+  while(todo.size){let u=null;todo.forEach(k=>{if(k in dist&&(u===null||dist[k]<dist[u]))u=k});if(u===null)break;todo.delete(u);
+    LINES.forEach(([a,b,w],i)=>{if(cutL.has(i)||(a!==u&&b!==u))return;const v=a===u?b:a,d=dist[u]+w+(busy.includes(i)?2:0);if(!(v in dist)||d<dist[v]){dist[v]=d;prev[v]=u}})}
+  if(!('R' in dist))return null;const r=['R'];while(r[0]!=='S')r.unshift(prev[r[0]]);return r}
+const linesOf=r=>r.slice(1).map((v,i)=>lid(r[i],v));
+const delay=r=>linesOf(r).reduce((a,i)=>a+LINES[i][2],0);
+function nShow(){
+  toggle('ntog',Object.entries(SW).map(([k,v])=>[k,v[0]]),nk,k=>{nk=k;nStart()});$('ndiff').replaceChildren(...SW[nk][1].map(x=>el('li','',x)));
+  const N='http://www.w3.org/2000/svg',mk=(t,a,x)=>{const e=document.createElementNS(N,t);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));if(x!==undefined)e.textContent=x;return e};
+  const last=sent.length?linesOf(sent[sent.length-1].r):[],res=circ?linesOf(circ):[],out=[];
+  LINES.forEach(([a,b,w],i)=>{const [x1,y1]=POS[a],[x2,y2]=POS[b],c=cutL.has(i),g=mk('g',{class:'hit'});g.dataset.line=i;
+    if(res.includes(i))g.append(mk('line',{x1,y1,x2,y2,stroke:'#FBD9BD','stroke-width':14}));
+    g.append(mk('line',{x1,y1,x2,y2,stroke:'transparent','stroke-width':26}),mk('line',{x1,y1,x2,y2,stroke:c?'#C9CED8':last.includes(i)?'#A84300':'#1B2A4B','stroke-width':last.includes(i)&&!c?5:2,'stroke-dasharray':c?'4 7':'none'}));
+    const mx=(x1+x2)/2,my=(y1+y2)/2;g.append(mk('circle',{cx:mx,cy:my,r:12,fill:'#fff',stroke:c?'#E50A2A':'#9AA3B2'}),mk('text',{x:mx,y:my+5,'text-anchor':'middle','font-size':14,fill:c?'#E50A2A':'#1B2A4B','font-weight':600},c?'\u2715':w));
+    g.onclick=()=>flip(i);out.push(g)});
+  Object.entries(POS).forEach(([k,[x,y]])=>{const e=k==='S'||k==='R';out.push(e?mk('rect',{x:x-40,y:y-19,width:80,height:38,rx:6,fill:'#1B2A4B'}):mk('circle',{cx:x,cy:y,r:19,fill:'#FBEBDD',stroke:'#A84300','stroke-width':2}),mk('text',{x,y:y+5,'text-anchor':'middle','font-size':14,'font-weight':600,fill:e?'#fff':'#1B2A4B'},e?(k==='S'?'sender':'receiver'):k))});
+  $('nsvg').replaceChildren(...out);
+  $('ncut').replaceChildren(...LINES.map(([a,b],i)=>{const n=x=>x==='S'?'sender':x==='R'?'receiver':x,x=el('button','',`${n(a)} \u2013 ${n(b)}`);x.setAttribute('aria-pressed',cutL.has(i));x.setAttribute('aria-label',`${cutL.has(i)?'Repair':'Cut'} the line ${n(a)} to ${n(b)}`);x.onclick=()=>{flip(i);$('ncut').children[i].focus()};return x}));
+  $('nlog').replaceChildren(...sent.map((p,i)=>{const tr=el('tr',i===sent.length-1?'new':'');[i,'"'+PK[i]+'"',p.r.slice(1,-1).join(' \u2192 '),p.t].forEach(v=>tr.append(el('td','',String(v))));return tr}));
+  const ord=sent.map((p,i)=>[p.t,i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[1]);
+  $('nord').textContent=sent.length?`Order of arrival: ${ord.join(', ')}.`+(sent.length===PK.length?(ord.every((v,i)=>v===i)?' They arrived in order.':' The receiver uses the numbers to put them in order.')+` The message is: ${MSG}`:''):'';
+  $('nsend').disabled=dead||sent.length===PK.length;
+}
+function nStart(){sent=[];circ=null;dead=false;say('nmsg',null,nk==='packet'?'Send the first packet, and watch its route.':'First, one route is reserved for the whole call.');nShow()}
+function flip(i){const c=!cutL.has(i);c?cutL.add(i):cutL.delete(i);const nm=`${LINES[i][0]}\u2013${LINES[i][1]}`;
+  if(c&&circ&&!dead&&sent.length<PK.length&&linesOf(circ).includes(i)){dead=true;say('nmsg',false,`The line ${nm} was part of the reserved route. The call ends after ${plural(sent.length,'packet')}. Start again to reserve a new route.`)}
+  else if(!dead)say('nmsg',null,c?`The line ${nm} is cut.`:`The line ${nm} works again.`);nShow()}
+$('nsend').onclick=()=>{let r;
+  if(nk==='circuit'){r=circ||route([]);if(r)circ=r}else r=route(sent.slice(-2).flatMap(p=>linesOf(p.r)));
+  if(!r){say('nmsg',false,'There is no way from the sender to the receiver. Repair a line.');return}
+  const same=sent.length&&sent[sent.length-1].r.join()===r.join();sent.push({r,t:sent.length+delay(r)});
+  say('nmsg',null,nk==='circuit'?(sent.length===1?'The route is reserved (light colour). All data will use it.':'The data follows the reserved route.'):sent.length===1?'The first packet takes the fastest route.':same?'This packet takes the same route as the one before.':'This packet takes another route. It is the fastest one now, because some lines are busy or cut.');nShow()};
+$('nnew').onclick=nStart;nStart();
+const FACTS=[
+ ['The packets of one message must all take different routes.',false,'They may take different routes. Each packet is sent on independently, so the routes can also be the same.'],
+ ['Without packet numbers, the receiver could not be sure of the right order.',true,'Packets can overtake each other, so the order of arrival tells you little.'],
+ ['A letter in the post is more like circuit switching than like packet switching.',false,'Each letter has its address on it, and shares the van with others. No road is reserved for it.'],
+ ['With circuit switching, a pause in the conversation still uses the line.',true,'The line is reserved until the call ends.'],
+ ['If one router fails, a packet-switching network always stops.',false,'It goes on if there is another way around the router.'],
+ ['A railway track that is closed for one special train works like a circuit.',true,'The whole way is reserved for one user. The idea is the same, although nothing electronic is involved.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 2. TCP and UDP ---------- */
+let tk='tcp';
+function tShow(){toggle('ttog',[['tcp','TCP'],['udp','UDP']],tk,k=>{tk=k;$('tpk').replaceChildren();say('tmsg',null,'');tShow()})}
+$('tsend').onclick=()=>{const tries=Array(8).fill(0);let sentN=0,open=[0,1,2,3,4,5,6,7],rounds=0;
+  do{rounds++;open=open.filter(i=>{sentN++;tries[i]++;return rnd(4)===0})}while(tk==='tcp'&&open.length);
+  $('tpk').replaceChildren(...tries.map((n,i)=>el('span','pk'+(open.includes(i)?' lost':''),`${i}: ${open.includes(i)?'lost':n===1?'arrived':'arrived at try '+n}`)));
+  say('tmsg',null,tk==='tcp'?`All 8 packets are there. TCP sent ${sentN} packets in ${plural(rounds,'round')}, and waited for confirmation after each round.`:`${8-open.length} of 8 packets are there. UDP sent 8 packets once, and did not wait.`)};tShow();
+const USE=[['A student uploads a project report.','tcp','Each byte matters, and a second more does not.'],['Two friends talk in a voice call.','udp','A word that arrives two seconds late only disturbs. A tiny gap is hardly heard.'],['An app downloads its new version.','tcp','One missing byte could stop the program from working.'],['A game tells all players 30 times a second where a runner is.','udp','The next position comes at once, so an old one is not worth sending again.'],['A clinic sends a prescription to a pharmacy.','tcp','It must arrive complete. A missing part could be dangerous.'],['A camera shows live pictures of a nest.','udp','An old picture is worth nothing in a live view.']];
+let ui=0;function uShow(){$('uask').textContent=USE[ui][0];say('umsg',null,'')}
+const uAns=k=>{const ok=USE[ui][1]===k;say('umsg',ok,(ok?'Correct. ':'Think again. ')+USE[ui][2])};$('utcp').onclick=()=>uAns('tcp');$('uudp').onclick=()=>uAns('udp');$('unext').onclick=()=>{ui=(ui+1)%USE.length;uShow()};uShow();
+
+/* ---------- 3. steps in order ---------- */
+const chain=w=>w.map((x,i)=>[i,i+1,x]);
+const PUZ={
+ first:{name:'First visit',ask:'Nobody near you has visited www.shelf.example today. How does the page reach you?',
+  lines:['You type www.shelf.example into the browser.','The browser asks the resolver for the address.','The resolver asks a root server, which names the servers for .example.','The resolver asks a server for .example, which names the server for shelf.example.','The resolver asks the server for shelf.example, and gets 203.0.113.25.','The resolver stores the address in its cache, and gives it to the browser.','The browser sends a request to 203.0.113.25.','The web server sends the page.'],
+  rules:chain(['The browser can ask only after it knows the name.','The resolver starts to search only when somebody asks.','The resolver does not know the servers for .example yet. Who can tell it?','The resolver does not know the server for shelf.example yet. Who can tell it?','The resolver can store and pass on the address only when it has it.','The browser needs the address before it can send a request there.','A server answers only after a request.'])},
+ cache:{name:'Second visit',ask:'Your neighbour opened the same page a minute ago, and uses the same resolver. What is different now?',
+  lines:['You type www.shelf.example into the browser.','The browser asks the resolver for the address.','The resolver finds the address in its cache.','The resolver gives the address to the browser.','The browser sends a request to 203.0.113.25.','The web server sends the page.'],
+  rules:chain(['The browser can ask only after it knows the name.','The resolver looks into its cache only when somebody asks.','The resolver must find the address before it can give it away.','The browser needs the address before it can send a request there.','A server answers only after a request.'])},
+ photo:{name:'A photo in packets',ask:'Aisyah sends a photo, and one packet is lost on the way.',
+  lines:['The phone splits the photo into packets.','Each packet gets a header with addresses and a number.','Routers pass the packets on, one by one.','The receiver notices that a number is missing.','The missing packet is sent again.','The receiver joins the pieces, and shows the photo.'],
+  rules:chain(['A header belongs to one packet, so the packets must exist first.','A router reads the address in the header, so the header must be there.','The receiver can miss a number only after other packets have arrived.','The packet is sent again only when somebody knows that it is missing.','The photo is complete only with the last missing piece.'])}};
+let P={k:'first'};
+function pStart(k){P={k:k||P.k,put:[]};const n=PUZ[P.k].lines.length,o=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));P.mix=o;say('pmsg',null,'');pShow()}
+function pShow(bad=[]){
+  const z=PUZ[P.k];toggle('ptog',Object.entries(PUZ).map(([k,v])=>[k,v.name]),P.k,pStart);$('pask').textContent=z.ask;
+  const text=(t,i)=>{const e=el(t,'',z.lines[i].trim());e.style.paddingLeft=z.lines[i].search(/\S/)+'ch';return e};
+  const grip=()=>{const g=el('span','grip','\u2807');g.setAttribute('aria-hidden','true');return g};
+  $('pleft').replaceChildren(...P.mix.filter(i=>!P.put.includes(i)).map(i=>{
+    const b=el('button','line');b.dataset.i=i;b.append(grip(),text('span',i));b.onclick=()=>{if(!dragged)place(i,P.put.length)};return b}));
+  $('pright').replaceChildren(...P.put.map((i,n)=>{
+    const d=el('div','placed'+(bad.includes(i)?' bad':''));d.dataset.i=i;d.append(grip(),text('code',i));
+    [['\u25B2','up','Move up',n===0,()=>place(i,n-1)],['\u25BC','down','Move down',n===P.put.length-1,()=>place(i,n+1)],['\u2715','out','Take out',false,()=>place(i,-1)]].forEach(([x,k,l,off,f])=>{
+      const b=el('button',k,x);b.setAttribute('aria-label',`${l}: ${z.lines[i].trim()}`);b.disabled=off;
+      b.onclick=()=>{f();const m=document.querySelector(`.placed[data-i="${i}"]`);if(m){const same=m.querySelector('.'+k);(same.disabled?m.querySelector(k==='up'?'.down':'.up'):same).focus()}};d.append(b)});
+    return d}));
+}
+/* put step i at position n of the program; -1 takes it out */
+function place(i,n){P.put=P.put.filter(x=>x!==i);if(n>=0)P.put.splice(n,0,i);say('pmsg',null,'');pShow()}
+/* drag with a mouse, or with the handle on a touch screen */
+let G=null,dragged=false;
+const boxOf=id=>$(id).getBoundingClientRect(),inside=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+$('order').addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.placed,.line');dragged=false;
+  if(!d||e.button||(e.target.closest('.placed')&&e.target.closest('button'))||(e.pointerType!=='mouse'&&!e.target.closest('.grip')))return;
+  const q=d.getBoundingClientRect();G={d,i:+d.dataset.i,x:e.clientX,y:e.clientY,dx:e.clientX-q.left,dy:e.clientY-q.top,w:q.width,id:e.pointerId};
+});
+addEventListener('pointermove',e=>{
+  if(!G||e.pointerId!==G.id)return;
+  if(!G.ghost){
+    if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6)return;
+    dragged=true;G.ghost=G.d.cloneNode(true);G.ghost.classList.add('ghost');G.ghost.style.width=G.w+'px';G.ghost.setAttribute('aria-hidden','true');document.body.append(G.ghost);G.d.classList.add('moving');G.mark=el('div','mark');
+  }
+  G.ghost.style.left=e.clientX-G.dx+'px';G.ghost.style.top=e.clientY-G.dy+'px';
+  const over=inside(boxOf('pright'),e.clientX,e.clientY);$('pright').classList.toggle('over',over);
+  if(over){const rows=[...$('pright').querySelectorAll('.placed:not(.moving)')];
+    const k=rows.findIndex(x=>{const q=x.getBoundingClientRect();return e.clientY<q.top+q.height/2});
+    G.n=k<0?rows.length:k;if(k<0)$('pright').append(G.mark);else rows[k].before(G.mark)}
+  else{G.mark.remove();G.n=inside(boxOf('pbank'),e.clientX,e.clientY)?-1:null}
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+});
+function drop(e){
+  if(!G||e.pointerId!==G.id)return;const g=G;G=null;
+  if(!g.ghost)return;
+  g.ghost.remove();g.mark.remove();g.d.classList.remove('moving');$('pright').classList.remove('over');
+  if(e.type==='pointerup'&&g.n!==null&&g.n!==undefined)place(g.i,g.n);
+  setTimeout(()=>dragged=false,0);
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('preset').onclick=()=>pStart();
+$('pcheck').onclick=()=>{
+  const z=PUZ[P.k];if(P.put.length<z.lines.length){say('pmsg',false,`Use all the steps first. ${plural(z.lines.length-P.put.length,'step')} left.`);return}
+  const r=z.rules.find(([a,b])=>P.put.indexOf(a)>P.put.indexOf(b));
+  if(r){say('pmsg',false,r[2]);pShow([r[0],r[1]]);return}
+  const pos=i=>P.put.indexOf(i),odd=z.block&&z.lines.findIndex((_,i)=>i>z.block[1]&&pos(i)>pos(z.block[0])&&pos(i)<pos(z.block[1]));
+  if(z.block&&odd>=0){say('pmsg',false,'This line is not indented, so it cannot stand in the middle of the function.');pShow([odd]);return}
+  say('pmsg',true,'Correct. Each step has what it needs from the one before.');
+};
+pStart();
+
+
+/* ---------- 4. addresses ---------- */
+const o=()=>rnd(256),IP=[()=>[[o(),o(),o(),o()].join('.'),1,'Four numbers, and each one fits into a byte.'],()=>{const a=[o(),o(),o(),o()],k=rnd(4);a[k]=256+rnd(300);return[a.join('.'),0,`${a[k]} is larger than 255, so it does not fit into one byte.`]},()=>[[o(),o(),o()].join('.'),0,'There are only three numbers. An IPv4 address has four bytes.'],()=>[[o(),o(),o(),o(),o()].join('.'),0,'There are five numbers. An IPv4 address has four bytes.'],()=>['2001:db8::'+(1+rnd(9998)).toString(16),0,'This is an IPv6 address: 128 bits, written in hexadecimal.'],()=>[['0.0.0.0','255.255.255.255','127.0.0.1'][rnd(3)],1,'It looks unusual, but all four numbers are from 0 to 255.'],()=>['www.shelf'+(1+rnd(9))+'.example',0,'This is a domain name. DNS finds the address for it.']];
+let iq,idn=false,ir=0,it=0;
+function iNew(){iq=IP[rnd(2)?rnd(2):rnd(IP.length)]();idn=false;$('iask').textContent=iq[0];say('imsg',null,'')}
+const iAns=k=>{const ok=k===iq[1];if(!idn){it++;if(ok)ir++;idn=true}say('imsg',ok,(ok?'Correct. ':'Not quite. ')+iq[2]);$('iscore').textContent=`Right at the first try: ${ir} of ${it}`};
+$('iyes').onclick=()=>iAns(1);$('ino').onclick=()=>iAns(0);$('inext').onclick=iNew;iNew();
+
+/* ---------- 5. protocols ---------- */
+const PR=['HTTPS','SMTP','DNS','TCP','UDP','IP'];
+const JOB=[['It finds the address that belongs to a name.','DNS','The browser needs the address before it can contact the server.'],['It asks a web server for a page, and nobody on the way can read it.','HTTPS','HTTPS is HTTP with encryption. See Chapter 22.'],['It sends an email to a mail server.','SMTP','Other protocols fetch the email from the server later.'],['It numbers the data, and sends lost parts again.','TCP','The program above it gets everything, in the right order.'],['It sends data quickly, without checking that it arrives.','UDP','Good for live sound and video.'],['It puts source and destination addresses on each packet, so that routers can pass it on.','IP','All the others rely on it.']];
+let qi=0;function qShow(){$('qask').textContent=JOB[qi][0];say('qmsg',null,'');$('qbtn').replaceChildren(...PR.map(p=>{const x=el('button','',p);x.onclick=()=>{const ok=p===JOB[qi][1];say('qmsg',ok,ok?'Correct. '+JOB[qi][2]:'Not this one. Is the job about names, content, delivery or addresses?')};return x}))}
+$('qnext').onclick=()=>{qi=(qi+1)%JOB.length;qShow()};qShow();
+</script>
+</body>
+</html>
