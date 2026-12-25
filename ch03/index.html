@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 3: How do we keep a growing program under control?</title>
+<meta name="description" content="Interactive practice with functions, local and global variables, lists and dictionaries in Python.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.cells{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;min-height:66px}
+.c{min-width:74px;text-align:center;font:600 15px "JetBrains Mono",Consolas,monospace;border:1.5px solid var(--ink);border-radius:5px;padding:9px 8px;background:#fff;color:#1B2A4B}
+.c.on{background:#FFF6DF;border:3px solid #C98A00;padding:7.5px 6.5px}
+.c small{display:block;font:13px "JetBrains Mono",Consolas,monospace;color:#556070;margin-bottom:3px}
+.stmt{font:600 17px "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;margin:10px 0 2px;overflow-wrap:anywhere;min-height:26px}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 3</p>
+<h1>How do we keep a growing program under control?</h1>
+<p>Functions, lists and dictionaries. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#order">Build a function</a><a href="#trace">What does it print?</a><a href="#same">List or dictionary</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="order"><h2>Build a function</h2>
+<p>Drag each line into your program, or tap it to add it at the end. To fix a mistake, drag the line to another place, or use its arrows. You never have to start again. The indentation is a clue.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Program"></div>
+<p id="pask"></p>
+<div class="two">
+<div id="pbank"><h3>Lines</h3><div id="pleft"></div></div>
+<div><h3>Your program</h3><div class="slotbox" id="pright"></div></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="pcheck">Check</button><button id="preset">Start again</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="trace"><h2>What does it print?</h2>
+<p>Follow the values from the call into the function, and back again. Then choose the output.</p>
+<div class="panel">
+<pre id="tcode"></pre>
+<div class="bar" id="topts" role="group" aria-label="Possible outputs"></div>
+<p class="msg" id="tmsg" aria-live="polite"></p>
+<div class="bar"><button id="tnext">Next program</button><span class="ui" id="tscore"></span></div>
+</div></section>
+
+<section id="same"><h2>List or dictionary</h2>
+<p>The same lending shelf is stored in two ways. Do each job with a list, and then switch and do it with a dictionary. What stays the same?</p>
+<div class="panel">
+<div class="bar" id="stog" role="group" aria-label="Structure"></div>
+<div class="cells" id="cells"></div>
+<div class="bar"><button id="ins">Insert</button><button id="get">Look up</button><button id="upd">Update</button><button id="del">Delete</button><button id="isin">Is it there?</button><button id="sreset">Start again</button></div>
+<p class="stmt" id="stmt"></p>
+<p class="msg" id="smsg" aria-live="polite"></p>
+<div class="two">
+<div><h3>Always true</h3><ul><li>There are four jobs: insert, look up, update and delete.</li><li>You can change it after you create it.</li><li><span class="code">len</span> counts the items, and <span class="code">in</span> tests for one.</li><li>If you ask for something that is not there, the program stops with an error.</li></ul></div>
+<div><h3>Depends on the structure</h3><ul id="sdiff"></ul></div>
+</div>
+</div>
+<h3>Carry the idea further</h3>
+<p>Is each statement true, for these structures and for others?</p>
+<div class="panel">
+<p class="ui" id="fact" style="margin-top:0"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p><span class="code">kitchen_start.py</span> has the recipes for the Connect task, and a stub for each of the three functions.</p>
+<div class="bar"><a class="ui" href="kitchen_start.py" download>Download kitchen_start.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+/* ---------- 1. lines in order: each rule says that one line must come before another ---------- */
+const HEAD='The first line of a function is its def line.',INLOOP='This line is indented for the loop, so it goes inside the loop.';
+const PUZ={
+ large:{name:'The largest number',ask:'Write a function that returns the largest number in a list.',
+  lines:['def largest(numbers):','    best = numbers[0]','    for number in numbers:','        if number > best:','            best = number','    return best'],
+  rules:[[0,1,HEAD],[0,2,HEAD],[0,3,HEAD],[0,4,HEAD],[0,5,HEAD],[1,2,'The loop compares each number with best, so best needs a value first.'],[1,3,'The condition uses best, so best needs a value first.'],[2,3,INLOOP],[3,4,'Replace best only if the condition is true, so this line goes inside the if.'],[4,5,'return ends the function at once. Everything after it never runs.'],[1,5,'You cannot return best before it has a value.'],[2,5,'return ends the function at once. The loop must come first.']]},
+ count:{name:'Count the dishes',ask:'Write a function that counts how often each dish appears in a list of orders.',
+  lines:['def count_dishes(orders):','    counts = {}','    for dish in orders:','        if dish in counts:','            counts[dish] = counts[dish] + 1','        else:','            counts[dish] = 1','    return counts'],
+  rules:[[0,1,HEAD],[0,2,HEAD],[0,3,HEAD],[0,4,HEAD],[0,5,HEAD],[0,6,HEAD],[0,7,HEAD],[1,2,'Create the empty dictionary once, before the loop.'],[2,3,INLOOP],[3,4,'You can add 1 only if the dish is there already, so this line goes under the if.'],[3,5,'An else needs an if before it.'],[4,5,'Add 1 if the dish is there already, so this line goes under the if, before the else.'],[5,6,'A new dish starts at 1, so this line goes under the else.'],[6,7,'return ends the function at once. It comes after the loop.'],[2,7,'return ends the function at once. The loop must come first.']]},
+ call:{name:'Define, then call',ask:'Work out the cost of 10 meals at 4 dollars each, and print it.',block:[0,2],
+  lines:['def cost(meals):','    total = meals * 4','    return total','order = 10','print(cost(order))'],
+  rules:[[0,1,HEAD],[0,2,HEAD],[1,2,'Work out the total before you return it.'],[2,4,'Python must read the whole definition before the program calls the function.'],[3,4,'order needs a value before you use it as an argument.']]}};
+let P={k:'large'};
+function pStart(k){P={k:k||P.k,put:[]};const n=PUZ[P.k].lines.length,o=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));P.mix=o;say('pmsg',null,'');pShow()}
+function pShow(bad=[]){
+  const z=PUZ[P.k];toggle('ptog',Object.entries(PUZ).map(([k,v])=>[k,v.name]),P.k,pStart);$('pask').textContent=z.ask;
+  const text=(t,i)=>{const e=el(t,'',z.lines[i].trim());e.style.paddingLeft=z.lines[i].search(/\S/)+'ch';return e};
+  const grip=()=>{const g=el('span','grip','\u2807');g.setAttribute('aria-hidden','true');return g};
+  $('pleft').replaceChildren(...P.mix.filter(i=>!P.put.includes(i)).map(i=>{
+    const b=el('button','line');b.dataset.i=i;b.append(grip(),text('span',i));b.onclick=()=>{if(!dragged)place(i,P.put.length)};return b}));
+  $('pright').replaceChildren(...P.put.map((i,n)=>{
+    const d=el('div','placed'+(bad.includes(i)?' bad':''));d.dataset.i=i;d.append(grip(),text('code',i));
+    [['\u25B2','up','Move up',n===0,()=>place(i,n-1)],['\u25BC','down','Move down',n===P.put.length-1,()=>place(i,n+1)],['\u2715','out','Take out',false,()=>place(i,-1)]].forEach(([x,k,l,off,f])=>{
+      const b=el('button',k,x);b.setAttribute('aria-label',`${l}: ${z.lines[i].trim()}`);b.disabled=off;
+      b.onclick=()=>{f();const m=document.querySelector(`.placed[data-i="${i}"]`);if(m){const same=m.querySelector('.'+k);(same.disabled?m.querySelector(k==='up'?'.down':'.up'):same).focus()}};d.append(b)});
+    return d}));
+}
+/* put step i at position n of the program; -1 takes it out */
+function place(i,n){P.put=P.put.filter(x=>x!==i);if(n>=0)P.put.splice(n,0,i);say('pmsg',null,'');pShow()}
+/* drag with a mouse, or with the handle on a touch screen */
+let G=null,dragged=false;
+const boxOf=id=>$(id).getBoundingClientRect(),inside=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+$('order').addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.placed,.line');dragged=false;
+  if(!d||e.button||(e.target.closest('.placed')&&e.target.closest('button'))||(e.pointerType!=='mouse'&&!e.target.closest('.grip')))return;
+  const q=d.getBoundingClientRect();G={d,i:+d.dataset.i,x:e.clientX,y:e.clientY,dx:e.clientX-q.left,dy:e.clientY-q.top,w:q.width,id:e.pointerId};
+});
+addEventListener('pointermove',e=>{
+  if(!G||e.pointerId!==G.id)return;
+  if(!G.ghost){
+    if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6)return;
+    dragged=true;G.ghost=G.d.cloneNode(true);G.ghost.classList.add('ghost');G.ghost.style.width=G.w+'px';G.ghost.setAttribute('aria-hidden','true');document.body.append(G.ghost);G.d.classList.add('moving');G.mark=el('div','mark');
+  }
+  G.ghost.style.left=e.clientX-G.dx+'px';G.ghost.style.top=e.clientY-G.dy+'px';
+  const over=inside(boxOf('pright'),e.clientX,e.clientY);$('pright').classList.toggle('over',over);
+  if(over){const rows=[...$('pright').querySelectorAll('.placed:not(.moving)')];
+    const k=rows.findIndex(x=>{const q=x.getBoundingClientRect();return e.clientY<q.top+q.height/2});
+    G.n=k<0?rows.length:k;if(k<0)$('pright').append(G.mark);else rows[k].before(G.mark)}
+  else{G.mark.remove();G.n=inside(boxOf('pbank'),e.clientX,e.clientY)?-1:null}
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+});
+function drop(e){
+  if(!G||e.pointerId!==G.id)return;const g=G;G=null;
+  if(!g.ghost)return;
+  g.ghost.remove();g.mark.remove();g.d.classList.remove('moving');$('pright').classList.remove('over');
+  if(e.type==='pointerup'&&g.n!==null&&g.n!==undefined)place(g.i,g.n);
+  setTimeout(()=>dragged=false,0);
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('preset').onclick=()=>pStart();
+$('pcheck').onclick=()=>{
+  const z=PUZ[P.k];if(P.put.length<z.lines.length){say('pmsg',false,`Use all the lines first. ${plural(z.lines.length-P.put.length,'line')} left.`);return}
+  const r=z.rules.find(([a,b])=>P.put.indexOf(a)>P.put.indexOf(b));
+  if(r){say('pmsg',false,r[2]);pShow([r[0],r[1]]);return}
+  const pos=i=>P.put.indexOf(i),odd=z.block&&z.lines.findIndex((_,i)=>i>z.block[1]&&pos(i)>pos(z.block[0])&&pos(i)<pos(z.block[1]));
+  if(z.block&&odd>=0){say('pmsg',false,'This line is not indented, so it cannot stand in the middle of the function.');pShow([odd]);return}
+  say('pmsg',true,'Correct. The program works.');
+};
+pStart();
+
+/* ---------- 2. programs to trace: the first option is the right one ---------- */
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const Q=[
+ ['def double(n):\n    return n * 2\n\nprint(double(3) + 1)',['7','8','6','None'],'double(3) becomes 6, and then the program adds 1.'],
+ ['def double(n):\n    print(n * 2)\n\nx = double(3)\nprint(x)',['6\nNone','6\n6','6','None'],'The function prints 6, but returns nothing. So x stores None.'],
+ ['def test(n):\n    if n > 5:\n        return "big"\n    return "small"\n\nprint(test(8))',['big','small','big\nsmall','None'],'return ends the function at once, so the last line of the function never runs.'],
+ ['total = 10\n\ndef add(n):\n    total = n + 1\n\nadd(5)\nprint(total)',['10','6','16','None'],'The assignment creates a new local variable. The global total stays 10.'],
+ ['total = 10\n\ndef add(n):\n    global total\n    total = total + n\n\nadd(5)\nprint(total)',['15','10','5','None'],'With global, the function changes the outer variable.'],
+ ['PRICE = 3\n\ndef cost(n):\n    return n * PRICE\n\nprint(cost(4))',['12','Error','3','None'],'A function may read a global variable. This is fine for a constant.'],
+ ['def f(a, b):\n    return a - b\n\na = 2\nb = 9\nprint(f(b, a))',['7','-7','11','0'],'The order of the arguments decides, not their names. The first argument, 9, goes to the first parameter.'],
+ ['def change(n):\n    n = n + 1\n\nx = 5\nchange(x)\nprint(x)',['5','6','None','Error'],'n is local. The function gives n a new value, but x still stores 5.'],
+ ['def change(items):\n    items.append(9)\n\na = [5]\nchange(a)\nprint(a)',['[5, 9]','[5]','[9]','None'],'items and a are two names for the same list, and append changes that list.'],
+ ['a = [1, 2, 3]\nb = a\nb[0] = 7\nprint(a)',['[7, 2, 3]','[1, 2, 3]','7','Error'],'b = a gives the same list a second name. It does not copy it.'],
+ ['a = [1, 2, 3]\nb = a.copy()\nb[0] = 7\nprint(a)',['[1, 2, 3]','[7, 2, 3]','7','Error'],'copy() makes a separate list, so a does not change.'],
+ ['a = [4, 8]\na = a.append(6)\nprint(a)',['None','[4, 8, 6]','[4, 8]','Error'],'append changes the list, but returns None. Storing that result loses the list.'],
+ ['a = [4, 8, 6]\na.insert(1, 5)\na.pop()\nprint(a)',['[4, 5, 8]','[4, 5, 6]','[5, 8, 6]','[4, 8, 5]'],'insert(1, 5) puts 5 at index 1. pop() removes the last item, 6.'],
+ ['d = {"tea": 2}\nd["tea"] = 3\nd["kopi"] = 2\nprint(len(d))',['2','3','1','5'],'A key appears only once. The second line updates "tea", and only the third line inserts.'],
+ ['d = {"tea": 2, "kopi": 3}\nfor x in d:\n    print(x)',['tea\nkopi','2\n3','tea 2\nkopi 3','Error'],'A loop over a dictionary gives the keys.'],
+ ['d = {"tea": 2}\nprint(2 in d)',['False','True','2','Error'],'For a dictionary, in looks at the keys. 2 is a value.']];
+let vq=[],vi,right=0,tried=0,first;
+function tNew(){if(!vq.length)vq=mix(Q.keys());vi=vq.pop();first=true;$('tcode').textContent=Q[vi][0];say('tmsg',null,'');
+  $('topts').replaceChildren(...mix(Q[vi][1]).map(o=>{const b=el('button','opt',o);b.onclick=()=>{const ok=o===Q[vi][1][0];if(first){tried++;if(ok)right++;first=false}
+    say('tmsg',ok,ok?'Correct. '+Q[vi][2]:'Not this one. Write down the value of each variable after each line, and try again.');$('tscore').textContent=`Right the first time: ${right} of ${tried}`};return b}))}
+$('tnext').onclick=tNew;tNew();
+
+/* ---------- 3. one shelf, two structures ---------- */
+const DIFF={
+ list:['You find an item by its position, the index.','An insertion or a deletion can change the index of other items.','The same value may appear twice.','in looks at the values.'],
+ dict:['You find an item by its label, the key.','The other keys never change.','Each key appears only once.','in looks at the keys.']};
+const NEW=['rope','saw','torch','ladder','fan'],WHO=['Mei','Ravi','Siti','Ben'];
+let S={k:'list'};
+function sStart(k){S={k:k||S.k,items:k==='dict'||(!k&&S.k==='dict')?[['drill','free'],['tent','Mei'],['lamp','free']]:[['drill'],['tent'],['lamp']],n:0,w:0,on:-1};$('stmt').textContent='';say('smsg',null,'Choose a job.');sShow()}
+function sShow(){
+  toggle('stog',[['list','List'],['dict','Dictionary']],S.k,sStart);
+  $('cells').replaceChildren(...S.items.map((x,i)=>{const d=el('div','c'+(i===S.on?' on':''));d.append(el('small','',S.k==='list'?i:`"${x[0]}"`),el('span','',`"${S.k==='list'?x[0]:x[1]}"`));return d}));
+  $('sdiff').replaceChildren(...DIFF[S.k].map(x=>el('li','',x)));
+  $('ins').disabled=S.items.length>6;['get','upd','del'].forEach(i=>$(i).disabled=!S.items.length);
+}
+const fresh=()=>{let x;do{x=NEW[S.n++%NEW.length]+(S.n>NEW.length?Math.ceil(S.n/NEW.length):'')}while(S.items.some(y=>y[0]===x));return x};
+function job(j){
+  const L=S.k==='list',i=rnd(S.items.length),x=S.items[i];let c,m;S.on=i;
+  if(j==='ins'){const n=fresh();if(L){const at=Math.min(1,S.items.length);S.items.splice(at,0,[n]);S.on=at;c=`items.insert(${at}, "${n}")`;m='The later items move one place to the right, so their indexes change.'}
+    else{S.items.push([n,'free']);S.on=S.items.length-1;c=`items["${n}"] = "free"`;m='The key is new, so a pair is inserted. No other key changes.'}}
+  if(j==='get'){c=L?`items[${i}]`:`items["${x[0]}"]`;m=`Python gives "${L?x[0]:x[1]}". ${L?'You need to know the position.':'You need to know the label, and not the position.'}`}
+  if(j==='upd'){if(L){const n=fresh();c=`items[${i}] = "${n}"`;x[0]=n;m='The value at this index is replaced. The number of items stays the same.'}
+    else{let w;do{w=WHO[S.w++%WHO.length]}while(w===x[1]);c=`items["${x[0]}"] = "${w}"`;x[1]=w;m='The key is there already, so its value is replaced. This is the same statement as for an insertion.'}}
+  if(j==='del'){c=L?`items.pop(${i})`:`del items["${x[0]}"]`;S.items.splice(i,1);S.on=-1;m=L?(i<S.items.length?'The later items move one place to the left.':'It was the last item, so nothing moves.'):'The pair is gone. The other keys stay as they are.'}
+  if(j==='isin'){const f=rnd(2)&&S.items.length?x[0]:L?'kite':'Mei';S.on=S.items.findIndex(y=>y[0]===f);const y=S.on>=0;c=`"${f}" in items`;m=`Python gives ${y?'True':'False'}.`+(L?'':f==='Mei'&&S.items.some(z=>z[1]==='Mei')?' "Mei" is a value, and in looks only at the keys.':' Python looks at the keys.')}
+  $('stmt').textContent=c;say('smsg',null,m);sShow();
+}
+['ins','get','upd','del','isin'].forEach(j=>$(j).onclick=()=>job(j));$('sreset').onclick=()=>sStart(S.k);sStart('list');
+const FACTS=[
+ ['In a string s, s[0] works, so s[0] = "K" works too.',false,'You can look up a character, but a string is immutable. It has only one of the four jobs.'],
+ ['A tuple such as (2, 3, 5) is immutable. You can look up an item, but you cannot update it.',true,'Look-up and update are different jobs. Ask which of the four jobs a new structure allows.'],
+ ['b = a gives a dictionary a second name, so a change to b also changes a.',true,'It is the same idea as for lists. An assignment never copies a list or a dictionary.'],
+ ['A telephone book finds a number by the name of a person. A dictionary suits it well.',true,'The name is the key. In real life, choose a key that is unique for each person.'],
+ ['People are served in the order in which they arrive. A dictionary with names as keys is the natural choice.',false,'The order matters here, and the same name may appear twice. A list suits it better. Chapter 11 has a structure made for this job.'],
+ ['len works for strings, lists and dictionaries.',true,'It always gives the number of items: characters, values or pairs.'],
+ ['When you delete an item, the way to find the others may change.',true,'It is true for a list, because the later indexes change. In a dictionary, every other key stays the same.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+</script>
+</body>
+</html>
