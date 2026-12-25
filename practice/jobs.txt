@@ -1,0 +1,6 @@
+paint the fence,3
+water the plants,1
+fix the lamp,2
+feed the cat,1
+return the books,3
+wash the car,4

@@ -1,0 +1,4 @@
+1,Canteen
+2,Library
+3,Sports hall
+4,Bus stop
