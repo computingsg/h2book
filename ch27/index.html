@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 27: How do we train and test a model?</title>
+<meta name="description" content="Change the number of neighbours, compare a lazy inspector with real ones on the same hundred things, and put the lines of a program in order.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+.shape{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}.shape>div{max-width:100%;min-width:0}.shape .scroll table{min-width:0}
+.null{color:#8E0820}.doc{background:#fff;border:1.5px solid #C9CED8;border-radius:6px;padding:10px 12px;font:14px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#1B2A4B}
+.doc.on{border-color:#E50A2A;background:#FDECEE}.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+.srv>div{background:#fff;border:1.5px solid #1F5FA9;border-radius:6px;padding:10px 12px;font:15px/1.6 Poppins,sans-serif}.srv b{display:block}.srv .big{font-size:34px;font-weight:600;line-height:1.3}
+.moved{color:#8E0820;font-weight:600}select{max-width:100%}input.num{width:88px;font:16px Poppins,sans-serif;padding:9px 10px;border:1.5px solid var(--ink);border-radius:6px}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+iframe{width:100%;border:1.5px solid #1B2A4B;border-radius:6px;background:#fff;display:block}
+textarea.css{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.5 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;padding:10px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B;tab-size:4}
+#csample{border:1.5px solid #C9CED8;border-radius:6px;padding:14px 16px;font:18px/1.5 Poppins,sans-serif;margin:10px 0}
+input[type=color]{width:56px;height:44px;padding:2px;border:1.5px solid var(--ink);border-radius:6px;background:#fff}
+input.txt{width:100%;box-sizing:border-box;font:16px/1.5 Poppins,sans-serif;padding:9px 11px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+table.k{border-collapse:collapse;font:15px/1.4 Poppins,sans-serif;width:100%}table.k td,table.k th{border:1px solid #C9CED8;padding:6px 9px;text-align:left}
+.meter{height:26px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;margin:6px 0 12px}.meter i{display:block;height:100%;background:#5A6B00;transition:width .4s}
+.cols{display:flex;align-items:flex-end;gap:4px;height:190px;border-bottom:1.5px solid var(--ink);margin-top:8px}.cols div{flex:1;background:#E50A2A;min-height:2px;position:relative}.cols span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:12px Poppins,sans-serif}
+.hours{display:flex;gap:4px;font:12px Poppins,sans-serif;text-align:center}.hours b{flex:1;font-weight:400}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+.plot{margin-top:10px;width:100%;max-width:420px;height:auto;display:block;background:#fff;border:1px solid #C9CFDA;border-radius:6px}.plot text{font:13px Poppins,sans-serif;fill:#1B2A4B}.leg span{display:inline-block;margin-right:14px}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 27</p>
+<h1>How do we train and test a model?</h1>
+<p>Training, testing and tuning with scikit-learn. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#k">Which k?</a><a href="#insp">Four inspectors</a><a href="#four">Four cases</a><a href="#diag">What is wrong?</a><a href="#order">Lines in order</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="k"><h2>Which k is best?</h2>
+<p>The 60 things of the lending shelf, by months since the last check and loans. The shaded area is where the model says "repair". The data is always the same. Only <em>k</em> changes.</p>
+<div class="panel"><div class="bar" id="ktog" role="group" aria-label="Number of neighbours"></div>
+<div class="two"><div><svg class="plot" id="kplot" viewBox="0 0 360 350" role="img" aria-label="Things by months and loans, with the area where the model predicts repair"></svg>
+<p class="ui leg"><span><b style="color:#B00020">&#9679;</b> needs a repair</span><span>&#9633; in order</span><span>thick ring: test example</span></p></div>
+<div><h3>The scores</h3><pre class="wrap" id="kout"></pre><p class="msg" id="kmsg" aria-live="polite"></p></div></div></div></section>
+
+<section id="insp"><h2>Four inspectors, the same hundred things</h2>
+<p>Five of the hundred things are broken. Which inspector would you like to have?</p>
+<div class="panel"><div class="bar" id="itog" role="group" aria-label="Inspector"></div>
+<svg class="plot" style="max-width:640px" id="iplot" viewBox="0 0 640 170" role="img" aria-label="One hundred things and the decisions of the inspector"></svg>
+<p class="ui leg"><span><b style="color:#B00020">&#9632;</b> broken</span><span><b style="color:#8792A5">&#9679;</b> in order</span><span>ring: the inspector says "repair"</span></p>
+<pre class="wrap" id="iout"></pre>
+<div class="two"><div><h3>Always true</h3><ul><li>Found and missed make up all five broken things.</li><li>The four cases add up to 100.</li><li>Accuracy counts both kinds of mistakes in the same way.</li></ul></div>
+<div><h3>Depends on the inspector</h3><ul id="idiff"></ul></div></div>
+<h3>Now something that you have not met</h3><p>A smoke detector in a kitchen gives an alarm on 40 days of the year. On 2 of these days there really was a small fire. There was no other fire. Which facts hold?</p><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p></div></section>
+
+<section id="four"><h2>Which of the four cases?</h2>
+<div class="panel"><p class="ui" id="wask"></p><div class="bar" id="wbtn"></div><p class="msg" id="wmsg" aria-live="polite"></p><div class="bar"><button id="wnext">Next case</button></div></div></section>
+
+<section id="diag"><h2>What is wrong with this model?</h2>
+<div class="panel"><p class="ui" id="xask"></p><div class="bar" id="xbtn"></div><p class="msg" id="xmsg" aria-live="polite"></p><div class="bar"><button id="xnext">Next case</button></div></div></section>
+
+<section id="order"><h2>Steps in order</h2>
+<p>Drag each step into the list, or tap it to add it at the end. To fix a mistake, drag the step to another place, or use its arrows. You never have to start again.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Task"></div>
+<p id="pask"></p>
+<div class="two">
+<div id="pbank"><h3>Steps</h3><div id="pleft"></div></div>
+<div><h3>Your order</h3><div class="slotbox" id="pright"></div></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="pcheck">Check</button><button id="preset">Start again</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p>The ZIP file has the programs of the chapter, <span class="code">returns.txt</span> for the lab, and <span class="code">pool.txt</span> for Question 3. You need Python with numpy and scikit-learn.</p>
+<div class="bar"><a class="ui" href="chapter27.zip" download>Download chapter27.zip</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const TR=[[17, 10, 0], [24, 14, 1], [30, 1, 0], [26, 14, 1], [4, 26, 0], [10, 24, 0], [28, 1, 1], [14, 18, 0], [24, 29, 1], [16, 26, 1], [2, 7, 0], [11, 17, 0], [17, 15, 1], [26, 12, 1], [25, 15, 1], [27, 22, 1], [7, 16, 0], [1, 8, 0], [15, 21, 0], [18, 30, 1], [4, 13, 0], [10, 19, 0], [25, 3, 0], [13, 3, 0], [2, 24, 0], [29, 17, 1], [0, 5, 0], [19, 20, 0], [0, 11, 0], [18, 22, 1], [5, 25, 0], [25, 21, 0], [4, 23, 1], [23, 22, 1], [3, 5, 0], [17, 8, 0], [2, 16, 0], [3, 9, 0], [2, 3, 0], [11, 14, 0], [7, 27, 0], [6, 3, 0], [27, 4, 1], [13, 6, 0], [19, 27, 1]],TE=[[4, 29, 0], [14, 16, 0], [21, 13, 1], [13, 28, 1], [15, 6, 0], [21, 15, 1], [28, 4, 0], [27, 21, 1], [25, 11, 0], [14, 21, 0], [3, 8, 0], [14, 9, 0], [22, 28, 1], [5, 23, 0], [4, 22, 0]];
+const NS='http://www.w3.org/2000/svg',X=x=>42+x*10,Y=y=>312-y*10;
+function sv(tag,at,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!==undefined)e.textContent=txt;return e}
+
+/* ---------- 1. which k ---------- */
+/* mean scores of cross_validate() with cv=5, calculated with scikit-learn */
+const TS={1:1,3:.87,5:.87,7:.91,15:.82,25:.82}; /* on the training data, also from scikit-learn */
+const CV={1:.76,3:.80,5:.89,7:.84,15:.84,25:.64};
+const KT={1:'Every single example has its own island. On the training data, nothing is wrong, and on new data a lot is. This is overfitting.',3:'The islands are gone, but the border still follows a few single examples.',5:'The best mean in cross-validation. The border is simple, and most new examples are right.',7:'Nearly as good as k = 5. With so few examples, chance could change the order.',15:'The border hardly reacts to single examples any more.',25:'More than half of all training examples vote each time. The rare answer "repair" nearly always loses. This is underfitting.'};
+let kk=1;
+function pred(k,q){const s=TR.map((m,i)=>({l:m[2],i,d:(m[0]-q[0])**2+(m[1]-q[1])**2})).sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,k);return s.reduce((n,x)=>n+x.l,0)>k/2?1:0}
+const acc=(k,D)=>D.filter(m=>pred(k,m)===m[2]).length/D.length;
+function kDraw(){toggle('ktog',Object.keys(CV).map(k=>[k,'k = '+k]),String(kk),k=>{kk=+k;kDraw()});const p=$('kplot');p.replaceChildren();
+ for(let x=0;x<30;x++)for(let y=0;y<30;y++)if(pred(kk,[x+.5,y+.5]))p.append(sv('rect',{x:X(x),y:Y(y+1),width:10.3,height:10.3,fill:'#F6D3DA'}));
+ for(let i=0;i<=30;i+=5)p.append(sv('line',{x1:X(i),y1:Y(0),x2:X(i),y2:Y(30),stroke:'#C9CFDA','stroke-width':.6}),sv('line',{x1:X(0),y1:Y(i),x2:X(30),y2:Y(i),stroke:'#C9CFDA','stroke-width':.6}),sv('text',{x:X(i),y:328,'text-anchor':'middle'},i),sv('text',{x:35,y:Y(i)+4,'text-anchor':'end'},i));
+ p.append(sv('text',{x:192,y:346,'text-anchor':'middle'},'Months since the last check'),sv('text',{x:12,y:162,'text-anchor':'middle',transform:'rotate(-90 12 162)'},'Loans'));
+ for(const[D,t]of[[TR,0],[TE,1]])for(const m of D){if(t)p.append(sv('circle',{cx:X(m[0]),cy:Y(m[1]),r:8.5,fill:'none',stroke:'#1B2A4B','stroke-width':2.4}));p.append(m[2]?sv('circle',{cx:X(m[0]),cy:Y(m[1]),r:4.8,fill:'#B00020'}):sv('rect',{x:X(m[0])-4,y:Y(m[1])-4,width:8,height:8,fill:'#fff',stroke:'#1B2A4B','stroke-width':1.8}))}
+ $('kout').textContent='training data      '+TS[kk].toFixed(2)+'\ncross-validation   '+CV[kk].toFixed(2)+'\ntest data          '+acc(kk,TE).toFixed(2);
+ say('kmsg',null,KT[kk]+' Choose k by cross-validation, and look at the test only once at the end.')}
+kDraw();
+
+/* ---------- 2. inspectors ---------- */
+const BR=[7,28,51,76,93];
+const IN={lazy:['Always OK',[],['It never helps anybody, and is right 95 times.']],strict:['Always repair',[...Array(100).keys()],['It misses nothing, and nobody trusts an alarm any more.','Mr Nathan must check all hundred things.']],model:['Model',[7,28,51,76,3,16,24,39,45,62,80,97],['Less often right than "Always OK", but far more useful.','One broken thing gets through.']],care:['Careful model',[7,28,51,76,93,3,16,24,39,45,62,80,97,11,33,58,70,84],['It says "repair" with fewer votes.','It misses nothing here, but gives more false alarms.']]};
+let ii='lazy';
+function cnt(k){const s=new Set(IN[k][1]),f=BR.filter(b=>s.has(b)).length;return{f,m:5-f,a:s.size-f,q:95-(s.size-f)}}
+function iDraw(){toggle('itog',Object.entries(IN).map(([k,v])=>[k,v[0]]),ii,k=>{ii=k;iDraw()});const p=$('iplot'),s=new Set(IN[ii][1]);p.replaceChildren();
+ for(let i=0;i<100;i++){const x=20+(i%20)*31.5,y=20+Math.floor(i/20)*32;p.append(BR.includes(i)?sv('rect',{x:x-7,y:y-7,width:14,height:14,fill:'#B00020'}):sv('circle',{cx:x,cy:y,r:6,fill:'#8792A5'}));if(s.has(i))p.append(sv('circle',{cx:x,cy:y,r:13,fill:'none',stroke:'#1B2A4B','stroke-width':2.6}))}
+ const c=cnt(ii);$('iout').textContent='found         '+c.f+'\nmissed        '+c.m+'\nfalse alarms  '+c.a+'\nrightly OK    '+c.q+'\n\naccuracy      '+((c.f+c.q)/100).toFixed(2)+'\nbroken things found:      '+c.f+' of 5\nalarms that were right:   '+(s.size?c.f+' of '+s.size:'no alarms');
+ $('idiff').replaceChildren(...IN[ii][2].map(x=>el('li','',x)))}iDraw();
+const FACTS=[
+ ['The detector has missed a fire.',false,'There were two fires, and it found both.'],
+ ['There were 38 false alarms.',true,'40 alarms, and 2 of them were right.'],
+ ['The detector was right on 327 of 365 days.',true,'2 fires found, and 325 days rightly quiet.'],
+ ['A detector without a battery would be right on more days.',true,'It would be right on 363 days, and useless.'],
+ ['So the detector without a battery is better.',false,'It misses both fires. Accuracy alone is misleading when the important case is rare.'],
+ ['The many false alarms do no harm.',false,'People get used to them, or take out the battery.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* a quiz with one row of buttons */
+function quiz(ask,btn,msg,next,names,qs,hint){let i=0;const show=()=>{$(ask).textContent=qs[i][0];say(msg,null,'');$(btn).replaceChildren(...names.map((x,k)=>{const b=el('button','',x);b.dataset.k=k;b.onclick=()=>{const ok=k===qs[i][1];say(msg,ok,ok?'Correct. '+qs[i][2]:hint)};return b}))};
+ $(next).onclick=()=>{i=(i+1)%qs.length;show()};show()}
+
+/* ---------- 3. four cases ---------- */
+quiz('wask','wbtn','wmsg','wnext',['Found','Missed','False alarm','Rightly quiet'],[
+ ['A spam filter puts the invitation of your grandmother into the spam folder.',2,'It said "spam", and it was not spam.'],
+ ['A scan for cracks finds a real crack in a bridge.',0,'It said "crack", and there was one.'],
+ ['A model says that a patient is healthy. The illness is found a year later.',1,'It should have given an alarm.'],
+ ['A bank lets a normal payment pass without a question.',3,'There was nothing to find, and no alarm.'],
+ ['A camera at the pool reports a swimmer in danger. It was a floating towel.',2,'There was an alarm without a reason.'],
+ ['A stolen card is used three times before anybody notices.',1,'The model stayed quiet when it should not.']],
+ 'Think again. Did the model give an alarm? And was there really something to find?');
+
+/* ---------- 4. diagnosis ---------- */
+quiz('xask','xbtn','xmsg','xnext',['Overfitting','Underfitting','Lazy model','Unfair test','Biased data'],[
+ ['Training data 1.00, new data 0.64.',0,'It has learned the examples by heart.'],
+ ['Training data 0.58, new data 0.57, with two classes of the same size.',1,'It is too simple, and poor with both.'],
+ ['97 of 100 machines are in order. The model is right for 97, and has never given an alarm.',2,'It only repeats the most frequent answer.'],
+ ['"0.98!", says the report. The team used the training examples for the test.',3,'Nobody knows how good it is with new data.'],
+ ['It works well for adults, and badly for children. There were no children in the data.',4,'Somebody is missing from the data.'],
+ ['The team tried 50 values of k, and reports the best result on the test data.',3,'The test data helped to choose k, so it is no surprise any more.']],
+ 'Another problem fits better. Compare both scores, and ask where the data comes from.');
+
+/* ---------- 5. lines in order ---------- */
+const PUZ={"knn": {"name": "Train and test", "ask": "Read the data, train, test, and predict. The import lines are already there.", "lines": ["X, y = read_returns(\"returns.txt\")", "X_train, X_test, y_train, y_test = train_test_split(X, y)", "model = KNeighborsClassifier(n_neighbors=5)", "model.fit(X_train, y_train)", "print(model.score(X_test, y_test))", "print(model.predict([[20, 16]]))"], "rules": [[0, 1, "You can split only data that you have read."], [1, 3, "fit() needs the training part."], [2, 3, "Create the model before you train it."], [3, 4, "A model must be trained before the test."], [4, 5, "First the test, then the use for new cases."]]}, "cv": {"name": "Choose k", "ask": "Find a good k, and give an honest result.", "lines": ["Split the data into training and test", "Choose the values of k that you want to try", "Cross-validate each k on the training data", "Take the k with the best mean", "Train a model with this k on all training data", "Use the test data once"], "rules": [[0, 2, "Without the split, the test data would take part in the choice."], [1, 2, "You need the list of values before you try them."], [2, 3, "The means come from the cross-validation."], [3, 4, "The final model needs the best k."], [4, 5, "The test comes last, and only once."]]}, "km": {"name": "K-means", "ask": "Group the members and show the result.", "lines": ["import numpy as np", "members = np.array([[1, 8], [2, 6], [7, 2], [8, 1]])", "model = KMeans(n_clusters=2)", "model.fit(members)", "print(model.labels_)"], "rules": [[0, 1, "np must be imported before np.array()."], [1, 3, "fit() needs the array."], [2, 3, "Create the model before you call fit()."], [3, 4, "labels_ exists only after fit()."]]}};
+let P={k:'knn'};
+function pStart(k){P={k:k||P.k,put:[]};const n=PUZ[P.k].lines.length,o=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));P.mix=o;say('pmsg',null,'');pShow()}
+function pShow(bad=[]){
+  const z=PUZ[P.k];toggle('ptog',Object.entries(PUZ).map(([k,v])=>[k,v.name]),P.k,pStart);$('pask').textContent=z.ask;
+  const text=(t,i)=>{const e=el(t,'',z.lines[i].trim());e.style.paddingLeft=z.lines[i].search(/\S/)+'ch';return e};
+  const grip=()=>{const g=el('span','grip','\u2807');g.setAttribute('aria-hidden','true');return g};
+  $('pleft').replaceChildren(...P.mix.filter(i=>!P.put.includes(i)).map(i=>{
+    const b=el('button','line');b.dataset.i=i;b.append(grip(),text('span',i));b.onclick=()=>{if(!dragged)place(i,P.put.length)};return b}));
+  $('pright').replaceChildren(...P.put.map((i,n)=>{
+    const d=el('div','placed'+(bad.includes(i)?' bad':''));d.dataset.i=i;d.append(grip(),text('code',i));
+    [['\u25B2','up','Move up',n===0,()=>place(i,n-1)],['\u25BC','down','Move down',n===P.put.length-1,()=>place(i,n+1)],['\u2715','out','Take out',false,()=>place(i,-1)]].forEach(([x,k,l,off,f])=>{
+      const b=el('button',k,x);b.setAttribute('aria-label',`${l}: ${z.lines[i].trim()}`);b.disabled=off;
+      b.onclick=()=>{f();const m=document.querySelector(`.placed[data-i="${i}"]`);if(m){const same=m.querySelector('.'+k);(same.disabled?m.querySelector(k==='up'?'.down':'.up'):same).focus()}};d.append(b)});
+    return d}));
+}
+/* put step i at position n of the program; -1 takes it out */
+function place(i,n){P.put=P.put.filter(x=>x!==i);if(n>=0)P.put.splice(n,0,i);say('pmsg',null,'');pShow()}
+/* drag with a mouse, or with the handle on a touch screen */
+let G=null,dragged=false;
+const boxOf=id=>$(id).getBoundingClientRect(),inside=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+$('order').addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.placed,.line');dragged=false;
+  if(!d||e.button||(e.target.closest('.placed')&&e.target.closest('button'))||(e.pointerType!=='mouse'&&!e.target.closest('.grip')))return;
+  const q=d.getBoundingClientRect();G={d,i:+d.dataset.i,x:e.clientX,y:e.clientY,dx:e.clientX-q.left,dy:e.clientY-q.top,w:q.width,id:e.pointerId};
+});
+addEventListener('pointermove',e=>{
+  if(!G||e.pointerId!==G.id)return;
+  if(!G.ghost){
+    if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6)return;
+    dragged=true;G.ghost=G.d.cloneNode(true);G.ghost.classList.add('ghost');G.ghost.style.width=G.w+'px';G.ghost.setAttribute('aria-hidden','true');document.body.append(G.ghost);G.d.classList.add('moving');G.mark=el('div','mark');
+  }
+  G.ghost.style.left=e.clientX-G.dx+'px';G.ghost.style.top=e.clientY-G.dy+'px';
+  const over=inside(boxOf('pright'),e.clientX,e.clientY);$('pright').classList.toggle('over',over);
+  if(over){const rows=[...$('pright').querySelectorAll('.placed:not(.moving)')];
+    const k=rows.findIndex(x=>{const q=x.getBoundingClientRect();return e.clientY<q.top+q.height/2});
+    G.n=k<0?rows.length:k;if(k<0)$('pright').append(G.mark);else rows[k].before(G.mark)}
+  else{G.mark.remove();G.n=inside(boxOf('pbank'),e.clientX,e.clientY)?-1:null}
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+});
+function drop(e){
+  if(!G||e.pointerId!==G.id)return;const g=G;G=null;
+  if(!g.ghost)return;
+  g.ghost.remove();g.mark.remove();g.d.classList.remove('moving');$('pright').classList.remove('over');
+  if(e.type==='pointerup'&&g.n!==null&&g.n!==undefined)place(g.i,g.n);
+  setTimeout(()=>dragged=false,0);
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('preset').onclick=()=>pStart();
+$('pcheck').onclick=()=>{
+  const z=PUZ[P.k];if(P.put.length<z.lines.length){say('pmsg',false,`Use all the steps first. ${plural(z.lines.length-P.put.length,'step')} left.`);return}
+  const r=z.rules.find(([a,b])=>P.put.indexOf(a)>P.put.indexOf(b));
+  if(r){say('pmsg',false,r[2]);pShow([r[0],r[1]]);return}
+  const pos=i=>P.put.indexOf(i),odd=z.block&&z.lines.findIndex((_,i)=>i>z.block[1]&&pos(i)>pos(z.block[0])&&pos(i)<pos(z.block[1]));
+  if(z.block&&odd>=0){say('pmsg',false,'This line is not indented, so it cannot stand in the middle of the function.');pShow([odd]);return}
+  say('pmsg',true,'Correct. Every step has what it needs.');
+};
+pStart();
+
+</script>
+</body>
+</html>
