@@ -4,16 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 13: How can data branch?</title>
-<meta name="description" content="Interactive practice with binary trees: grow a search tree, carry out traversals, and compare breadth-first with depth-first search.">
+<meta name="description" content="Interactive practice with binary trees: grow a search tree, delete from it, carry out traversals, and compare breadth-first with depth-first search.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>.tree g.target rect{fill:#FFF6DF;stroke:#C98A00;stroke-width:3}</style>
 </head>
 <body>
 <header><div>
 <p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 13</p>
 <h1>How can data branch?</h1>
-<p>Binary trees. Practise here, then go back to the book.</p>
-<nav aria-label="On this page"><a href="#grow">Grow a search tree</a><a href="#walk">Traverse it</a><a href="#wait">Queue or stack?</a><a href="#files">Files for the lab</a></nav>
+<p>Binary trees and binary search trees. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#grow">Grow a search tree</a><a href="#cut">Delete a node</a><a href="#walk">Traverse it</a><a href="#wait">Queue or stack?</a><a href="#files">Files for the lab</a></nav>
 </div></header>
 <main>
 
@@ -24,6 +25,15 @@
 <p id="gask" class="ui"></p>
 <div class="tree scroll" id="gtree"></div>
 <p class="msg" id="gmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="cut"><h2>Delete a node</h2>
+<p>The marked number is deleted from the search tree. If it has two children, its in-order predecessor or successor takes its place. If it has one child, that child moves up.</p>
+<div class="panel">
+<div class="bar"><label for="rule">Replace with</label><select id="rule"><option value="p">In-order predecessor</option><option value="s">In-order successor</option></select><button id="dnew">New tree</button></div>
+<p id="dask" class="ui"></p>
+<div class="tree scroll" id="dtree"></div>
+<p class="msg" id="dmsg" aria-live="polite"></p>
 </div></section>
 
 <section id="walk"><h2>Traverse it</h2>
@@ -48,7 +58,7 @@
 
 <section id="files"><h2>Files for the lab</h2>
 <p>Download each file into the same folder as your notebook. Use the two lists of titles for Lab 13, and <span class="code">members.txt</span> for Question 3 of the exam practice. <span class="code">bst.py</span> needs <span class="code">tree.py</span>.</p>
-<div class="bar"><a class="ui" href="titles.txt" download>Download titles.txt</a><a class="ui" href="titles_sorted.txt" download>Download titles_sorted.txt</a><a class="ui" href="members.txt" download>Download members.txt</a><a class="ui" href="tree.py" download>Download tree.py</a><a class="ui" href="bst.py" download>Download bst.py</a></div>
+<div class="bar"><a class="ui" href="titles.txt" download>Download titles.txt</a><a class="ui" href="titles_sorted.txt" download>Download titles_sorted.txt</a><a class="ui" href="members.txt" download>Download members.txt</a><a class="ui" href="tree.py" download>Download tree.py</a><a class="ui" href="bst.py" download>Download bst.py</a><a class="ui" href="bst_delete.py" download>Download bst_delete.py</a></div>
 </section>
 </main>
 <footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Draft for review. Your answers on this page are not saved or sent.</footer>
@@ -64,7 +74,7 @@ addEventListener('keydown',()=>keys=true,true);addEventListener('pointerdown',()
 
 /* Draws a tree. Nodes sit in in-order columns, so branches never cross.
    gaps: also draw the empty places. tap(node, place) is called for a node or an empty place. */
-function draw(box,root,{gaps=false,done=[],tap=null,wrong=null}={}){
+function draw(box,root,{gaps=false,done=[],tap=null,wrong=null,mark=null}={}){
   const items=[],lines=[];let col=0;
   (function lay(n,depth,parent,side){
     if(!n){ if(!gaps) return null; const g={gap:true,parent,side,x:col++,y:depth}; items.push(g); return g }
@@ -80,7 +90,7 @@ function draw(box,root,{gaps=false,done=[],tap=null,wrong=null}={}){
     const order=i.gap?-1:done.indexOf(i.n), hw=i.gap?17:24;
     const name=i.gap?(i.parent?`empty place, ${i.side} of ${i.parent.d}`:'empty place for the root'):`${i.n.d}${order>=0?', visited':''}`;
     const can=tap&&(gaps?i.gap:order<0);
-    s+=`<g data-k="${k}" class="${i.gap?'gap':''} ${order>=0?'done':''} ${wrong&&(wrong===i.n||(i.gap&&wrong.parent===i.parent&&wrong.side===i.side))?'wrong':''}" ${can?`role="button" tabindex="0" aria-label="${name}"`:''}><rect x="${X(i)-hw}" y="${Y(i)-17}" width="${hw*2}" height="34" rx="17"/><text x="${X(i)}" y="${Y(i)+6}">${i.gap?'?':i.n.d}</text></g>`;
+    s+=`<g data-k="${k}" class="${i.gap?'gap':''} ${order>=0?'done':''} ${wrong&&(wrong===i.n||(i.gap&&wrong.parent===i.parent&&wrong.side===i.side))?'wrong':''} ${mark&&mark===i.n?'target':''}" ${can?`role="button" tabindex="0" aria-label="${name}"`:''}><rect x="${X(i)-hw}" y="${Y(i)-17}" width="${hw*2}" height="34" rx="17"/><text x="${X(i)}" y="${Y(i)+6}">${i.gap?'?':i.n.d}</text></g>`;
     if(order>=0) s+=`<text class="no" x="${X(i)+28}" y="${Y(i)-13}">${order+1}</text>`;
   });
   box.innerHTML=s+'</svg>';
@@ -115,6 +125,33 @@ function gTap(place){
   gShow();
 }
 $('order').onchange=()=>gStart(false);$('gnew').onclick=()=>gStart(true);
+
+/* ---------- deletion ---------- */
+let D;
+function bst(values){let root=null;for(const v of values){if(!root){root=node(v);continue}let c=root;for(;;){const s=v<c.d?'left':'right';if(!c[s]){c[s]=node(v);break}c=c[s]}}return root}
+function dStart(fresh){
+  if(fresh||!D){let vs;do vs=pick(8);while(height(bst(vs))>5);
+    const all=visit.in(bst(vs)),two=all.filter(n=>n.left&&n.right),one=all.filter(n=>!n.left!==!n.right);
+    const from=two.length&&(Math.random()<.75||!one.length)?two:one;
+    D={vs,v:from[Math.floor(Math.random()*from.length)].d}}
+  D.root=bst(D.vs);D.t=visit.in(D.root).find(n=>n.d===D.v);D.over=false;say('dmsg',null,'');dShow();
+}
+function dShow(wrong){
+  const two=D.t.left&&D.t.right;
+  $('dask').textContent=D.over?`The tree after ${D.v} is deleted.`:`Delete ${D.v}. `+(two?`It has two children. Tap its in-order ${$('rule').value==='p'?'predecessor':'successor'}.`:'It has one child. Tap the node that moves up.');
+  draw($('dtree'),D.root,{tap:D.over?null:dTap,wrong,mark:D.over?D.moved:D.t});
+}
+function dTap(n){
+  const t=D.t,two=t.left&&t.right,p=$('rule').value==='p',a=p?'left':'right',b=p?'right':'left';
+  let want=two?t[a]:t.left||t.right;if(two) while(want[b]) want=want[b];
+  if(n!==want){say('dmsg',false,two?`Not ${n.d}. Go ${a} once, and then ${b} as far as possible.`:`Not ${n.d}. The only child of ${t.d} moves up.`);dShow(n);return}
+  const swap=(root,x,y)=>root===x?y:(function f(q){if(q){if(q.left===x)q.left=y;else if(q.right===x)q.right=y;else{f(q.left);f(q.right)}}}(root),root);
+  if(two){D.root=swap(D.root,want,want[a]);t.d=want.d;D.moved=t}
+  else{D.root=swap(D.root,t,want);D.moved=want}
+  D.over=true;
+  say('dmsg',true,(two?`Correct. ${want.d} takes the place of ${D.v}.`:`Correct. ${want.d} moves up, with everything below it.`)+` In-order, the tree is still sorted: ${visit.in(D.root).map(q=>q.d).join(', ')}.`);dShow();
+}
+$('rule').onchange=()=>dStart(false);$('dnew').onclick=()=>dStart(true);
 
 /* ---------- 2. traversals ---------- */
 const LETTERS='ABCDEFGHJKLMNPRSTUVWXYZ'.split('');
@@ -158,7 +195,7 @@ function sTap(n){
 }
 $('how').onchange=()=>sStart(false);$('snew').onclick=()=>sStart(true);
 
-gStart(true);wStart(true);sStart(true);
+gStart(true);dStart(true);wStart(true);sStart(true);
 </script>
 </body>
 </html>
