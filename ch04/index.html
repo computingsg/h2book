@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 4: How do we know that it works?</title>
+<meta name="description" content="Interactive practice with check digits, test cases and validation checks.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.num{display:flex;align-items:center;gap:4px;margin:12px 0}
+.num .d{width:52px;height:58px;font:600 24px "JetBrains Mono",Consolas,monospace;padding:0;border:2px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B}
+.num .d.chg{background:#FFF6DF;border-color:#C98A00}.num .d.ck{border-style:dashed}
+.num .sw{width:34px;min-height:44px;padding:0;border:0;background:transparent;font-size:19px}
+.work{font:15px/1.6 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;margin:8px 0;overflow-wrap:anywhere}
+.ages{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.ages button{width:62px;padding:6px 0;line-height:1.25}
+.ages small{display:block;font-size:12px;min-height:16px}
+.ages .y{background:#E3F1EF;color:#0B5A53;border:2px solid #0F766E}.ages .n{background:#FDECEE;color:#A3071E;border:2px solid #E50A2A}
+select{max-width:100%}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:4px}.num{gap:0}.num .d{width:42px}.num .sw{width:27px}.ages button{width:52px}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 4</p>
+<h1>How do we know that it works?</h1>
+<p>Validation, testing and exceptions. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#digit">Fool the check digit</a><a href="#hunt">Hunt the mistake</a><a href="#which">Which check?</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="digit"><h2>Fool the check digit</h2>
+<p>A user copies a number with a check digit. Make a typing mistake for them: tap a digit to change it, or tap <span class="ui">&#8646;</span> to swap two neighbours. Can you find a mistake that the program does not notice? Then try the other methods on the same number.</p>
+<div class="panel">
+<div class="bar" id="mtog" role="group" aria-label="Method"></div>
+<p class="ui" id="morig" style="margin-bottom:0"></p>
+<div class="num" id="num"></div>
+<p class="work" id="work"></p>
+<p class="msg" id="dmsg" aria-live="polite"></p>
+<div class="bar"><button id="dback">Back to the correct number</button><button id="dnew">New number</button></div>
+<p class="ui" id="dstat"></p>
+<div class="two">
+<div><h3>Always true</h3><ul><li>The check digit is calculated from the other digits.</li><li>It finds every mistake in a single digit.</li><li>It cannot say which digit is wrong.</li><li>A number can pass the check and still be wrong.</li></ul></div>
+<div><h3>Depends on the method</h3><ul id="ddiff"></ul></div>
+</div>
+</div>
+<h3>Carry the idea further</h3>
+<p>Is each statement true?</p>
+<div class="panel">
+<p class="ui" id="fact" style="margin-top:0"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="hunt"><h2>Hunt the mistake</h2>
+<p>A program should accept members from 13 to 18 years old, and refuse everybody else. You cannot see the code. Tap an age to test it, and then say what is wrong, if anything. How few tests do you need to be sure?</p>
+<div class="panel">
+<div class="ages" id="ages"></div>
+<p class="ui" id="hcount"></p>
+<div class="bar"><label for="verdict">The program</label><select id="verdict"></select><button id="hcheck">I am sure</button><button id="hnew">New program</button></div>
+<p class="msg" id="hmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="which"><h2>Which check?</h2>
+<p>Choose the check that finds each problem.</p>
+<div class="panel">
+<p class="ui" id="wq" style="margin-top:0"></p>
+<div class="bar" id="wopts" role="group" aria-label="Checks"></div>
+<p class="msg" id="wmsg" aria-live="polite"></p>
+<div class="bar"><button id="wnext">Next problem</button><span class="ui" id="wscore"></span></div>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p><span class="code">name_form.py</span> has the rule and the eight names for the World task.</p>
+<div class="bar"><a class="ui" href="name_form.py" download>Download name_form.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 1. check digits ---------- */
+const MET={
+ plain:{name:'Plain sum',w:[1,1,1,1],m:10,diff:['Every digit counts the same, so the position does not matter.','Two swapped digits often go unnoticed.','The check digit is always 0 to 9.']},
+ three:{name:'Weights 1 and 3',w:[1,3,1,3],m:10,diff:['The weights are 1, 3, 1, 3. Barcodes in shops use the same idea.','It finds most swaps, but not if the digits differ by 5.','The check digit is always 0 to 9.']},
+ eleven:{name:'Modulo 11',w:[5,4,3,2],m:11,diff:['Every position has its own weight, and the divisor 11 is a prime number.','It finds every swap of two neighbours.','The check digit may be 10, which is written as X.']}};
+const sum4=(k,d)=>MET[k].w.reduce((t,w,i)=>t+w*d[i],0);
+const checkOf=(k,d)=>(MET[k].m-sum4(k,d)%MET[k].m)%MET[k].m;
+const passes=(k,n)=>n.slice(0,4).every(x=>x<10)&&checkOf(k,n)===n[4];
+const show=x=>x===10?'X':String(x);
+let D={k:'plain'};
+function dNew(){let d;do{d=[1+rnd(9),rnd(10),rnd(10),rnd(10)]}while([0,1,2].some(i=>d[i]===d[i+1])||!([0,1,2].some(i=>Math.abs(d[i]-d[i+1])===5)));D.base=d;dSet(D.k)}
+function dSet(k){D.k=k;D.orig=[...D.base,checkOf(k,D.base)];D.now=[...D.orig];dShow()}
+function stats(k,o){let s=0,sf=0,w=0,wf=0;const top=k==='eleven'?11:10;
+  for(let i=0;i<5;i++)for(let x=0;x<(i===4?top:10);x++)if(x!==o[i]){const n=[...o];n[i]=x;s++;if(!passes(k,n))sf++}
+  for(let i=0;i<4;i++)if(o[i]!==o[i+1]){const n=[...o];[n[i],n[i+1]]=[n[i+1],n[i]];w++;if(!passes(k,n))wf++}
+  return {s,sf,w,wf}}
+function dShow(){
+  const M=MET[D.k];toggle('mtog',Object.entries(MET).map(([k,v])=>[k,v.name]),D.k,dSet);
+  $('morig').textContent='The correct number is '+D.orig.map(show).join('')+'. The user types:';
+  const kids=[];
+  D.now.forEach((x,i)=>{
+    const b=el('button','d'+(x!==D.orig[i]?' chg':'')+(i===4?' ck':''),show(x));b.id='d'+i;b.setAttribute('aria-label',(i===4?'Check digit ':'Digit ')+show(x)+', change it');
+    b.onclick=()=>{D.now[i]=(x+1)%(i===4&&D.k==='eleven'?11:10);dShow();$('d'+i).focus()};kids.push(b);
+    if(i<4){const s=el('button','sw','\u21C6');s.id='s'+i;s.setAttribute('aria-label',`Swap positions ${i+1} and ${i+2}`);s.onclick=()=>{[D.now[i],D.now[i+1]]=[D.now[i+1],D.now[i]];dShow();$('s'+i).focus()};kids.push(s)}});
+  $('num').replaceChildren(...kids);
+  const n=D.now,bad=n.slice(0,4).includes(10),same=n.every((x,i)=>x===D.orig[i]);
+  $('work').textContent=bad?'X can stand only at the end.':`${n.slice(0,4).map((x,i)=>x+'\u00D7'+M.w[i]).join(' + ')} = ${sum4(D.k,n)}. ${sum4(D.k,n)} MOD ${M.m} = ${sum4(D.k,n)%M.m}, so the check digit should be ${show(checkOf(D.k,n))}.`;
+  if(same)say('dmsg',null,'This is the correct number. Make a mistake.');
+  else if(passes(D.k,n))say('dmsg',false,'Accepted. The number is wrong, but the program does not notice.');
+  else say('dmsg',true,'Refused. The program noticed the mistake.');
+  const s=stats(D.k,D.orig);$('dstat').textContent=`For this number, the method finds ${s.sf} of the ${s.s} possible mistakes in one digit, and ${s.wf} of the ${s.w} possible swaps.`;
+  $('ddiff').replaceChildren(...M.diff.map(x=>el('li','',x)));
+}
+$('dback').onclick=()=>dSet(D.k);$('dnew').onclick=dNew;dNew();
+const FACTS=[
+ ['The check digit is right, so this member number belongs to a real member.',false,'It says only that the digits fit together. An existence check looks for the member in the stored data.'],
+ ['A message is sent over a network with an extra number that is calculated from it. The receiver calculates it again. This is the same idea.',true,'It is called a checksum. The data is different, but the principle is the same.'],
+ ['If all the weights are 7, the method finds every swap.',false,'Equal weights give the same total after a swap. The weights must be different.'],
+ ['A criminal changes an account number. The check digit will stop them.',false,'Anybody who knows the method can calculate a new check digit. It protects against accidents, not against people.'],
+ ['A better method can tell the user which digit is wrong.',false,'One check digit can say only that something is wrong. More extra data would be needed to find the place.'],
+ ['Reading a number over the telephone is a good reason to use a check digit.',true,'Hearing and typing cause the same kinds of mistakes: one wrong digit, or two swapped.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 2. hidden programs ---------- */
+const HID=[
+ ['has no mistake',a=>a>=13&&a<=18,'age >= 13 and age <= 18'],
+ ['refuses 13',a=>a>13&&a<=18,'age > 13 and age <= 18'],
+ ['refuses 18',a=>a>=13&&a<18,'age >= 13 and age < 18'],
+ ['accepts 12, but not 11',a=>a>=12&&a<=18,'age >= 12 and age <= 18'],
+ ['accepts 19, but not 20',a=>a>=13&&a<=19,'age >= 13 and age <= 19'],
+ ['has no lower limit',a=>a<=18,'age <= 18'],
+ ['has no upper limit',a=>a>=13,'age >= 13']];
+const AGES=[...Array(14).keys()].map(i=>i+9);
+let H={},last=-1;
+$('verdict').replaceChildren(...HID.map(([n],i)=>{const o=el('option','',n);o.value=i;return o}));
+function hNew(){let i;do{i=rnd(HID.length)}while(i===last);last=i;H={i,seen:new Set(),over:false};say('hmsg',null,'');hShow()}
+function hShow(){
+  $('ages').replaceChildren(...AGES.map(a=>{const s=H.seen.has(a),y=HID[H.i][1](a),b=el('button',s?(y?'y':'n'):'',a);b.append(el('small','',s?(y?'accepted':'refused'):''));b.id='a'+a;
+    b.onclick=()=>{if(H.over)return;H.seen.add(a);hShow();$('a'+a).focus()};return b}));
+  $('hcount').textContent=`Tests so far: ${H.seen.size}`;
+}
+const fits=()=>HID.map((_,i)=>i).filter(i=>[...H.seen].every(a=>HID[i][1](a)===HID[H.i][1](a)));
+$('hcheck').onclick=()=>{
+  const v=+$('verdict').value,f=fits(),n=H.seen.size;
+  if(!f.includes(v)){const a=[...H.seen].find(a=>HID[v][1](a)!==HID[H.i][1](a));say('hmsg',false,`This does not fit your test with ${a}.`);return}
+  if(f.length>1){say('hmsg',false,`This fits your tests, but you cannot be sure yet. ${f.length-1===1?'One other program gives':f.length-1+' other programs give'} the same results. Which test would tell them apart?`);return}
+  H.over=true;say('hmsg',true,`Correct, with ${plural(n,'test')}. The code is: ${HID[H.i][2]}. `+(H.i?(n>3?'Did every test tell you something new?':'Well chosen tests.'):(n>4?'Four tests are enough: 12, 13, 18 and 19.':'You need all four boundary tests to be sure.')));
+};
+$('hnew').onclick=hNew;hNew();
+
+/* ---------- 3. which check: the first option is the right one ---------- */
+const W=[
+ ['The box for the name is empty.',['Presence check','Existence check','Type check','Range check'],'Nothing was entered. An existence check would look into the stored data.'],
+ ['Somebody chooses a username that another person already has.',['Existence check','Presence check','Format check','Length check'],'The program must look into the stored data.'],
+ ['An age of 210 is entered.',['Range check','Type check','Presence check','Existence check'],'210 is a whole number, but it is far above any sensible limit.'],
+ ['The user types "three" for the number of tickets.',['Type check','Range check','Length check','Check digit'],'The program needs an integer, and this is text.'],
+ ['A postal code has only 5 digits.',['Length check','Range check','Existence check','Type check'],'In Singapore, a postal code has 6 digits.'],
+ ['A date is typed as 2027-03-15, but the program needs 15/03/2027.',['Format check','Range check','Presence check','Check digit'],'All the parts are there, but the pattern is wrong.'],
+ ['Two neighbouring digits of a long book number are swapped.',['Check digit','Length check','Type check','Presence check'],'The length, the type and the pattern are still correct.'],
+ ['A clerk types 27 from a paper form that says 72. Both are possible ages.',['Verification','Range check','Type check','Presence check'],'Both values follow the rules, so validation cannot help. Compare the data with the original.'],
+ ['A user mistypes a new password, which appears only as dots.',['Verification','Type check','Range check','Existence check'],'The user types it twice, and the program compares the two.'],
+ ['A booking code should have two letters and four digits. The user types four digits and two letters.',['Format check','Length check','Presence check','Range check'],'There are 6 characters, so a length check finds nothing.'],
+ ['Somebody wants to cancel a booking with a code that was never given out.',['Existence check','Format check','Length check','Type check'],'The code may look perfect. Only the stored data can tell.']];
+let wq=[],wi,right=0,tried=0,first;
+function wNew(){if(!wq.length)wq=mix(W.keys());wi=wq.pop();first=true;$('wq').textContent=W[wi][0];say('wmsg',null,'');
+  $('wopts').replaceChildren(...mix(W[wi][1]).map(o=>{const b=el('button','',o);b.onclick=()=>{const ok=o===W[wi][1][0];if(first){tried++;if(ok)right++;first=false}
+    say('wmsg',ok,ok?'Correct. '+W[wi][2]:'Not this one. What exactly is wrong with the data?');$('wscore').textContent=`Right the first time: ${right} of ${tried}`};return b}))}
+$('wnext').onclick=wNew;wNew();
+</script>
+</body>
+</html>
