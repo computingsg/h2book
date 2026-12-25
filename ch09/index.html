@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 9: How do we model things in code?</title>
+<meta name="description" content="Interactive practice with classes and objects: trace objects and references, turn a description into classes, and switch between two versions of a class.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.inside{background:#E3F1EF;color:#1B2A4B;border:2px solid #0F766E;border-radius:8px;padding:10px 14px;font:15px "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere;margin:12px 0}
+.inside b{font-family:Poppins,system-ui,sans-serif;color:#0F766E}
+.log{margin:0;padding:10px 14px;min-height:150px}
+input.num{width:80px;font:16px "JetBrains Mono",Consolas,monospace;padding:9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.asks{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:4px solid #0F766E}
+mark{background:#FFF6DF;color:#1B2A4B;border:2px solid #C98A00;border-radius:4px;padding:0 4px}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 9</p>
+<h1>How do we model things in code?</h1>
+<p>Classes and objects. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#trace">Trace the objects</a><a href="#same">Same outside, different inside</a><a href="#words">From words to classes</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="trace"><h2>Trace the objects</h2>
+<p>Work out the number of stamps on each card at the end. Remember that <span class="code">=</span> does not copy an object, and that <span class="code">add</span> refuses a number below 1.</p>
+<div class="panel">
+<pre id="prog"></pre>
+<div class="asks" id="asks"></div>
+<div class="bar"><button id="tcheck">Check</button><button id="tshow">Show the objects</button><button id="tnew">New program</button></div>
+<p class="msg" id="tmsg" aria-live="polite"></p>
+<div id="tobj"></div>
+</div></section>
+
+<section id="same"><h2>Same outside, different inside</h2>
+<p>Both versions of <span class="code">StampCard</span> have the same public methods. Call some methods, then switch the version. What changes, and what does not?</p>
+<div class="panel">
+<div class="bar" id="ver" role="group" aria-label="Version"></div>
+<div class="inside" id="inside"></div>
+<div class="bar"><button data-c="add" data-n="4">add(4)</button><button data-c="add" data-n="7">add(7)</button><button data-c="add" data-n="-2">add(-2)</button><button data-c="redeem">redeem()</button><button data-c="get">get_stamps()</button></div>
+<pre class="log" id="log" aria-live="polite"></pre>
+<div class="bar"><button id="vclear">New card</button></div>
+<div class="two">
+<div><h3>Always true</h3><ul><li>The methods have the same names and parameters.</li><li>The same calls give the same results.</li><li>The rest of the program does not change.</li></ul></div>
+<div><h3>Depends on the version</h3><ul id="vdiff"></ul></div>
+</div>
+</div>
+<h3>Carry the idea further</h3>
+<p>A class <span class="code">Queue</span> has the methods <span class="code">enqueue</span>, <span class="code">dequeue</span> and <span class="code">is_empty</span>. A programmer changes it from a circular array to a linked list. Which facts must still be true?</p>
+<div class="panel">
+<p class="ui" id="fact" style="margin-top:0"></p>
+<div class="bar"><button id="fyes">Must be true</button><button id="fno">May change</button><button id="fnext">Next fact</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="words"><h2>From words to classes</h2>
+<p>Read the description, and decide what each marked word becomes in the program.</p>
+<div class="panel">
+<blockquote id="brief"></blockquote>
+<div class="bar" id="wopts" role="group" aria-label="Choice"></div>
+<p class="msg" id="wmsg" aria-live="polite"></p>
+<div class="bar"><button id="wnext">Next word</button></div>
+</div></section>
+
+<section id="files"><h2>Files for the lab</h2>
+<p>Download each file into the same folder as your notebook. Use <span class="code">things.txt</span> for Lab 9, and <span class="code">scores.txt</span> for Question 3 of the exam practice. The other files are the two versions of <span class="code">StampCard</span>.</p>
+<div class="bar"><a class="ui" href="things.txt" download>Download things.txt</a><a class="ui" href="scores.txt" download>Download scores.txt</a><a class="ui" href="stamp_card.py" download>Download stamp_card.py</a><a class="ui" href="stamp_card_2.py" download>Download stamp_card_2.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Draft for review. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const li=x=>{const e=document.createElement('li');e.textContent=x;return e};
+
+/* ---------- 1. trace ---------- */
+const PEOPLE=['Aisyah','Arjun','Mei','Farid','Kavya','Siti'];
+let T;
+function make(){
+  const n=['a','b','c'],o=[...PEOPLE].sort(()=>Math.random()-.5),vars={},objs=[],lines=[];
+  const neu=v=>{const x={owner:o[objs.length],stamps:0};objs.push(x);vars[v]=x;lines.push(`${v} = StampCard("${x.owner}")`)};
+  neu('a');neu('b');
+  const add=()=>{const v=n.filter(k=>vars[k]),k=v[rnd(v.length)],m=rnd(6)===0?-1-rnd(3):1+rnd(6);if(m>0)vars[k].stamps+=m;lines.push(`${k}.add(${m})`)};
+  const link=(x,y)=>{vars[x]=vars[y];lines.push(`${x} = ${y}`)};
+  add();if(rnd(2))add();link('c',rnd(2)?'a':'b');add();add();
+  if(rnd(2)){const [x,y]=[['a','b'],['b','a'],['a','c'],['b','c']][rnd(4)];if(vars[x]!==vars[y])link(x,y)}
+  add();lines.push('c.add(2)');vars.c.stamps+=2;
+  return {vars,objs,lines};
+}
+function tStart(){
+  T=make();$('prog').textContent=T.lines.join('\n');say('tmsg',null,'');$('tobj').replaceChildren();
+  $('asks').replaceChildren(...['a','b','c'].map(v=>{const l=document.createElement('label'),i=document.createElement('input');l.className='code';l.append(v+'.get_stamps() ',i);i.className='num';i.id='in_'+v;i.inputMode='numeric';i.autocomplete='off';i.onkeydown=e=>{if(e.key==='Enter')$('tcheck').click()};return l}));
+}
+$('tcheck').onclick=()=>{
+  const bad=['a','b','c'].filter(v=>$('in_'+v).value.trim()===''||Number($('in_'+v).value)!==T.vars[v].stamps);
+  say('tmsg',!bad.length,bad.length?`Look again at ${bad.join(' and ')}. Which object does ${bad.length>1?'each name':'the name'} refer to at the end?`:'All correct.');
+};
+$('tshow').onclick=()=>{
+  $('tobj').replaceChildren(...T.objs.map(x=>{const d=document.createElement('div'),b=document.createElement('b'),names=Object.keys(T.vars).filter(v=>T.vars[v]===x);d.className='inside';b.textContent=names.length?'Named '+names.join(' and '):'No name refers to this object';d.append(b,document.createElement('br'),`owner = "${x.owner}"`,document.createElement('br'),`stamps = ${x.stamps}`);return d}));
+};
+$('tnew').onclick=tStart;
+
+/* ---------- 2. two versions ---------- */
+const VERS={count:'Version 1: a number',list:'Version 2: a list of changes'};
+const MADE={
+  count:()=>({s:0,add(n){if(n<1)return false;this.s+=n;return true},redeem(){if(this.s<10)return false;this.s-=10;return true},get(){return this.s},inside(){return '__stamps = '+this.s}}),
+  list:()=>({c:[],add(n){if(n<1)return false;this.c.push(n);return true},redeem(){if(this.get()<10)return false;this.c.push(-10);return true},get(){return this.c.reduce((x,y)=>x+y,0)},inside(){return '__changes = ['+this.c.join(', ')+']'}})};
+let V={v:'count',calls:[]};
+function run(v){
+  const card=MADE[v](),out=V.calls.map(([c,n])=>{const r=c==='add'?card.add(n):c==='redeem'?card.redeem():card.get();
+    return `card.${c==='get'?'get_stamps':c}(${n??''})`.padEnd(20)+' '+(r===true?'True':r===false?'False':r)});
+  return {card,out};
+}
+function vShow(){
+  $('ver').replaceChildren(...Object.keys(VERS).map(k=>{const b=document.createElement('button');b.textContent=VERS[k];b.setAttribute('aria-pressed',k===V.v);b.onclick=()=>{V.v=k;vShow();$('ver').querySelector('[aria-pressed=true]').focus()};return b}));
+  const {card,out}=run(V.v),b=document.createElement('b');b.textContent='Private, inside the object';
+  $('inside').replaceChildren(b,document.createElement('br'),'__owner = "Aisyah"',document.createElement('br'),card.inside());
+  $('log').textContent=out.length?out.join('\n')+(out.length>=8?'\nChoose New card to start again.':''):'Results appear here.';
+  document.querySelectorAll('[data-c]').forEach(b=>b.disabled=V.calls.length>=8);
+  $('vdiff').replaceChildren(...(V.v==='count'?['The object stores one number.','get_stamps returns it at once.','The history of the card is lost.']:['The object stores every change.','get_stamps adds them up each time.','The history of the card is kept.']).map(li));
+}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{V.calls.push(b.dataset.n?[b.dataset.c,Number(b.dataset.n)]:[b.dataset.c]);vShow()});
+$('vclear').onclick=()=>{V.calls=[];vShow()};
+const FACTS=[
+ ['The first item to go in is the first to come out.',true,'This is what a queue promises, whatever is inside.'],
+ ['The object has an attribute called head_index.',false,'That is a private detail. A linked list uses references to nodes in its place.'],
+ ['The method enqueue takes one item as its parameter.',true,'The parameters are part of the promise. If they change, other code breaks.'],
+ ['The items are stored next to one another in memory.',false,'This is how an array works. The rest of the program should not depend on it.'],
+ ['After one enqueue on an empty queue, is_empty returns False.',true,'The results of the public methods must stay the same.'],
+ ['The code inside dequeue is the same.',false,'The code inside may change completely, as long as the result is the same.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};
+
+/* ---------- 3. words ---------- */
+const OPT=['Class','Attribute','Method','Leave it out'];
+const BRIEFS=[
+ ['The [library] lends [tools]. Each tool has a [name] and a [daily fee], and it can be [borrowed] and returned. The library is next to a [bakery].',
+  [[0,'It has data (its tools) and actions of its own.'],[0,'Each tool has its own data and actions, so Tool is a class.'],[1,'It is a single value that belongs to a tool.'],[1,'It is a single value that belongs to a tool.'],[2,'It is something that you can do with a tool.'],[3,'The program does not need it.']]],
+ ['A [clinic] has [rooms]. Each room has a [number] and a [doctor on duty]. A nurse can [call the next patient] to a room. The walls are [pale green].',
+  [[0,'It has data (its rooms) and actions of its own.'],[0,'Each room has its own data, so Room is a class.'],[1,'It is a single value that belongs to a room.'],[1,'Here, one name is enough, so it is an attribute of the room. In a bigger program, Doctor could be a class.'],[2,'It is an action.'],[3,'The program does not need it.']]]];
+let W={b:0,k:0};
+function wShow(){
+  const [text,ans]=BRIEFS[W.b];let k=-1;
+  $('brief').replaceChildren(...text.split(/(\[[^\]]+\])/).filter(Boolean).map(p=>{if(p[0]!=='[')return document.createTextNode(p);k++;const e=document.createElement(k===W.k?'mark':'b');e.textContent=p.slice(1,-1);return e}));
+  say('wmsg',null,'');
+}
+$('wopts').replaceChildren(...OPT.map((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{const [r,why]=BRIEFS[W.b][1][W.k];i===r?say('wmsg',true,`Yes. ${why}`):say('wmsg',false,['Does it have data and actions of its own?','Is it a single value that belongs to something?','Is it an action?','Does the program need it?'][i])};return b}));
+$('wnext').onclick=()=>{W.k++;if(W.k>=BRIEFS[W.b][1].length){W.k=0;W.b=(W.b+1)%BRIEFS.length}wShow()};
+
+tStart();vShow();fShow();wShow();
+</script>
+</body>
+</html>
