@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 17: How do we ask a database a question?</title>
+<meta name="description" content="Write real SQL in your browser: twelve questions to a database, three ways to join two tables, and changes that must not go wrong.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+textarea{width:100%;min-height:128px;font:16px/1.5 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;padding:12px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B;resize:vertical}
+.null{color:#8E0820;font-weight:600}.data{display:flex;flex-wrap:wrap;gap:4px 26px}.data>div{max-width:100%;min-width:0}.data .scroll table{min-width:0}summary{font:600 15px Poppins,sans-serif;cursor:pointer;padding:6px 0}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 17</p>
+<h1>How do we ask a database a question?</h1>
+<p>SQL and Python. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#ask">Twelve questions</a><a href="#join">Three ways to join</a><a href="#change">Change it safely</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="ask"><h2>Twelve questions to the shelf</h2>
+<p>Write an SQL query for each question, and run it as often as you like. The page checks your <em>result</em>, and not your wording, so there is more than one right answer.</p>
+<div class="panel">
+<div class="bar"><label class="ui" for="qsel">Question</label><select id="qsel"></select><button id="qnext">Next question</button></div>
+<p class="ui" id="qask"></p>
+<label class="ui" for="qsql">Your SQL</label><textarea id="qsql" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="bar"><button id="qrun" class="main">Run and check</button><button id="qhint">Hint</button><button id="qshow">Show one answer</button></div>
+<p class="msg" id="qmsg" aria-live="polite"></p><div class="scroll" id="qout"></div><p class="ui" id="qscore"></p>
+<details open><summary>The three tables</summary><div class="data" id="qdata"></div></details>
+</div></section>
+
+<section id="join"><h2>Three ways to join</h2>
+<p>The same two tables, Book and Loan, and the same rule. Switch the kind of join, and compare the results.</p>
+<div class="panel">
+<div class="bar" id="jtog" role="group" aria-label="Kind of join"></div>
+<pre id="jsql"></pre><p class="ui" id="jmsg" aria-live="polite"></p><div class="scroll" id="jout"></div>
+<div class="two"><div><h3>Always true</h3><ul><li>A join puts records of two tables side by side.</li><li>The rule compares a foreign key with a primary key.</li><li>A book with two loans is in the result twice.</li></ul></div>
+<div><h3>Depends on the join</h3><ul id="jdiff"></ul></div></div>
+<h3>Always true, or not?</h3><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="change"><h2>Change it safely</h2>
+<p>Now you change the data. Each try starts with a fresh copy of the database, so you cannot break anything. The page counts the rows that you changed.</p>
+<div class="panel">
+<div class="bar" id="ctog" role="group" aria-label="Task"></div>
+<p class="ui" id="cask"></p>
+<label class="ui" for="csql">Your SQL</label><textarea id="csql" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="bar"><button id="crun" class="main">Run and check</button><button id="cshow">Show one answer</button></div>
+<p class="msg" id="cmsg" aria-live="polite"></p><p class="tn" id="cname"></p><div class="scroll" id="cout"></div>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p>These are the data files for Lab 17. An empty last field in <span class="code">loans.txt</span> means that the book is still out.</p>
+<div class="bar"><a class="ui" href="books.txt" download>Download books.txt</a><a class="ui" href="people.txt" download>Download people.txt</a><a class="ui" href="loans.txt" download>Download loans.txt</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. The database runs in your browser with <a href="https://github.com/sql-js/sql.js">sql.js</a> (<a href="../assets/sqljs/LICENSE.txt">MIT</a>). Your answers on this page are not saved or sent.</footer>
+<script src="../assets/sqljs/sql-wasm-browser.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+const DATA={"Book": [["B1", "Star Maps", "Lim"], ["B2", "Night Train", "Osman"], ["B3", "Coral Reef", "Lim"], ["B4", "Frog Pond", "Kaur"], ["B5", "Kite Days", "Raj"]], "Person": [["P1", "Mei", 214], ["P2", "Mr Tan", 216], ["P3", "Devi", 214], ["P4", "Mr Nathan", 216]], "Loan": [[1, "B1", "P1", "2026-11-02", "2026-11-09"], [2, "B2", "P2", "2026-11-03", "2026-11-17"], [3, "B3", "P1", "2026-11-09", "2026-11-20"], [4, "B1", "P3", "2026-11-16", "2026-11-23"], [5, "B4", "P2", "2026-11-20", null], [6, "B2", "P1", "2026-11-21", null], [7, "B1", "P2", "2026-12-01", null]]};
+const FIELDS={Book:['BookID','Title','Author'],Person:['PersonID','Name','Block'],Loan:['LoanID','BookID','PersonID','DateOut','DateBack']};
+let SQL=null;
+function fresh(){const d=new SQL.Database();d.run('PRAGMA foreign_keys = ON;CREATE TABLE Book(BookID TEXT PRIMARY KEY, Title TEXT NOT NULL, Author TEXT NOT NULL);CREATE TABLE Person(PersonID TEXT PRIMARY KEY, Name TEXT NOT NULL, Block INTEGER);CREATE TABLE Loan(LoanID INTEGER PRIMARY KEY AUTOINCREMENT, BookID TEXT NOT NULL, PersonID TEXT NOT NULL, DateOut TEXT NOT NULL, DateBack TEXT, FOREIGN KEY (BookID) REFERENCES Book(BookID), FOREIGN KEY (PersonID) REFERENCES Person(PersonID));');
+  for(const t in DATA)DATA[t].forEach(r=>d.run(`INSERT INTO ${t} VALUES (${r.map(()=>'?').join(',')})`,r));return d}
+// result of the last query: {fields, rows}; a query without rows still tells us its fields
+function ask(d,sql){let out=null;for(const st of d.iterateStatements(sql)){const f=st.getColumnNames(),rows=[];while(st.step())rows.push(st.get());if(f.length)out={fields:f,rows}}return out}
+function show(id,fields,rows,hot){const b=el('table'),h=el('tr');fields.forEach(f=>h.append(el('th','',f)));const th=el('thead');th.append(h);const tb=el('tbody');rows.slice(0,60).forEach((r,i)=>{const tr=el('tr',hot&&hot(r)?'hot':'');r.forEach(v=>tr.append(el('td',v===null?'null':'',v===null?'NULL':String(v))));tb.append(tr)});b.append(th,tb);(typeof id==='string'?$(id):id).replaceChildren(b)}
+$('qdata').replaceChildren(...Object.keys(DATA).map(t=>{const w=el('div'),s=el('div','scroll');w.append(el('p','tn',t),s);show(s,FIELDS[t],DATA[t]);return w}));
+
+/* ---------- 1. questions: [question, one answer, hint, does the order count?] ---------- */
+const Q=[
+ ['List all fields of all books.','SELECT *\nFROM Book;','A star stands for all fields.'],
+ ['List the names of all people, from A to Z.','SELECT Name\nFROM Person\nORDER BY Name ASC;','ORDER BY sorts the result. ASC goes from A to Z.',1],
+ ['List the titles of all books by Lim.',"SELECT Title\nFROM Book\nWHERE Author = 'Lim';",'WHERE chooses the records. Text needs single quotes.'],
+ ['List the name and the block of all people who live in a block with a number above 214.','SELECT Name, Block\nFROM Person\nWHERE Block > 214;','A comma separates the fields. Numbers have no quotes.'],
+ ['List the numbers (LoanID) of all loans where the book is still out.','SELECT LoanID\nFROM Loan\nWHERE DateBack IS NULL;','If a book is still out, DateBack is NULL. There is a special way to test for NULL.'],
+ ['How many loans has the person P1 made? Show one number.',"SELECT COUNT(*)\nFROM Loan\nWHERE PersonID = 'P1';",'COUNT(*) counts the records that fit the condition.'],
+ ['On which date did the first loan of all begin, and on which date the last? Show both in one row.','SELECT MIN(DateOut), MAX(DateOut)\nFROM Loan;','MIN and MAX also work for dates in the form YYYY-MM-DD.'],
+ ['For every loan, show its number and the title of the book.','SELECT Loan.LoanID, Book.Title\nFROM Loan\nINNER JOIN Book ON Loan.BookID = Book.BookID;','You need two tables, and a rule that says which records belong together.'],
+ ['Show the name of each borrower and the date on which the book went out, with the newest loan first.','SELECT Person.Name, Loan.DateOut\nFROM Loan\nINNER JOIN Person ON Loan.PersonID = Person.PersonID\nORDER BY Loan.DateOut DESC;','Join Loan and Person. DESC puts the largest date first.',1],
+ ['Which books are still out, and who has them? Show the title and the name.','SELECT Book.Title, Person.Name\nFROM Loan\nINNER JOIN Book ON Loan.BookID = Book.BookID\nINNER JOIN Person ON Loan.PersonID = Person.PersonID\nWHERE Loan.DateBack IS NULL;','Begin with Loan. It has a foreign key to each of the other two tables.'],
+ ['Show the names of all people who have never borrowed a book.','SELECT Person.Name\nFROM Person\nLEFT OUTER JOIN Loan ON Person.PersonID = Loan.PersonID\nWHERE Loan.LoanID IS NULL;','A left outer join keeps people without a loan. What do they have in the fields of Loan?'],
+ ['Show the titles of all books by Lim that have been borrowed by people in Block 214, once for each loan.',"SELECT Book.Title\nFROM Loan\nINNER JOIN Book ON Loan.BookID = Book.BookID\nINNER JOIN Person ON Loan.PersonID = Person.PersonID\nWHERE Book.Author = 'Lim' AND Person.Block = 214;",'You need all three tables, and two conditions with AND.']];
+let S={i:0,text:{},done:new Set()};
+$('qsel').replaceChildren(...Q.map((q,i)=>{const o=el('option','',String(i+1));o.value=i;return o}));
+function qShow(){$('qsel').value=S.i;$('qask').textContent=`${S.i+1}. ${Q[S.i][0]}`;$('qsql').value=S.text[S.i]||'SELECT ';say('qmsg',null,'');$('qout').replaceChildren();qScore()}
+const qScore=()=>$('qscore').textContent=`Solved: ${S.done.size} of ${Q.length}`;
+const key=r=>JSON.stringify(r),same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function judge(sql,i){const [,sol,,ord]=Q[i],want=ask(fresh(),sol);let got;
+  try{got=ask(fresh(),sql)}catch(e){return {ok:false,m:`The database says: ${e.message}. `+(/no such column/.test(e.message)?'Check the spelling of the field, and put text into single quotes.':/syntax/.test(e.message)?'Look at the word just before this place. Is there a comma too many, or is one missing?':/ambiguous/.test(e.message)?'This field is in two tables. Write Table.Field.':'')}}
+  if(!got)return {ok:false,m:'This statement gives no table. Begin with SELECT.'};
+  const g=got.rows.map(key),w=want.rows.map(key),n=want.fields.length;let m;
+  if(same(g,w)||(!ord&&same([...g].sort(),[...w].sort())))return {ok:true,m:'Correct. '+(i===0?'With WHERE, you could choose some of the records.':sql.replace(/\s+/g,' ').trim().toLowerCase()===sol.replace(/\s+/g,' ').toLowerCase()?'':'Compare your way with the answer of this page. Both give the same result.'),got};
+  if(/=\s*null/i.test(sql))m='NULL is never equal to anything. Write IS NULL, or IS NOT NULL.';
+  else if(got.fields.length!==n)m=`The result needs ${plural(n,'field')}, but yours has ${got.fields.length}.`;
+  else if(same([...g].sort(),[...w].sort()))m='You have the right rows, but not in the right order.';
+  else if(same(got.rows.map(r=>key([...r].reverse())).sort(),[...w].sort()))m='The fields are right, but in the other order. Put them as in the question.';
+  else if(!g.length)m='No record fits. Check the condition, also capital and small letters.';
+  else if(g.length>=20)m=`You have ${g.length} rows, and that is far too many. Is the rule of the join missing?`;
+  else if(i===10&&!/left/i.test(sql))m='An inner join keeps only people who have a loan. You are looking for the others.';
+  else if(g.length>w.length)m=`You have ${plural(g.length,'row')}, and that is too many. Which condition is missing?`;
+  else if(g.length<w.length)m=`You have ${plural(g.length,'row')}, and some are missing. Is a condition too strict, or is this the wrong kind of join?`;
+  else m='The number of rows is right, but the values are not. Did you choose the right fields and the right condition?';
+  return {ok:false,m:'Not yet. '+m,got}}
+$('qrun').onclick=()=>{if(!SQL)return;S.text[S.i]=$('qsql').value;const r=judge($('qsql').value,S.i);if(r.got)show('qout',r.got.fields,r.got.rows);else $('qout').replaceChildren();if(r.ok&&!S.shown)S.done.add(S.i);say('qmsg',r.ok,r.m);qScore()};
+const go=i=>{S.text[S.i]=$('qsql').value;S.i=i;S.shown=false;qShow()};
+$('qhint').onclick=()=>say('qmsg',null,Q[S.i][2]);$('qshow').onclick=()=>{S.shown=true;$('qsql').value=Q[S.i][1];say('qmsg',null,'This is one answer. Run it, and then change something to see what happens.')};
+$('qnext').onclick=()=>go((S.i+1)%Q.length);$('qsel').onchange=e=>go(+e.target.value);
+const ctrl=(id,b)=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$(b).click()}});ctrl('qsql','qrun');ctrl('csql','crun');
+
+/* ---------- 2. joins ---------- */
+const J={
+ inner:['INNER JOIN','SELECT Book.Title, Loan.LoanID, Loan.PersonID\nFROM Book\nINNER JOIN Loan ON Book.BookID = Loan.BookID;',['It keeps only the pairs that fit the rule.','A book without a loan is not in the result.','The rule stands after ON.']],
+ where:['Two tables and WHERE','SELECT Book.Title, Loan.LoanID, Loan.PersonID\nFROM Book, Loan\nWHERE Book.BookID = Loan.BookID;',['The result is the same as for the inner join.','The rule stands after WHERE, between the other conditions.','If you forget the rule, you get all 35 pairs and no error.']],
+ left:['LEFT OUTER JOIN','SELECT Book.Title, Loan.LoanID, Loan.PersonID\nFROM Book\nLEFT OUTER JOIN Loan ON Book.BookID = Loan.BookID;',['It keeps every record of the first table.','A book without a loan has NULL in the fields of Loan.','The order of the tables matters.']]};
+let jk='inner';
+function jShow(){toggle('jtog',Object.entries(J).map(([k,v])=>[k,v[0]]),jk,k=>{jk=k;jShow()});$('jsql').textContent=J[jk][1];$('jdiff').replaceChildren(...J[jk][2].map(x=>el('li','',x)));if(!SQL)return;
+  const r=ask(fresh(),J[jk][1]);show('jout',r.fields,r.rows,x=>x.includes(null));const n=r.rows.filter(x=>x.includes(null)).length;$('jmsg').textContent=`The result has ${plural(r.rows.length,'row')}. `+(n?'One row has no partner. It is red.':'Kite Days is missing, because it has no loan.')}
+const FACTS=[
+ ['A left outer join never has fewer rows than the inner join with the same rule.',true,'It has all the rows of the inner join, and then the records of the first table that have no partner.'],
+ ['If every order has a customer, Orders LEFT OUTER JOIN Customer gives the same rows as an inner join.',true,'No order is without a partner, so there is nothing to add.'],
+ ['A LEFT OUTER JOIN B always gives the same result as B LEFT OUTER JOIN A.',false,'The first table is the one that is kept completely.'],
+ ['To find patients without an appointment, you need a left outer join with Patient first.',true,'Then look for patients with NULL in the fields of the appointment. It is the same idea as for the books.'],
+ ['An inner join of 5 books and 7 loans can have at most 5 rows.',false,'It has one row for each pair that fits. Here there are 7, because some books have several loans.'],
+ ['You can join a table only if both fields in the rule have the same name.',false,'The values must fit, and not the names. The rule says which fields to compare.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 3. changes: [name, task, one answer, table] ---------- */
+const C=[
+ ['Move','Mr Tan (P2) moves to Block 218.',"UPDATE Person SET Block = 218\nWHERE PersonID = 'P2';",'Person'],
+ ['Join','A new neighbour joins: Aisyah, with the ID P5, from Block 214.',"INSERT INTO Person(PersonID, Name, Block)\nVALUES ('P5', 'Aisyah', 214);",'Person'],
+ ['Bring back','Mr Tan (P2) brings back every book that he still has, on 2026-12-06. His old loans must keep their dates.',"UPDATE Loan SET DateBack = '2026-12-06'\nWHERE PersonID = 'P2' AND DateBack IS NULL;",'Loan'],
+ ['Lend','Devi (P3) borrows the book B5 on 2026-12-07. The database chooses the number of the loan.',"INSERT INTO Loan(BookID, PersonID, DateOut)\nVALUES ('B5', 'P3', '2026-12-07');",'Loan'],
+ ['Remove','The book Kite Days (B5) is lost. Remove it from the shelf.',"DELETE FROM Book\nWHERE BookID = 'B5';",'Book'],
+ ['Try to remove','Try to remove the book Star Maps (B1) with DELETE. What does the database say, and why?',null,'Book']];
+let ck=0;
+const state=d=>Object.fromEntries(Object.keys(DATA).map(t=>{let r=[];try{r=ask(d,`SELECT * FROM ${t}`).rows}catch(e){}return [t,r.map(key)]}));
+const diff=(a,b)=>{let n=0;for(const t in a){n+=a[t].filter(x=>!b[t].includes(x)).length}return n};
+function cShow(){toggle('ctog',C.map((c,i)=>[i,c[0]]),ck,i=>{ck=i;cShow()});$('cask').textContent=C[ck][1];$('csql').value='';say('cmsg',null,'');$('cname').textContent=C[ck][3];show('cout',FIELDS[C[ck][3]],DATA[C[ck][3]]);$('cshow').disabled=C[ck][2]===null}
+$('crun').onclick=()=>{if(!SQL)return;const d=fresh(),b=state(d),[,,sol,t]=C[ck],sql=$('csql').value;let err=null;if(!sql.trim()){say('cmsg',false,'Write a statement first.');return}
+  try{d.exec(sql)}catch(e){err=e.message}
+  const a=state(d);let after=[];try{after=ask(d,`SELECT * FROM ${t}`).rows}catch(e){}show('cout',FIELDS[t],after,r=>!b[t].includes(key(r)));
+  if(sol===null){const f=err&&/FOREIGN KEY/.test(err);say('cmsg',f,f?'Correct. The database refuses it: FOREIGN KEY constraint failed. Three loans still point to this book. In Python, this needs PRAGMA foreign_keys = ON.':err?`The database says: ${err}.`:'Nothing was refused. Use DELETE FROM Book, with a condition for B1.');return}
+  if(err){say('cmsg',false,`The database says: ${err}. Nothing was changed.`);return}
+  const x=fresh();x.exec(sol);const w=state(x),gone=diff(b,a),neu=diff(a,b);
+  if(!diff(a,w)&&!diff(w,a)){say('cmsg',true,'Correct. Exactly the right data has changed.');return}
+  if(!gone&&!neu){say('cmsg',false,'Nothing has changed. Does any record fit your condition?');return}
+  const wg=Math.max(diff(b,w),diff(w,b)),n=Math.max(gone,neu);
+  say('cmsg',false,n>wg?`You changed ${plural(n,'row')}, but only ${wg} should change. In a real database, the old data would be lost. Look at your WHERE.`:n<wg?`You changed ${plural(n,'row')}, but ${wg} should change.`:'The number of changes is right, but not the values. Compare the red row with the task.')};
+$('cshow').onclick=()=>{$('csql').value=C[ck][2];say('cmsg',null,'This is one answer. Run it to see what changes.')};
+qShow();jShow();cShow();
+initSqlJs({locateFile:()=>'../assets/sqljs/sql-wasm-browser.wasm?v=1'}).then(x=>{SQL=x;jShow();document.body.dataset.ready='1'}).catch(()=>{say('qmsg',false,'The database could not be loaded. Check your connection, and load the page again.')});
+</script>
+</body>
+</html>
