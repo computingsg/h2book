@@ -1,0 +1,6 @@
+book,The Fig Tree,Devi,Lim Mei Hua
+tool,Hand drill,Hafiz,20
+game,Harbour Kings,Priya,10
+item,Umbrella,Nurul,
+tool,Ladder,Wen,30
+book,Tides of Change,Siti,R Kumar

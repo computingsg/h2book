@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10: How can classes share what they know?</title>
+<meta name="description" content="Interactive practice with inheritance and polymorphism: send the same calls to different objects, find the class that provides each method, and choose between is a and has a.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.inside{background:#E3F1EF;color:#1B2A4B;border:2px solid #0F766E;border-radius:8px;padding:10px 14px;font:15px "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere;margin:12px 0}
+.inside b{font-family:Poppins,system-ui,sans-serif;color:#0F766E}
+.cls{border:2px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0;font:15px "JetBrains Mono",Consolas,monospace}
+.cls b{font-family:Poppins,system-ui,sans-serif}
+.cls.on{border-color:#C98A00;background:#FFF6DF;color:#1B2A4B}
+.log{margin:0;padding:10px 14px;min-height:150px}
+input.num{width:80px;font:16px "JetBrains Mono",Consolas,monospace;padding:9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.asks{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+blockquote{margin:12px 0;padding:8px 16px;border-left:4px solid #0F766E}
+mark{background:#FFF6DF;color:#1B2A4B;border:2px solid #C98A00;border-radius:4px;padding:0 4px}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 10</p>
+<h1>How can classes share what they know?</h1>
+<p>Inheritance and polymorphism. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#same">Same call, different object</a><a href="#find">Which class?</a><a href="#isa">Is a, or has a?</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="same"><h2>Same call, different object</h2>
+<p>The program below never changes. Switch the object that it works with, and choose a call. Which class provides the code?</p>
+<div class="panel">
+<div class="bar" id="obj" role="group" aria-label="Object"></div>
+<pre id="made"></pre>
+<div class="bar" id="call" role="group" aria-label="Call"></div>
+<div id="path"></div>
+<p class="ui" id="res" aria-live="polite"></p>
+<div class="two">
+<div><h3>Always true</h3><ul><li>The call looks exactly the same.</li><li>Python starts at the class of the object, and then looks in the superclass.</li><li>Every kind of cycle has a name, a fee and a description.</li></ul></div>
+<div><h3>Depends on the object</h3><ul id="odiff"></ul></div>
+</div>
+</div>
+<h3>Carry the idea further</h3>
+<p>A drawing program has a superclass <span class="code">Shape</span> with a method <span class="code">get_area</span>. <span class="code">Circle</span> and <span class="code">Rectangle</span> override it. One loop adds up the areas of a list of shapes. Somebody adds a class <span class="code">Triangle</span>. Which facts are true?</p>
+<div class="panel">
+<p class="ui" id="fact" style="margin-top:0"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next fact</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="find"><h2>Which class provides the method?</h2>
+<p>Use the classes <span class="code">Cycle</span>, <span class="code">CargoBike</span> and <span class="code">Trishaw</span> from the chapter. Which class has the code that runs first, or is the call an error?</p>
+<div class="panel">
+<pre id="fcode"></pre>
+<div class="bar" id="fopts" role="group" aria-label="Class"></div>
+<p class="msg" id="cmsg" aria-live="polite"></p>
+<div class="bar"><button id="cnext">Next call</button></div>
+</div></section>
+
+<section id="isa"><h2>"Is a", or "has a"?</h2>
+<p>Choose how to connect the two classes in a class diagram.</p>
+<div class="panel">
+<p class="ui" id="pair" style="margin-top:0"></p>
+<div class="bar"><button data-r="0">Is a: inheritance</button><button data-r="1">Has a: an attribute</button><button data-r="2">Neither</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+<div class="bar"><button id="pnext">Next pair</button></div>
+</div></section>
+
+<section id="files"><h2>Files for the lab</h2>
+<p>Download each file into the same folder as your notebook. Use <span class="code">shelf_items.txt</span> for Lab 10, and <span class="code">tickets.txt</span> for Question 3 of the exam practice. <span class="code">cycles.py</span> has the classes from the chapter.</p>
+<div class="bar"><a class="ui" href="shelf_items.txt" download>Download shelf_items.txt</a><a class="ui" href="tickets.txt" download>Download tickets.txt</a><a class="ui" href="cycles.py" download>Download cycles.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Draft for review. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const li=x=>{const e=document.createElement('li');e.textContent=x;return e};
+
+/* ---------- the classes ---------- */
+const CLASSES={
+  Cycle:{up:null,own:['get_name','get_fee','describe']},
+  CargoBike:{up:'Cycle',own:['can_carry']},
+  Trishaw:{up:'Cycle',own:['get_seats','get_fee']}};
+const lookup=(c,m)=>{const seen=[];while(c){seen.push(c);if(CLASSES[c].own.includes(m))return {seen,found:c};c=CLASSES[c].up}return {seen,found:null}};
+
+/* ---------- 1. same call ---------- */
+const OBJ={
+  Cycle:{label:'City bike',code:'cycle = Cycle("City bike", 6)',name:'City bike',rate:6,extra:0},
+  CargoBike:{label:'Box bike',code:'cycle = CargoBike("Box bike", 10, 80)',name:'Box bike',rate:10,extra:0},
+  Trishaw:{label:'Red trishaw',code:'cycle = Trishaw("Red trishaw", 12, 2)',name:'Red trishaw',rate:12,extra:15}};
+const fee=(o,h)=>(o.rate+o.extra)*h;
+const CALL={
+  get_name:{text:'cycle.get_name()',run:o=>o.name},
+  get_fee:{text:'cycle.get_fee(2)',run:o=>fee(o,2)},
+  describe:{text:'cycle.describe()',run:o=>`${o.name}: $${fee(o,1)} for one hour`}};
+let P={o:'Cycle',c:'get_fee'};
+const group=(id,items,now,pick)=>$(id).replaceChildren(...Object.keys(items).map(k=>{const b=document.createElement('button');b.textContent=items[k].label||items[k].text;b.setAttribute('aria-pressed',k===now);b.onclick=()=>{pick(k);pShow();$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+function pShow(){
+  group('obj',OBJ,P.o,k=>P.o=k);group('call',CALL,P.c,k=>P.c=k);
+  const o=OBJ[P.o],{found}=lookup(P.o,P.c);
+  $('made').textContent=o.code+'\nprint('+CALL[P.c].text+')';
+  const chain=P.o==='Cycle'?['Cycle']:[P.o,'Cycle'];
+  $('path').replaceChildren(...chain.map((c,i)=>{const d=document.createElement('div'),b=document.createElement('b');d.className='cls'+(c===found?' on':'');b.textContent=c;
+    const has=CLASSES[c].own.includes(P.c);
+    d.append(b,' ',c===found?`has ${P.c}: run this one`:has?`has ${P.c} too, but it is not the first`:`has no ${P.c}: look in the superclass`);return d}));
+  $('res').textContent='Output: '+CALL[P.c].run(o);
+  const notes=[`The object is a ${P.o}.`,`The code comes from ${found}.`];
+  if(P.o==='Trishaw'&&P.c==='get_fee')notes.push('It uses super() to get the hire from Cycle, and adds 15 dollars an hour for the rider.');
+  if(P.o==='Trishaw'&&P.c==='describe')notes.push('Inside describe, self.get_fee(1) starts at Trishaw again, so the rider is included.');
+  $('odiff').replaceChildren(...notes.map(li));
+}
+
+/* ---------- transfer ---------- */
+const FACTS=[
+ ['The loop must have a new if for triangles.',false,'The loop calls get_area for every shape, and each object runs its own version.'],
+ ['Triangle should inherit from Shape.',true,'A triangle is a shape, so it can be used wherever a shape is expected.'],
+ ['Triangle needs its own version of get_area.',true,'Its area is worked out in a different way, so it overrides the method.'],
+ ['Circle and Rectangle must be changed.',false,'They do not depend on Triangle at all.'],
+ ['The call shape.get_area() is written in the same way for a triangle.',true,'The same call for every class is what makes polymorphism useful.'],
+ ['The code for the position of a shape must be written again in Triangle.',false,'If it is in Shape, Triangle inherits it.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};
+
+/* ---------- 2. which class ---------- */
+const ARGS={get_name:'',get_fee:'3',describe:'',can_carry:'50',get_seats:''},VAR={Cycle:'city',CargoBike:'box',Trishaw:'red'};
+const MAKE={Cycle:'city = Cycle("City bike", 6)',CargoBike:'box = CargoBike("Box bike", 10, 80)',Trishaw:'red = Trishaw("Red trishaw", 12, 2)'};
+let C={c:null,m:null},deck=[];
+function cStart(){
+  if(!deck.length){for(const c in CLASSES)for(const m in ARGS)deck.push([c,m]);for(let i=deck.length-1;i>0;i--){const j=rnd(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}}
+  const [c,m]=deck.pop();C={c,m};$('fcode').textContent=`${MAKE[c]}\n${VAR[c]}.${m}(${ARGS[m]})`;say('cmsg',null,'');
+}
+const FO=['Cycle','CargoBike','Trishaw','Error'];
+$('fopts').replaceChildren(...FO.map(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{
+  const {seen,found}=lookup(C.c,C.m),right=found||'Error';
+  if(o!==right){say('cmsg',false,`Not ${o==='Error'?'an error':o}. Start at ${C.c}. Does it define ${C.m}? If not, look in its superclass.`);return}
+  say('cmsg',true,found?(found===C.c?`Yes. ${C.c} defines ${C.m} itself.`:`Yes. ${C.c} does not define ${C.m}, so it uses the one that it inherits from ${found}.`):`Yes. ${seen.length>1?`Neither ${seen.join(' nor ')} defines`:`${seen[0]} does not define`} ${C.m}. A superclass and other subclasses do not get what one subclass adds.`)};return b}));
+$('cnext').onclick=cStart;
+
+/* ---------- 3. is a ---------- */
+const PAIRS=[
+ ['Violin and Instrument',0,'A violin is an instrument.'],['Car and Engine',1,'A car has an engine.'],['Playlist and Song',1,'A playlist has songs.'],
+ ['Teacher and Person',0,'A teacher is a person.'],['Bus and BusStop',2,'A bus stop is not a bus, and it is not part of one. Similar names prove nothing.'],
+ ['ElectricBike and Cycle',0,'An electric bike is a cycle.'],['Queue and Stack',2,'Both store items, but neither is a kind of the other.'],
+ ['Library and Book',1,'A library has books.'],['SavingsAccount and Account',0,'A savings account is an account.'],['Classroom and Teacher',1,'A teacher is not a kind of classroom. The classroom could have a teacher as an attribute.']];
+let pi=rnd(PAIRS.length);
+function iShow(){$('pair').textContent=PAIRS[pi][0];say('pmsg',null,'')}
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const k=Number(b.dataset.r),[,r,why]=PAIRS[pi];k===r?say('pmsg',true,`Yes. ${why}`):say('pmsg',false,['Read it aloud with "is a". Does it make sense?','Would one be stored inside the other?','Try "is a" and "has a" aloud. One of them works.'][k])});
+$('pnext').onclick=()=>{pi=(pi+1)%PAIRS.length;iShow()};
+
+pShow();fShow();cStart();iShow();
+</script>
+</body>
+</html>
