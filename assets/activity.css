@@ -66,3 +66,20 @@ footer{padding:20px;border-top:1px solid var(--line);font-size:14px;color:var(--
 .grid select{min-width:0;appearance:none;padding:6px 0;text-align-last:center}
 .grid td,.grid th{font-size:13px;padding:6px 2px}
 }
+/* tree pictures */
+.tree svg{width:100%;height:auto;display:block;max-width:640px}
+.tree line{stroke:var(--ink);stroke-width:2}
+.tree line.gap{stroke:var(--line);stroke-dasharray:5 5}
+.tree rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}
+.tree text{font:600 16px Poppins,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
+.tree [role=button]{cursor:pointer}
+.tree [role=button]:hover rect{stroke:var(--teal);stroke-width:3}
+.tree [role=button]:focus{outline:none}
+.tree [role=button]:focus-visible rect{stroke:#C98A00;stroke-width:4}
+.tree .gap rect{stroke:var(--teal);stroke-dasharray:4 4;fill:var(--pale)}
+.tree .gap text{fill:var(--teal)}
+.tree .done rect{fill:var(--pale)}
+.tree text.no{font-size:13px;fill:var(--teal);paint-order:stroke;stroke:var(--soft);stroke-width:6px}
+.tree .wrong rect{stroke:var(--bad);stroke-width:3}
+.wait{display:flex;gap:6px;flex-wrap:wrap;min-height:42px;align-items:center;margin:4px 0}
+.wait span{border:1.5px solid var(--ink);border-radius:5px;background:var(--bg);padding:5px 11px;font:600 15px Poppins,"Segoe UI",sans-serif}

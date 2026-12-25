@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 13: How can data branch?</title>
+<meta name="description" content="Interactive practice with binary trees: grow a search tree, carry out traversals, and compare breadth-first with depth-first search.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css">
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 13</p>
+<h1>How can data branch?</h1>
+<p>Binary trees. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#grow">Grow a search tree</a><a href="#walk">Traverse it</a><a href="#wait">Queue or stack?</a><a href="#files">Files for the lab</a></nav>
+</div></header>
+<main>
+
+<section id="grow"><h2>Grow a search tree</h2>
+<p>Insert the numbers in the order given. Smaller numbers go left and larger numbers go right. Tap the empty place where the next number belongs.</p>
+<div class="panel">
+<div class="bar"><label for="order">Order</label><select id="order"><option value="mixed">Mixed</option><option value="sorted">Sorted</option></select><button id="gnew">New numbers</button></div>
+<p id="gask" class="ui"></p>
+<div class="tree scroll" id="gtree"></div>
+<p class="msg" id="gmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="walk"><h2>Traverse it</h2>
+<p>Choose a traversal, then tap the nodes in the order in which it visits them.</p>
+<div class="panel">
+<div class="bar"><label for="kind">Traversal</label><select id="kind"><option value="pre">Pre-order: node, left, right</option><option value="in">In-order: left, node, right</option><option value="post">Post-order: left, right, node</option></select><button id="wnew">New tree</button></div>
+<div class="tree scroll" id="wtree"></div>
+<p class="state" style="margin-top:10px">Visited: <span id="wout"></span></p>
+<p class="msg" id="wmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="wait"><h2>Queue or stack?</h2>
+<p>The nodes that wait are shown below the tree. Tap the node that the search visits next. Its children then join the ones that wait.</p>
+<div class="panel">
+<div class="bar"><label for="how">Search</label><select id="how"><option value="b">Breadth-first, with a queue</option><option value="d">Depth-first, with a stack</option></select><button id="snew">New tree</button></div>
+<div class="tree scroll" id="stree"></div>
+<p class="ui" id="slab" style="margin:10px 0 0"></p>
+<div class="wait" id="swait"></div>
+<p class="state" style="margin-top:6px">Visited: <span id="sout"></span></p>
+<p class="msg" id="smsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the lab</h2>
+<p>Download each file into the same folder as your notebook. Use the two lists of titles for Lab 13, and <span class="code">members.txt</span> for Question 3 of the exam practice. <span class="code">bst.py</span> needs <span class="code">tree.py</span>.</p>
+<div class="bar"><a class="ui" href="titles.txt" download>Download titles.txt</a><a class="ui" href="titles_sorted.txt" download>Download titles_sorted.txt</a><a class="ui" href="members.txt" download>Download members.txt</a><a class="ui" href="tree.py" download>Download tree.py</a><a class="ui" href="bst.py" download>Download bst.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Draft for review. Nothing you do on this page is saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const node=d=>({d,left:null,right:null});
+const height=n=>n?1+Math.max(height(n.left),height(n.right)):0;
+const say=(id,good,text)=>{$(id).innerHTML='';const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).append(s)};
+
+let keys=false; // true while the reader uses the keyboard, so that focus can follow
+addEventListener('keydown',()=>keys=true,true);addEventListener('pointerdown',()=>keys=false,true);
+
+/* Draws a tree. Nodes sit in in-order columns, so branches never cross.
+   gaps: also draw the empty places. tap(node, place) is called for a node or an empty place. */
+function draw(box,root,{gaps=false,done=[],tap=null,wrong=null}={}){
+  const items=[],lines=[];let col=0;
+  (function lay(n,depth,parent,side){
+    if(!n){ if(!gaps) return null; const g={gap:true,parent,side,x:col++,y:depth}; items.push(g); return g }
+    const l=lay(n.left,depth+1,n,'left'), me={n,x:col++,y:depth}, r=lay(n.right,depth+1,n,'right');
+    items.push(me); if(l) lines.push([me,l]); if(r) lines.push([me,r]); return me;
+  })(root,0,null,null);
+  const step=gaps?32:42, w=Math.max(col*step+30,320), off=(w-col*step)/2+step/2, X=i=>off+i.x*step, Y=i=>26+i.y*62;
+  const deep=Math.max(...items.map(i=>i.y));
+  const focus=keys&&box.contains(document.activeElement);
+  let s=`<svg style="min-width:${Math.round(w*.85)}px;max-width:${Math.round(w*1.3)}px" viewBox="0 0 ${w} ${deep*62+52}" role="group" aria-label="Tree">`;
+  for(const [a,b] of lines) s+=`<line class="${b.gap?'gap':''}" x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}"/>`;
+  items.forEach((i,k)=>{
+    const order=i.gap?-1:done.indexOf(i.n), hw=i.gap?17:24;
+    const name=i.gap?(i.parent?`empty place, ${i.side} of ${i.parent.d}`:'empty place for the root'):`${i.n.d}${order>=0?', visited':''}`;
+    const can=tap&&(gaps?i.gap:order<0);
+    s+=`<g data-k="${k}" class="${i.gap?'gap':''} ${order>=0?'done':''} ${wrong&&(wrong===i.n||(i.gap&&wrong.parent===i.parent&&wrong.side===i.side))?'wrong':''}" ${can?`role="button" tabindex="0" aria-label="${name}"`:''}><rect x="${X(i)-hw}" y="${Y(i)-17}" width="${hw*2}" height="34" rx="17"/><text x="${X(i)}" y="${Y(i)+6}">${i.gap?'?':i.n.d}</text></g>`;
+    if(order>=0) s+=`<text class="no" x="${X(i)+28}" y="${Y(i)-13}">${order+1}</text>`;
+  });
+  box.innerHTML=s+'</svg>';
+  box.querySelectorAll('[role=button]').forEach(g=>{
+    const go=()=>{const i=items[g.dataset.k];tap(i.gap?i:i.n)};
+    g.addEventListener('click',go);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+  });
+  if(focus){const f=box.querySelector('[role=button]');if(f) f.focus({preventScroll:true})}
+}
+
+/* ---------- 1. grow ---------- */
+let G;
+function pick(n){const s=new Set();while(s.size<n)s.add(10+Math.floor(Math.random()*89));return shuffle([...s])}
+function gStart(fresh){
+  const values=fresh||!G?pick(7):[...G.all];
+  G={all:values,todo:$('order').value==='sorted'?[...values].sort((a,b)=>a-b):[...values],root:null};
+  say('gmsg',null,'');gShow();
+}
+function gShow(wrong){
+  $('gask').textContent=G.todo.length?`Insert ${G.todo[0]}. After that: ${G.todo.slice(1).join(', ')||'nothing'}.`:'All the numbers are in the tree.';
+  draw($('gtree'),G.root,{gaps:G.todo.length>0,tap:gTap,wrong});
+}
+function gTap(place){
+  const v=G.todo[0];let cur=G.root,parent=null,side=null;const why=[];
+  while(cur){parent=cur;side=v<cur.d?'left':'right';why.push(`${v} is ${v<cur.d?'smaller':'larger'} than ${cur.d}, so go ${side}`);cur=cur[side]}
+  if(place.parent!==parent||place.side!==side){say('gmsg',false,'Not there. Start at the root and compare again, one node at a time.');gShow(place);return}
+  if(parent) parent[side]=node(v); else G.root=node(v);
+  G.todo.shift();
+  if(G.todo.length) say('gmsg',true,why.length?why.join('. ')+'.':`${v} is the root, because the tree was empty.`);
+  else{const h=height(G.root);say('gmsg',true,`Finished. The tree has ${h} levels, and 7 nodes need at least 3. `+(h===7?'It is a single chain, so a search may visit every node.':'Choose the other order to insert the same numbers again, and compare.'))}
+  gShow();
+}
+$('order').onchange=()=>gStart(false);$('gnew').onclick=()=>gStart(true);
+
+/* ---------- 2. traversals ---------- */
+const LETTERS='ABCDEFGHJKLMNPRSTUVWXYZ'.split('');
+function randomTree(n){ // a random shape with up to four levels, labelled at random
+  const names=shuffle([...LETTERS]).slice(0,n),root=node(names[0]);
+  const free=[[root,'left',2],[root,'right',2]];
+  for(const x of names.slice(1)){const k=Math.floor(Math.random()*free.length),[p,s,d]=free.splice(k,1)[0];const c=p[s]=node(x);if(d<4)free.push([c,'left',d+1],[c,'right',d+1])}
+  return root;
+}
+const visit={pre:n=>n?[n,...visit.pre(n.left),...visit.pre(n.right)]:[],in:n=>n?[...visit.in(n.left),n,...visit.in(n.right)]:[],post:n=>n?[...visit.post(n.left),...visit.post(n.right),n]:[]};
+const HINT={pre:'Pre-order deals with a node as soon as it arrives, then goes left.',in:'In-order goes left as far as it can before it deals with a node.',post:'Post-order deals with a node only after both of its subtrees.'};
+let W;
+function wStart(fresh){W={root:fresh||!W?randomTree(7):W.root,done:[]};say('wmsg',null,'');wShow()}
+function wShow(wrong){$('wout').textContent=W.done.map(n=>n.d).join(' ')||'nothing yet';draw($('wtree'),W.root,{done:W.done,tap:wTap,wrong})}
+function wTap(n){
+  const all=visit[$('kind').value](W.root);
+  if(all[W.done.length]!==n){say('wmsg',false,`Not ${n.d} yet. `+HINT[$('kind').value]);wShow(n);return}
+  W.done.push(n);
+  say('wmsg',true,W.done.length===all.length?'Finished. Now try another traversal of the same tree.':'Correct.');wShow();
+}
+$('kind').onchange=()=>wStart(false);$('wnew').onclick=()=>wStart(true);
+
+/* ---------- 3. searches ---------- */
+let S;
+function sStart(fresh){S={root:fresh||!S?randomTree(7):S.root,done:[]};S.wait=[S.root];say('smsg',null,'');sShow()}
+function sShow(wrong){
+  const b=$('how').value==='b';
+  $('slab').textContent=b?'Queue (front on the left)':'Stack (top on the right)';
+  $('swait').innerHTML=S.wait.map(n=>`<span>${n.d}</span>`).join('')||'empty';
+  $('sout').textContent=S.done.map(n=>n.d).join(' ')||'nothing yet';
+  draw($('stree'),S.root,{done:S.done,tap:sTap,wrong});
+}
+function sTap(n){
+  const b=$('how').value==='b',next=b?S.wait[0]:S.wait[S.wait.length-1];
+  if(n!==next){say('smsg',false,!S.wait.includes(n)?`${n.d} is not waiting yet. Its parent must be visited first.`:b?`${n.d} is waiting, but it is not at the front of the queue.`:`${n.d} is waiting, but it is not on top of the stack.`);sShow(n);return}
+  if(b) S.wait.shift(); else S.wait.pop();
+  S.done.push(n);
+  const kids=(b?[n.left,n.right]:[n.right,n.left]).filter(Boolean);S.wait.push(...kids);
+  say('smsg',true,!S.wait.length?'Finished. Try the other search on the same tree, and compare the two orders.':kids.length?`Correct. ${kids.map(k=>k.d).join(' and then ')} ${kids.length>1?'join':'joins'} the ${b?'queue':'stack'}.`:`Correct. ${n.d} is a leaf, so nothing joins the ${b?'queue':'stack'}.`);
+  sShow();
+}
+$('how').onchange=()=>sStart(false);$('snew').onclick=()=>sStart(true);
+
+gStart(true);wStart(true);sStart(true);
+</script>
+</body>
+</html>
