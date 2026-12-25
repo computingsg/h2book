@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2: How do we write code that others can read?</title>
+<meta name="description" content="Interactive practice with Python data types, slices and ranges, and code that is easy to read.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.expr{font:600 21px "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;margin:6px 0 14px;overflow-wrap:anywhere}
+pre,.opt{font-variant-ligatures:none}
+.opt{font-family:"JetBrains Mono",Consolas,monospace}
+.fix{display:block;width:100%;text-align:left;margin:8px 0;white-space:pre-wrap;font:15px/1.5 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none}
+.cells{display:flex;gap:4px;margin:16px 0}
+.c{flex:1;min-width:0;text-align:center;font:600 18px "JetBrains Mono",Consolas,monospace;border:1.5px solid var(--ink);border-radius:5px;padding:10px 0;background:#fff;color:#1B2A4B}
+.c.on{background:#FFF6DF;border:3px solid #C98A00;padding:8.5px 0}
+.c small{display:block;font:12px "JetBrains Mono",Consolas,monospace;color:#556070}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:4px}.cells{gap:2px}.c{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 2</p>
+<h1>How do we write code that others can read?</h1>
+<p>Python programs, data types and coding standards. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#value">Predict the value</a><a href="#slice">Where does it stop?</a><a href="#repair">Repair the code</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="value"><h2>Predict the value</h2>
+<p>What does Python give? Look at the type as well as the value: <span class="code">7</span> is an integer, <span class="code">7.0</span> is a float, and <span class="code">"7"</span> is a string.</p>
+<div class="panel">
+<p class="expr" id="vexp"></p>
+<div class="bar" id="vopts" role="group" aria-label="Possible values"></div>
+<p class="msg" id="vmsg" aria-live="polite"></p>
+<div class="bar"><button id="vnext">Next expression</button><span class="ui" id="vscore"></span></div>
+</div></section>
+
+<section id="slice"><h2>Where does it stop?</h2>
+<p>A string, a list and <span class="code">range</span> look different, but one idea runs through all three. Switch between them and move the start and the stop. What changes, and what does not? (You will meet lists in Chapter 3. A list is a row of values.)</p>
+<div class="panel">
+<div class="bar" id="stog" role="group" aria-label="Kind"></div>
+<div class="bar" style="margin-top:12px"><label for="from">Start</label><select id="from"></select><label for="to">Stop</label><select id="to"></select><label for="step">Step</label><select id="step"><option>1</option><option>2</option><option>3</option></select></div>
+<div class="cells" id="cells"></div>
+<p class="expr" id="sexp" style="margin-bottom:2px"></p>
+<p class="ui" id="sres" aria-live="polite"></p>
+<div class="two">
+<div><h3>Always true</h3><ul><li>The start is included.</li><li>The stop is left out.</li><li>With a step of 1, the number of items is stop &minus; start.</li><li>If the start is not before the stop, you get nothing, and no error.</li></ul></div>
+<div><h3>Depends on the kind</h3><ul id="sdiff"></ul></div>
+</div>
+</div>
+<h3>Carry the idea further</h3>
+<p>One of these statements is about a function that breaks the pattern. Can you find it?</p>
+<div class="panel">
+<p class="ui" id="fact" style="margin-top:0"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="repair"><h2>Repair the code</h2>
+<p>All of this code works, but it is hard for people to read. Choose the best repair.</p>
+<div class="panel">
+<p class="ui" id="rask" style="margin-top:0"></p>
+<pre id="rcode"></pre>
+<div id="ropts"></div>
+<p class="msg" id="rmsg" aria-live="polite"></p>
+<div class="bar"><button id="rnext">Next piece of code</button></div>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p><span class="code">before.py</span> and <span class="code">after.py</span> are the two versions of the recycling program in Section 2.4. <span class="code">kueh_messy.py</span> is for the Connect task.</p>
+<div class="bar"><a class="ui" href="before.py" download>Download before.py</a><a class="ui" href="after.py" download>Download after.py</a><a class="ui" href="kueh_messy.py" download>Download kueh_messy.py</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+/* ---------- 1. values: the first option is the right one ---------- */
+const V=[
+ ['17 // 5',['3','3.4','3.0','2'],'// divides and rounds down. Two integers give an integer.'],
+ ['17 % 5',['2','3','0.4','3.4'],'% gives the remainder: 17 is 3 fives and 2 more.'],
+ ['10 / 5',['2.0','2','"2"','0'],'/ always gives a float, even when the division is exact.'],
+ ['"17" + "5"',['"175"','22','"22"','Error'],'With two strings, + joins them.'],
+ ['"4" * 3',['"444"','12','"12"','Error'],'A string times an integer repeats the string.'],
+ ['int("4") * 3',['12','"444"','12.0','Error'],'int() turns the string into a number first.'],
+ ['"4" + 3',['Error','7','"43"','"7"'],'Python does not guess whether you want to add or to join. This is a TypeError.'],
+ ['str(4) + "3"',['"43"','7','"7"','Error'],'str() turns 4 into "4", and then + joins two strings.'],
+ ['int(7.9)',['7','8','7.0','Error'],'int() cuts off the decimal part. It does not round.'],
+ ['round(7.9)',['8','7','8.0','7.9'],'round() with one value gives the nearest integer.'],
+ ['int("7.5")',['Error','7','8','7.5'],'int() accepts only a string that looks like a whole number. This is a ValueError. Use float("7.5").'],
+ ['float("7")',['7.0','7','"7.0"','Error'],'A float is always shown with a decimal point.'],
+ ['2 ** 3',['8','6','23','8.0'],'** is the power operator: 2 × 2 × 2.'],
+ ['3 * 2.0',['6.0','6','"6.0"','Error'],'If one of the numbers is a float, the result is a float.'],
+ ['7 > 5',['True','"True"','7','2'],'A comparison gives a Boolean.'],
+ ['"7" == 7',['False','True','Error','7'],'A string is never equal to a number, but comparing them with == is allowed.'],
+ ['0.1 + 0.2 == 0.3',['False','True','Error','0.3'],'Floats are not exact. The sum is a tiny bit more than 0.3.'],
+ ['len("KOPI PENG")',['9','8','2','"9"'],'The space is a character too.'],
+ ['"KOPI"[1]',['"O"','"K"','1','Error'],'The first index is 0, so index 1 is the second character.'],
+ ['"KOPI"[4]',['Error','"I"','""','"K"'],'The indexes are 0 to 3. This is an IndexError.'],
+ ['"KOPI"[-1]',['"I"','Error','"K"','"P"'],'Index -1 is the last character.'],
+ ['"kopi".upper()',['"KOPI"','KOPI','"Kopi"','True'],'The method gives a new string. A value without quotation marks would not be a string.'],
+ ['"2027".isdigit()',['True','2027','"True"','Error'],'Methods whose names begin with is answer with a Boolean.'],
+ ['not 7 > 5',['False','True','-7','Error'],'7 > 5 is True, and not turns it round.'],
+ ['7 + 2 * 3',['13','27','13.0','"13"'],'* comes before +, as in mathematics.']];
+let vq=[],vi,right=0,tried=0,first;
+function vNew(){if(!vq.length)vq=mix(V.keys());vi=vq.pop();first=true;$('vexp').textContent=V[vi][0];say('vmsg',null,'');
+  $('vopts').replaceChildren(...mix(V[vi][1]).map(o=>{const b=el('button','opt',o);b.onclick=()=>{const ok=o===V[vi][1][0];if(first){tried++;if(ok)right++;first=false}
+    say('vmsg',ok,ok?'Correct. '+V[vi][2]:'Not this one. '+(o==='Error'?'Python can do this without an error.':V[vi][1][0]==='Error'?'Is this really allowed?':'Think about the type of each part, and then of the result.'));$('vscore').textContent=`Right the first time: ${right} of ${tried}`};return b}))}
+$('vnext').onclick=vNew;vNew();
+
+/* ---------- 2. start and stop ---------- */
+const T='KOPI PENG';
+const KIND={
+ text:{name:'String',diff:['A slice gives a new string.','You cannot change the characters of a string.','Its name is drink.']},
+ list:{name:'List',diff:['A slice gives a new list.','You can change the items of a list.','Its items can be of any type.']},
+ range:{name:'range',diff:['It gives integers, one at a time, for a loop.','The numbers do not have to be indexes.','Commas stand between the numbers, not colons.']}};
+let S={k:'text'};
+$('from').replaceChildren(...[...Array(10).keys()].map(i=>el('option','',i)));$('to').replaceChildren(...[...Array(10).keys()].map(i=>el('option','',i)));$('from').value=1;$('to').value=5;
+function pySlice(k,a,b,st){
+  const idx=[];for(let i=a;i<b;i+=st)if(i<9)idx.push(i);
+  const x=st===1?'':(k==='range'?', ':':')+st,ch=idx.map(i=>T[i]);
+  return {idx,
+    expr:k==='range'?`range(${a}, ${b}${x})`:`${k==='text'?'drink':'keys'}[${a}:${b}${x}]`,
+    res:k==='text'?`"${ch.join('')}"`:k==='list'?'['+ch.map(c=>`"${c}"`).join(', ')+']':idx.length?idx.join(', '):'nothing'};
+}
+function sShow(){
+  toggle('stog',Object.entries(KIND).map(([k,v])=>[k,v.name]),S.k,k=>{S.k=k;sShow()});
+  const r=pySlice(S.k,+$('from').value,+$('to').value,+$('step').value);
+  $('cells').replaceChildren(...[...T].map((c,i)=>{const d=el('div','c'+(r.idx.includes(i)?' on':''));d.append(el('span','',S.k==='range'?i:c===' '?'\u00a0':c));if(S.k!=='range')d.append(el('small','',i));return d}));
+  $('sexp').textContent=r.expr;$('sres').textContent=(S.k==='range'?'Numbers: ':'Result: ')+r.res+`. Items: ${r.idx.length}.`;
+  $('sdiff').replaceChildren(...KIND[S.k].diff.map(x=>el('li','',x)));
+}
+['from','to','step'].forEach(i=>$(i).onchange=sShow);sShow();
+const FACTS=[
+ ['random.randrange(1, 7) can give 7.',false,'Its name contains range, and it follows the same rule. The stop is left out.'],
+ ['random.randint(1, 6) can give 6.',true,'This is the function that breaks the pattern. randint includes both ends, so always check a new function.'],
+ ['For any string s, s[:3] + s[3:] is the whole string.',true,'The first slice stops before index 3, and the second starts there. Nothing is lost or repeated.'],
+ ['range(5, 5) gives one number.',false,'5 - 5 is 0, so it gives nothing.'],
+ ['A list has 9 items. Its last index is 9.',false,'The indexes start at 0, so the last one is 8. The length itself is never an index.'],
+ ['s[0:len(s)] gives the whole string s.',true,'The stop is the length, and it is left out. The last character has the index len(s) - 1.'],
+ ['To loop over the numbers 1 to 10, you write range(1, 10).',false,'That stops at 9. Write range(1, 11).']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 3. repairs: the first option is the best one ---------- */
+const R=[
+ ['A program for a drinks stall.','x = 1.6\ny = 3\nz = x * y',
+  [['price = 1.6\ncups = 3\ncost = price * cups','The names say what each value means, so the last line reads like a sentence.'],
+   ['x = 1.6  # x\ny = 3    # y\nz = x * y  # z','The comments repeat the names and explain nothing.'],
+   ['the_price_of_one_cup_in_dollars = 1.6\nthe_number_of_cups_ordered = 3\nthe_total = the_price_of_one_cup_in_dollars * the_number_of_cups_ordered','The names are clear, but so long that the last line is hard to read.']]],
+ ['The number 14 is also used in five other places.','if days > 14:\n    fine = 2',
+  [['MAX_DAYS = 14\n\nif days > MAX_DAYS:\n    fine = 2','The constant explains the number, and you can change it in one place.'],
+   ['if days > 14:  # 14\n    fine = 2','The comment repeats the number, but does not say what it means.'],
+   ['fourteen = 14\n\nif days > fourteen:\n    fine = 2','The name repeats the value. If the limit becomes 21, the name is wrong.']]],
+ ['Which comment helps the reader most?','cost = cost * 1.09',
+  [['cost = cost * 1.09  # add 9% GST','It gives the reason, which the code cannot say.'],
+   ['cost = cost * 1.09  # multiply cost by 1.09','Anyone who reads Python can already see this.'],
+   ['cost = cost * 1.09  # do not touch!!!','It sounds urgent, but nobody learns why.']]],
+ ['Python runs this without a problem.','total=0\nfor i in range(1,8):total=total+i*2\nprint(total)',
+  [['total = 0\nfor i in range(1, 8):\n    total = total + i * 2\nprint(total)','The step has its own line, and spaces separate the parts.'],
+   ['total=0;[total:=total+i*2 for i in range(1,8)];print(total)','It is shorter, but much harder to read.'],
+   ['total   =   0\n\n\nfor i in range( 1,8 ):total=total+i*2\n\n\nprint ( total )','White space helps only if it shows the structure.']]],
+ ['The limit was changed to 5 last week.','MAX_ITEMS = 5  # no more than 3 items',
+  [['MAX_ITEMS = 5  # limit for each person','The comment now agrees with the code. It adds what the name leaves out, and it stays true when the number changes.'],
+   ['MAX_ITEMS = 5  # no more than 3 items (old)','The reader still has to work out which part to believe.'],
+   ['M = 5','The wrong comment is gone, but so is the meaning.']]],
+ ['The variable stores whether an item is lent.','flag = True\nif flag == True:\n    print("Try again next week")',
+  [['is_lent = True\nif is_lent:\n    print("Try again next week")','The name asks a yes or no question. A Boolean needs no == True.'],
+   ['lent = "yes"\nif lent == "yes":\n    print("Try again next week")','A string can also hold "Yes" or "y", and then the test fails. A Boolean is safer.'],
+   ['flag2 = True\nif flag2 == True:\n    print("Try again next week")','A number does not make the name any clearer.']]]];
+let ri=0;
+function rShow(){const [ask,code,opts]=R[ri];$('rask').textContent=ask;$('rcode').textContent=code;say('rmsg',null,'');
+  $('ropts').replaceChildren(...mix(opts).map(o=>{const b=el('button','fix',o[0]);b.onclick=()=>{const ok=o===opts[0];say('rmsg',ok,(ok?'Yes. ':'Not the best one. ')+o[1])};return b}))}
+$('rnext').onclick=()=>{ri=(ri+1)%R.length;rShow()};rShow();
+</script>
+</body>
+</html>
