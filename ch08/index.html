@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chapter 8: What is the best way to sort?</title>
-<meta name="description" content="Interactive practice with sorting: carry out a bubble sort, an insertion sort and a merge, then work out which sort produced a list.">
+<meta name="description" content="Interactive practice with sorting: carry out a bubble sort, an insertion sort, a merge and a quicksort with different pivots, then work out which sort produced a list.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="../assets/activity.css?v=14">
 <style>
@@ -14,6 +14,17 @@
 .cell.now{background:#FFF6DF;border:3px solid #C98A00}
 .gap{min-width:44px;height:44px;padding:0;border:1.5px dashed #0F766E;background:transparent;color:#0F766E;font-size:20px}
 .lab{font:14px Poppins,system-ui,sans-serif;color:var(--mute);min-width:64px}
+button.cell{padding:0}
+.cell.pick{background:#1B2A4B;color:#fff}
+.part{display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;border:2px solid var(--line);border-radius:9px}
+.lev{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:7px 0}
+.lev .part{padding:3px}.lev .cell{height:38px;min-width:40px}
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:4px}.lev .cell{min-width:29px;height:34px;font-size:14px}.lev{gap:2px}.lev .part{padding:1px;gap:1px;border-width:1.5px}}
+.part.on{border-color:#C98A00}
+.panel label{font-family:Poppins,system-ui,sans-serif}
+select{font:16px Poppins,system-ui,sans-serif;padding:9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 @media(max-width:620px){.cell,.gap{min-width:38px}.lab{min-width:100%}}
 </style>
 </head>
@@ -22,7 +33,7 @@
 <p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 8</p>
 <h1>What is the best way to sort?</h1>
 <p>Sorting algorithms. Practise here, then go back to the book.</p>
-<nav aria-label="On this page"><a href="#bubble">Bubble sort</a><a href="#insert">Insertion sort</a><a href="#merge">Merge</a><a href="#which">Which sort?</a><a href="#files">Files</a></nav>
+<nav aria-label="On this page"><a href="#bubble">Bubble sort</a><a href="#insert">Insertion sort</a><a href="#merge">Merge</a><a href="#quick">Quicksort</a><a href="#which">Which sort?</a><a href="#files">Files</a></nav>
 </div></header>
 <main>
 
@@ -50,6 +61,41 @@
 <div class="row" id="mleft"></div><div class="row" id="mright"></div><div class="row" id="mout"></div>
 <div class="bar"><button id="tl">Take from left</button><button id="tr">Take from right</button><button id="mnew">New lists</button></div>
 <p class="msg" id="mmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="quick"><h2>Quicksort: one idea, many pivots</h2>
+<p>Switch the rule for choosing the pivot. The list at the start is always the same. What changes, and what does not?</p>
+<div class="panel">
+<div class="bar" id="tog" role="group" aria-label="Pivot"></div>
+<div id="levels"></div>
+<p class="ui">Gold: pivot. Green: in its final place.</p>
+<div class="two">
+<div><h3>Always true</h3><ul id="same"></ul></div>
+<div><h3>Depends on the pivot</h3><ul id="diff"></ul></div>
+</div>
+<div class="bar"><button id="dnew">New list</button><button id="dsort">Use a list in order</button></div>
+</div>
+<h3>Carry the idea further</h3>
+<p>Finding what stays the same is called <em>abstraction</em>. It helps you with versions that you have not met before. Suppose that a program uses a <em>random</em> item as the pivot. Which facts are still always true?</p>
+<div class="panel">
+<p class="ui" id="fact" style="margin-top:0"></p>
+<div class="bar"><button id="fyes">Always true</button><button id="fno">Not always</button><button id="fnext">Next fact</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div>
+<h3>Now do it yourself</h3>
+<p>The book uses the first item as the pivot, but you can choose another rule. Work on the part with the gold border: first tap its pivot, then tap every item that is <em>smaller</em> than the pivot.</p>
+<div class="panel">
+<div class="bar"><label for="rule">Pivot</label><select id="rule"><option value="first">First item</option><option value="last">Last item</option><option value="middle">Middle item</option><option value="median">Median of three</option></select><button id="qnew">New list</button></div>
+<p class="ui" id="qhelp"></p>
+<div class="row" id="qrow"></div>
+<div class="bar"><button id="qcheck">Check the smaller items</button></div>
+<p class="msg" id="qmsg" aria-live="polite"></p>
+</div>
+<h3>Which rule is best?</h3>
+<p>Each number is how many times an item is compared with a pivot, for a list of 200 different numbers.</p>
+<div class="panel">
+<div class="bar"><label for="kind">List</label><select id="kind"><option value="sorted">In order</option><option value="back">Backwards</option><option value="mixed">Mixed</option></select></div>
+<table><thead><tr><th>Pivot</th><th>Comparisons</th></tr></thead><tbody id="qtab"></tbody></table>
 </div></section>
 
 <section id="which"><h2>Which sort is this?</h2>
@@ -143,9 +189,106 @@ function mTake(left){
 }
 $('tl').onclick=()=>mTake(true);$('tr').onclick=()=>mTake(false);$('mnew').onclick=mStart;
 
+/* ---------- quicksort ---------- */
+const RULE={first:'the first item',last:'the last item',middle:'the middle item. If there are two, take the one on the left',median:'the middle value of the first, middle and last items'};
+function pivotAt(a,rule){
+  const n=a.length,m=Math.floor((n-1)/2);
+  if(rule==='first')return 0;if(rule==='last')return n-1;if(rule==='middle')return m;
+  return [0,m,n-1].sort((x,y)=>a[x]-a[y])[1];
+}
+function split(a,i){const o=a.filter((_,k)=>k!==i);return [o.filter(v=>v<a[i]),o.filter(v=>v>=a[i])]}
+const NAMES={first:'First item',last:'Last item',middle:'Middle item',median:'Median of three'};
+let D={rule:'first'};
+function steps(a,rule){
+  let parts=[{a,done:a.length<2}],rows=[],comps=0;
+  while(parts.some(p=>!p.done)){
+    const next=[],show=[];
+    for(const p of parts){
+      if(p.done){next.push(p);show.push(p);continue}
+      const i=pivotAt(p.a,rule),[l,r]=split(p.a,i),mk=x=>x.length?[{a:x,done:x.length===1}]:[];
+      comps+=p.a.length-1;show.push({a:p.a,pivot:i});next.push(...mk(l),{a:[p.a[i]],done:true},...mk(r));
+    }
+    rows.push(show);parts=next;
+  }
+  rows.push(parts);return {rows,comps,splits:rows.length-1};
+}
+function dShow(){
+  $('tog').replaceChildren(...Object.keys(NAMES).map(k=>{const b=document.createElement('button');b.textContent=NAMES[k];b.setAttribute('aria-pressed',k===D.rule);b.onclick=()=>{D.rule=k;dShow();$('tog').querySelector('[aria-pressed=true]').focus()};return b}));
+  const {rows,comps,splits}=steps(D.a,D.rule);
+  $('levels').replaceChildren(...rows.map((row,n)=>{
+    const d=document.createElement('div');d.className='lev';d.append(label(n===0?'Start':n===rows.length-1?'Sorted':`Split ${n}`));
+    for(const p of row){if(p.done){d.append(cell(p.a[0],'done'));continue}
+      const g=document.createElement('span');g.className='part';g.append(...p.a.map((v,i)=>cell(v,i===p.pivot?'now':'')));d.append(g)}
+    return d}));
+  const li=x=>{const e=document.createElement('li');e.textContent=x;return e};
+  $('same').replaceChildren(...['Smaller items go to the left of the pivot, and the others go to the right.','After a split, the pivot is in its final place.','Each part is then sorted in the same way.','A part with one item, or none, is already sorted.','The result is the same sorted list.'].map(li));
+  $('diff').replaceChildren(li(`The first pivot is ${D.a[pivotAt(D.a,D.rule)]}.`),li(`There ${splits===1?'is 1 level':`are ${splits} levels`} of splitting.`),li(`It takes ${plural(comps,'comparison')}.`));
+}
+$('dnew').onclick=()=>{D.a=numbers(8);dShow()};
+$('dsort').onclick=()=>{D.a=asc(D.a);dShow()};
+D.a=numbers(8);dShow();
+
+const FACTS=[
+ ['After the first split, the pivot is in its final place.',true,'Smaller items are on its left and the others are on its right, so it never moves again.'],
+ ['The sort makes the same number of comparisons every time.',false,'It depends on how evenly each pivot splits its part.'],
+ ['No item to the left of the pivot is larger than the pivot.',true,'This is what the split does, whichever item is the pivot.'],
+ ['A list that is already in order is slow to sort.',false,'That is a problem for the first or last item. A random pivot usually splits it well.'],
+ ['The recursion stops at a part with one item, or none.',true,'The base case does not depend on the pivot.'],
+ ['The largest item is in its final place after one split.',false,'Only the pivot is sure to be in its final place.'],
+ ['The worst case is O(n²).',true,'Random pivots make it very unlikely, but they could be unlucky every time.'],
+ ['The first split makes two parts of the same size.',false,'This happens only if the pivot is the middle value.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};
+fShow();
+
+let Q;
+function qStart(keep){const list=keep===true?Q.list:numbers(8);Q={list,parts:[{a:list,done:false}],pivot:-1,pick:new Set(),comps:0};say('qmsg',null,'');qShow()}
+const qNow=()=>Q.parts.findIndex(p=>!p.done);
+function qShow(){
+  const now=qNow(),rule=$('rule').value;
+  $('qrow').replaceChildren(...Q.parts.map((p,k)=>{
+    if(p.done)return cell(p.a[0],'done');
+    const g=document.createElement('span');g.className='part'+(k===now?' on':'');
+    g.append(...p.a.map((v,i)=>{
+      if(k!==now)return cell(v);
+      const b=document.createElement('button'),isP=i===Q.pivot;b.className='cell'+(isP?' now':Q.pick.has(i)?' pick':'');b.textContent=v;
+      if(isP)b.setAttribute('aria-label',v+', the pivot');else if(Q.pivot>=0)b.setAttribute('aria-pressed',Q.pick.has(i));
+      b.onclick=()=>qTap(i);return b}));
+    return g}));
+  $('qcheck').disabled=now<0||Q.pivot<0;
+  $('qhelp').textContent=now<0?'Sorted.':Q.pivot<0?`Tap the pivot: ${RULE[rule]}.`:`The pivot is ${Q.parts[now].a[Q.pivot]}. Tap every item that is smaller, then check.`;
+}
+function qTap(i){
+  const a=Q.parts[qNow()].a;
+  if(Q.pivot<0){
+    if(i!==pivotAt(a,$('rule').value)){say('qmsg',false,`Not ${a[i]}. The rule is: ${RULE[$('rule').value]}.`);return}
+    Q.pivot=i;say('qmsg',true,`Yes, ${a[i]} is the pivot.`)}
+  else if(i!==Q.pivot){Q.pick.has(i)?Q.pick.delete(i):Q.pick.add(i)}
+  qShow();
+}
+$('qcheck').onclick=()=>{
+  const k=qNow(),a=Q.parts[k].a,p=a[Q.pivot];
+  const bad=a.findIndex((v,i)=>i!==Q.pivot&&(v<p)!==Q.pick.has(i));
+  if(bad>=0){say('qmsg',false,a[bad]<p?`${a[bad]} is smaller than ${p}, so it belongs on the left.`:`${a[bad]} is not smaller than ${p}.`);return}
+  const [l,r]=split(a,Q.pivot);Q.comps+=a.length-1;
+  const mk=x=>x.length?[{a:x,done:x.length===1}]:[];
+  Q.parts.splice(k,1,...mk(l),{a:[p],done:true},...mk(r));Q.pivot=-1;Q.pick=new Set();
+  say('qmsg',true,qNow()<0?`Every part has one item, so the list is sorted. It took ${plural(Q.comps,'comparison')}.`:`${p} is now in its final place.`);qShow();
+};
+$('rule').onchange=()=>qStart(true);$('qnew').onclick=()=>qStart();
+function qCount(a,rule){if(a.length<2)return 0;const [l,r]=split(a,pivotAt(a,rule));return a.length-1+qCount(l,rule)+qCount(r,rule)}
+function qTable(){
+  const n=200,a=Array.from({length:n},(_,i)=>i+1),k=$('kind').value;
+  if(k==='back')a.reverse();if(k==='mixed')for(let i=n-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}
+  $('qtab').replaceChildren(...[...$('rule').options].map(o=>{const tr=document.createElement('tr');for(const x of [o.textContent,qCount(a,o.value).toLocaleString('en-SG')]){const d=document.createElement('td');d.textContent=x;tr.append(d)}return tr}));
+}
+$('kind').onchange=qTable;
+
 /* ---------- 4. which sort ---------- */
 const S=['Insertion sort','Bubble sort','Quicksort','Merge sort'];
-const WHY=['After 3 insertions, the first four items are in order, and the rest have not moved.','After 2 passes, the two largest items are at the end, in order.','The first item was the pivot. Smaller items are on its left, and the others are on its right.','Each half is in order, and only the last merge is left.'];
+const WHY=['After 3 insertions, the first four items are in order, and the rest have not moved.','After 2 passes, the two largest items are at the end, in order.','This quicksort used the first item as the pivot. Smaller items are on its left, and the others are on its right.','Each half is in order, and only the last merge is left.'];
 const STATE=[
   a=>[...asc(a.slice(0,4)),...a.slice(4)],
   a=>{a=[...a];for(let l=7;l>5;l--)for(let j=0;j<l;j++)if(a[j]>a[j+1])[a[j],a[j+1]]=[a[j+1],a[j]];return a},
@@ -158,10 +301,10 @@ function wStart(){
   W={a,k,s:STATE[k](a)};$('w0').replaceChildren(label('Start'),...a.map(v=>cell(v)));$('w1').replaceChildren(label('Later'),...W.s.map(v=>cell(v)));say('wmsg',null,'');
 }
 $('wopts').replaceChildren(...S.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>i===W.k?say('wmsg',true,`Correct, ${n.toLowerCase()}. ${WHY[i]}`):say('wmsg',false,[
-  'Not an insertion sort. Is the left part sorted, with the rest untouched?','Not a bubble sort. Are the largest items at the end, in order?','Not a quicksort. Is the first item now between smaller and larger ones?','Not a merge sort. Is each half in order?'][i]);return b}));
+  'Not an insertion sort. Is the left part sorted, with the rest untouched?','Not a bubble sort. Are the largest items at the end, in order?','Not a quicksort with the first item as the pivot. Is that item now between smaller and larger ones?','Not a merge sort. Is each half in order?'][i]);return b}));
 $('wnew').onclick=wStart;
 
-bStart();iStart();mStart();wStart();
+bStart();iStart();mStart();qStart();qTable();wStart();
 </script>
 </body>
 </html>

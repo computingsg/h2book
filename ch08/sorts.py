@@ -34,6 +34,22 @@ def quicksort(items):
     return quicksort(smaller) + [pivot] + quicksort(larger)
 
 
+def quicksort_middle(items):
+    if len(items) <= 1:
+        return items
+    middle = (len(items) - 1) // 2
+    pivot = items[middle]
+    smaller = []
+    larger = []
+    for item in items[:middle] + items[middle + 1:]:
+        if item < pivot:
+            smaller.append(item)
+        else:
+            larger.append(item)
+    return (quicksort_middle(smaller) + [pivot]
+            + quicksort_middle(larger))
+
+
 def partition(items, low, high):
     pivot = items[low]
     border = low
