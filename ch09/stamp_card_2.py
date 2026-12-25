@@ -1,31 +1,32 @@
 class StampCard:
     def __init__(self, owner):
-        self.__owner = owner
-        self.__changes = []
+        # private in the design
+        self.owner = owner
+        self.changes = []
 
     def get_owner(self):
-        return self.__owner
+        return self.owner
 
     def set_owner(self, owner):
         if owner == "":
             return False
-        self.__owner = owner
+        self.owner = owner
         return True
 
     def get_stamps(self):
         total = 0
-        for change in self.__changes:
+        for change in self.changes:
             total = total + change
         return total
 
     def add(self, number):
         if number < 1:
             return False
-        self.__changes.append(number)
+        self.changes.append(number)
         return True
 
     def redeem(self):
         if self.get_stamps() < 10:
             return False
-        self.__changes.append(-10)
+        self.changes.append(-10)
         return True

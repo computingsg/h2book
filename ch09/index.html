@@ -25,7 +25,7 @@ mark{background:#FFF6DF;color:#1B2A4B;border:2px solid #C98A00;border-radius:4px
 <p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 9</p>
 <h1>How do we model things in code?</h1>
 <p>Classes and objects. Practise here, then go back to the book.</p>
-<nav aria-label="On this page"><a href="#trace">Trace the objects</a><a href="#same">Same outside, different inside</a><a href="#words">From words to classes</a><a href="#files">Files</a></nav>
+<nav aria-label="On this page"><a href="#trace">Trace the objects</a><a href="#same">Same outside, different inside</a><a href="#priv">How private is private?</a><a href="#words">From words to classes</a><a href="#files">Files</a></nav>
 </div></header>
 <main>
 
@@ -58,6 +58,18 @@ mark{background:#FFF6DF;color:#1B2A4B;border:2px solid #C98A00;border-radius:4px
 <p class="ui" id="fact" style="margin-top:0"></p>
 <div class="bar"><button id="fyes">Must be true</button><button id="fno">May change</button><button id="fnext">Next fact</button></div>
 <p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="priv"><h2>How private is private?</h2>
+<p>The design says that <span class="code">stamps</span> is private. A card has 3 stamps, and a line outside the class tries to change that. Switch the language. What happens?</p>
+<div class="panel">
+<div class="bar" id="lang" role="group" aria-label="Language"></div>
+<pre id="lcode"></pre>
+<p class="ui" id="lres" aria-live="polite"></p>
+<div class="two">
+<div><h3>Always true</h3><ul><li>The class diagram is the same: − stamps: INTEGER.</li><li>Code outside the class should use the public methods.</li><li>The methods check each change.</li></ul></div>
+<div><h3>Depends on the language</h3><ul id="ldiff"></ul></div>
+</div>
 </div></section>
 
 <section id="words"><h2>From words to classes</h2>
@@ -111,8 +123,8 @@ $('tnew').onclick=tStart;
 /* ---------- 2. two versions ---------- */
 const VERS={count:'Version 1: a number',list:'Version 2: a list of changes'};
 const MADE={
-  count:()=>({s:0,add(n){if(n<1)return false;this.s+=n;return true},redeem(){if(this.s<10)return false;this.s-=10;return true},get(){return this.s},inside(){return '__stamps = '+this.s}}),
-  list:()=>({c:[],add(n){if(n<1)return false;this.c.push(n);return true},redeem(){if(this.get()<10)return false;this.c.push(-10);return true},get(){return this.c.reduce((x,y)=>x+y,0)},inside(){return '__changes = ['+this.c.join(', ')+']'}})};
+  count:()=>({s:0,add(n){if(n<1)return false;this.s+=n;return true},redeem(){if(this.s<10)return false;this.s-=10;return true},get(){return this.s},inside(){return 'stamps = '+this.s}}),
+  list:()=>({c:[],add(n){if(n<1)return false;this.c.push(n);return true},redeem(){if(this.get()<10)return false;this.c.push(-10);return true},get(){return this.c.reduce((x,y)=>x+y,0)},inside(){return 'changes = ['+this.c.join(', ')+']'}})};
 let V={v:'count',calls:[]};
 function run(v){
   const card=MADE[v](),out=V.calls.map(([c,n])=>{const r=c==='add'?card.add(n):c==='redeem'?card.redeem():card.get();
@@ -121,8 +133,8 @@ function run(v){
 }
 function vShow(){
   $('ver').replaceChildren(...Object.keys(VERS).map(k=>{const b=document.createElement('button');b.textContent=VERS[k];b.setAttribute('aria-pressed',k===V.v);b.onclick=()=>{V.v=k;vShow();$('ver').querySelector('[aria-pressed=true]').focus()};return b}));
-  const {card,out}=run(V.v),b=document.createElement('b');b.textContent='Private, inside the object';
-  $('inside').replaceChildren(b,document.createElement('br'),'__owner = "Aisyah"',document.createElement('br'),card.inside());
+  const {card,out}=run(V.v),b=document.createElement('b');b.textContent='Private in the design, inside the object';
+  $('inside').replaceChildren(b,document.createElement('br'),'owner = "Aisyah"',document.createElement('br'),card.inside());
   $('log').textContent=out.length?out.join('\n')+(out.length>=8?'\nChoose New card to start again.':''):'Results appear here.';
   document.querySelectorAll('[data-c]').forEach(b=>b.disabled=V.calls.length>=8);
   $('vdiff').replaceChildren(...(V.v==='count'?['The object stores one number.','get_stamps returns it at once.','The history of the card is lost.']:['The object stores every change.','get_stamps adds them up each time.','The history of the card is kept.']).map(li));
@@ -141,7 +153,18 @@ function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
 const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
 $('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};
 
-/* ---------- 3. words ---------- */
+/* ---------- 3. languages ---------- */
+const LANG=[
+ ['Python','card.stamps = 5000\nprint(card.get_stamps())','Output: 5000. The line runs, and no rule was checked.',['Python does not enforce private.','Programmers agree to respect the design.']],
+ ['Python with two underscores','card.__stamps = 5000\nprint(card.get_stamps())\ncard._StampCard__stamps = 5000\nprint(card.get_stamps())','Output: 3, then 5000. The first line only makes a new attribute. The third line uses the real name, and changes the card.',['Python renames the attribute. This is called name mangling.','Anyone who knows the rule can still change the value.']],
+ ['Java','card.stamps = 5000;\nSystem.out.println(card.getStamps());','No output. The program does not compile, because stamps has private access in StampCard.',['The word private is part of the language.','The compiler finds the mistake before the program runs.']]];
+let L=0;
+function lShow(){
+  $('lang').replaceChildren(...LANG.map((x,i)=>{const b=document.createElement('button');b.textContent=x[0];b.setAttribute('aria-pressed',i===L);b.onclick=()=>{L=i;lShow();$('lang').querySelector('[aria-pressed=true]').focus()};return b}));
+  $('lcode').textContent=LANG[L][1];$('lres').textContent=LANG[L][2];$('ldiff').replaceChildren(...LANG[L][3].map(li));
+}
+
+/* ---------- 4. words ---------- */
 const OPT=['Class','Attribute','Method','Leave it out'];
 const BRIEFS=[
  ['The [library] lends [tools]. Each tool has a [name] and a [daily fee], and it can be [borrowed] and returned. The library is next to a [bakery].',
@@ -157,7 +180,7 @@ function wShow(){
 $('wopts').replaceChildren(...OPT.map((o,i)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{const [r,why]=BRIEFS[W.b][1][W.k];i===r?say('wmsg',true,`Yes. ${why}`):say('wmsg',false,['Does it have data and actions of its own?','Is it a single value that belongs to something?','Is it an action?','Does the program need it?'][i])};return b}));
 $('wnext').onclick=()=>{W.k++;if(W.k>=BRIEFS[W.b][1].length){W.k=0;W.b=(W.b+1)%BRIEFS.length}wShow()};
 
-tStart();vShow();fShow();wShow();
+tStart();vShow();fShow();lShow();wShow();
 </script>
 </body>
 </html>
