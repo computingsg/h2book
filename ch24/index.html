@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 24: How do web applications get broken, and fixed?</title>
+<meta name="description" content="Attack a pretend database with your own input, follow a path out of its folder, forge a request, and find the right repair for each weakness.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+.shape{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}.shape>div{max-width:100%;min-width:0}.shape .scroll table{min-width:0}
+.null{color:#8E0820}.doc{background:#fff;border:1.5px solid #C9CED8;border-radius:6px;padding:10px 12px;font:14px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#1B2A4B}
+.doc.on{border-color:#E50A2A;background:#FDECEE}.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+.srv>div{background:#fff;border:1.5px solid #1F5FA9;border-radius:6px;padding:10px 12px;font:15px/1.6 Poppins,sans-serif}.srv b{display:block}.srv .big{font-size:34px;font-weight:600;line-height:1.3}
+.moved{color:#8E0820;font-weight:600}select{max-width:100%}input.num{width:88px;font:16px Poppins,sans-serif;padding:9px 10px;border:1.5px solid var(--ink);border-radius:6px}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+iframe{width:100%;border:1.5px solid #1B2A4B;border-radius:6px;background:#fff;display:block}
+textarea.css{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.5 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;padding:10px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B;tab-size:4}
+#csample{border:1.5px solid #C9CED8;border-radius:6px;padding:14px 16px;font:18px/1.5 Poppins,sans-serif;margin:10px 0}
+input[type=color]{width:56px;height:44px;padding:2px;border:1.5px solid var(--ink);border-radius:6px;background:#fff}
+input.txt{width:100%;box-sizing:border-box;font:16px/1.5 Poppins,sans-serif;padding:9px 11px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+table.k{border-collapse:collapse;font:15px/1.4 Poppins,sans-serif;width:100%}table.k td,table.k th{border:1px solid #C9CED8;padding:6px 9px;text-align:left}
+.meter{height:26px;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff;margin:6px 0 12px}.meter i{display:block;height:100%;background:#5A6B00;transition:width .4s}
+.cols{display:flex;align-items:flex-end;gap:4px;height:190px;border-bottom:1.5px solid var(--ink);margin-top:8px}.cols div{flex:1;background:#E50A2A;min-height:2px;position:relative}.cols span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:12px Poppins,sans-serif}
+.hours{display:flex;gap:4px;font:12px Poppins,sans-serif;text-align:center}.hours b{flex:1;font-weight:400}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+pre.wrap u{text-decoration:none;background:#FDECEE;color:#B00020;font-weight:700;border-radius:3px}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 24</p>
+<h1>How do web applications get broken, and fixed?</h1>
+<p>Web application security. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#sql">SQL injection</a><a href="#path">File inclusion</a><a href="#csrf">Forged requests</a><a href="#weak">Which weakness?</a><a href="#fix">Which repair?</a><a href="#order">Steps in order</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="sql"><h2>Attack a pretend database</h2>
+<p>The database lives only in this page. The program searches for a member by name. Use the examples, or type your own input.</p>
+<div class="panel">
+<h3>How is the statement built?</h3><div class="bar" id="stog" role="group" aria-label="How the statement is built"></div><p id="show" class="code"></p>
+<label class="ui" for="sin">Input</label><input class="txt" id="sin" maxlength="80" value="Mei" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div class="bar" id="sex" style="margin-top:8px"></div>
+<h3>What the database gets</h3><pre class="wrap" id="ssql"></pre>
+<h3>What comes back</h3><pre class="wrap" id="sout" aria-live="polite"></pre><p class="msg" id="smsg" aria-live="polite"></p>
+<div class="two"><div><h3>Always true</h3><ul><li>The input comes from outside.</li><li>Honest names must work, also O&rsquo;Neil.</li><li>Changing the input must never change the command.</li></ul></div>
+<div><h3>Depends on the method</h3><ul id="sdiff"></ul></div></div>
+<h3>Always true, or not?</h3><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="path"><h2>Leave the folder</h2>
+<p>The application opens <span class="code">/page?name=</span> and your input. Can you read a file that is not in the folder <span class="code">pages</span>?</p>
+<div class="panel">
+<div class="bar" id="ptg" role="group" aria-label="How the file is chosen"></div><p id="pshow" class="code"></p>
+<div class="two"><div><h3>The folders</h3><pre id="tree">club
+ |- app.py
+ |- club.db
+ |- secret.txt
+ |- pages
+     |- hours.txt
+     |- fees.txt</pre></div>
+<div><h3><label for="pin">Input</label></h3><input class="txt" id="pin" value="hours.txt" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="bar" id="pex" style="margin-top:8px"></div><p class="ui" id="ppath"></p><p class="msg" id="pres" aria-live="polite"></p></div></div>
+</div></section>
+
+<section id="csrf"><h2>Forge a request</h2>
+<p>A request arrives: change the e-mail address of Mei. Should the server accept it?</p>
+<div class="panel"><h3>What does the server check?</h3><div class="bar" id="ctog" role="group" aria-label="Protection"></div>
+<h3>Where does the request come from?</h3><div class="bar" id="cbtn"></div>
+<h3>What arrives</h3><pre class="wrap" id="creq"></pre><p class="msg" id="cmsg" aria-live="polite"></p></div></section>
+
+<section id="weak"><h2>Which weakness is it?</h2>
+<div class="panel"><p class="ui" id="wask"></p><div class="bar" id="wbtn"></div><p class="msg" id="wmsg" aria-live="polite"></p><div class="bar"><button id="wnext">Next case</button></div></div></section>
+
+<section id="fix"><h2>Which repair comes first?</h2>
+<div class="panel"><p class="ui" id="xask"></p><div class="bar" id="xbtn"></div><p class="msg" id="xmsg" aria-live="polite"></p><div class="bar"><button id="xnext">Next case</button></div></div></section>
+
+<section id="order"><h2>Steps in order</h2>
+<p>Drag each step into the list, or tap it to add it at the end. To fix a mistake, drag the step to another place, or use its arrows. You never have to start again.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Task"></div>
+<p id="pask"></p>
+<div class="two">
+<div id="pbank"><h3>Steps</h3><div id="pleft"></div></div>
+<div><h3>Your order</h3><div class="slotbox" id="pright"></div></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="pcheck">Check</button><button id="preset">Start again</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p>The ZIP file has the two short programs, the practice website <span class="code">club</span> with the page <span class="code">trap</span> for Lab 24, and the files for Question 3. The practice website is weak on purpose. Run it only on your own computer.</p>
+<div class="bar"><a class="ui" href="chapter24.zip" download>Download chapter24.zip</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script src="../assets/sqljs/sql-wasm-browser.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 1. sql injection ---------- */
+let SQL=null,sk='glue';
+const WHO=[['Mei','555-0101'],['Farid','555-0102'],["O'Neil",'555-0103']];
+const ME={
+ glue:{name:'Glued together',show:'"SELECT * FROM Member WHERE Name = \'" + name + "\';"',diff:['The input is part of the command.','A quotation mark in the input ends the text.']},
+ rule:{name:'Glued, with a rule',show:'First: only letters and spaces are allowed. Then the statement is glued together.',diff:['The attacks here are refused, because they need quotation marks.','Mr O\u2019Neil is refused, too.','One forgotten field is enough for an attack.']},
+ prep:{name:'Prepared statement',show:'"SELECT * FROM Member WHERE Name = ?;" with the value (name,)',diff:['The command is fixed before the value arrives.','Every character is allowed in the value.']}};
+const EX=['Mei',"O'Neil","x' OR '1' = '1","x' OR Name = 'Farid","x'; DELETE FROM Member; --"];
+function run(kind,inp){const d=new SQL.Database();d.run('CREATE TABLE Member(Name TEXT, Phone TEXT);');for(const w of WHO)d.run('INSERT INTO Member VALUES (?,?);',w);
+ const r={rows:[],err:null,left:3,refused:false};
+ if(kind==='rule'&&!/^[A-Za-z ]+$/.test(inp))r.refused=true;
+ else try{if(kind==='prep'){const s=d.prepare('SELECT * FROM Member WHERE Name = ?;');s.bind([inp]);while(s.step())r.rows.push(s.get());s.free()}
+  else{const o=d.exec("SELECT * FROM Member WHERE Name = '"+inp+"';");r.rows=o.length?o[0].values:[]}}catch(e){r.err=e.message}
+ r.left=d.exec('SELECT COUNT(*) FROM Member')[0].values[0][0];d.close();return r}
+function sDraw(){const inp=$('sin').value;toggle('stog',Object.entries(ME).map(([k,v])=>[k,v.name]),sk,k=>{sk=k;sDraw()});$('show').textContent=ME[sk].show;$('sdiff').replaceChildren(...ME[sk].diff.map(x=>el('li','',x)));
+ if(!SQL)return;const r=run(sk,inp),p=$('ssql');
+ if(r.refused)p.textContent='(nothing: the input was refused)';else if(sk==='prep'){p.replaceChildren('Command: SELECT * FROM Member WHERE Name = ?;\nValue:   '+inp)}
+ else{const u=el('u','',inp);p.replaceChildren("SELECT * FROM Member WHERE Name = '",u,"';")}
+ $('sout').textContent=r.refused?'Please use only letters and spaces.':r.err?'Error: '+r.err:r.rows.length?r.rows.map(x=>x.join('   ')).join('\n'):'(no rows)';
+ const honest=WHO.some(w=>w[0]===inp);
+ if(r.left<3)say('smsg',false,`The attack has changed the data. Rows left in the table: ${r.left}. (Python\u2019s execute refuses two statements at once, but many other systems do not.)`);
+ else if(honest&&(r.refused||r.err))say('smsg',false,'An honest member cannot be found.');
+ else if(honest)say('smsg',true,'Right: one member, one row.');
+ else if(r.rows.length)say('smsg',false,'There is no member with this name, but the database shows '+plural(r.rows.length,'row')+'. The input has changed the command.');
+ else if(r.err)say('smsg',false,'The input has broken the command. An attacker now knows that the statement is glued together.');
+ else say('smsg',true,'Nobody has this name, and nothing is shown.')}
+$('sin').oninput=sDraw;$('sex').replaceChildren(...EX.map((x,i)=>{const b=el('button','',x);b.dataset.k=i;b.onclick=()=>{$('sin').value=x;sDraw()};return b}));sDraw();
+initSqlJs({locateFile:()=>'../assets/sqljs/sql-wasm-browser.wasm?v=1'}).then(x=>{SQL=x;sDraw();document.body.dataset.ready='1'}).catch(()=>say('smsg',false,'The database could not be loaded. Check your connection, and load the page again.'));
+const FACTS=[
+ ['A prepared statement treats the whole input as one value.',true,'So the input cannot change the command.'],
+ ['A check with JavaScript in the browser is enough.',false,'An attacker can send a request without your page. Check on the server.'],
+ ['HTTPS stops SQL injection.',false,'HTTPS brings the attack safely to your server.'],
+ ['An f-string is as dangerous as gluing with a plus sign.',true,'Both put the input into the command.'],
+ ['The same idea protects other languages than Python.',true,'Java, C# and others also have prepared statements.'],
+ ['If a rule refuses quotation marks, all attacks are stopped and all users are happy.',false,'Mr O\u2019Neil is not happy. And one forgotten field is enough.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 2. paths ---------- */
+const FS={'club/app.py':'the source code of the application','club/club.db':'the whole database','club/secret.txt':'the code of the money box','club/pages/hours.txt':'the opening hours','club/pages/fees.txt':'the fees'};
+const PM={weak:['Open what the user types','open("pages/" + name)'],txt:['Add .txt to the name','open("pages/" + name + ".txt")'],list:['Allowlist','PAGES = {"hours": "hours.txt", "fees": "fees.txt"}. Every other name is refused.']};
+let pm='weak';
+function resolve(m,n){if(m==='list')return{hours:'club/pages/hours.txt',fees:'club/pages/fees.txt'}[n]||null;if(m==='txt')n+='.txt';const o=['club','pages'];for(const x of n.split('/')){if(x==='..'){if(!o.length)return'';o.pop()}else if(x&&x!=='.')o.push(x)}return o.join('/')}
+function pDraw(){toggle('ptg',Object.entries(PM).map(([k,v])=>[k,v[0]]),pm,k=>{pm=k;pDraw()});$('pshow').textContent=PM[pm][1];const n=$('pin').value,p=resolve(pm,n);
+ $('ppath').textContent=p===null?'No path is made.':'The path is: '+(p||'(outside)');
+ if(p===null)say('pres',true,'Error 404. This name is not in the dictionary, and nothing is opened.');
+ else if(!(p in FS))say('pres',null,'Error: there is no such file.');
+ else if(p.startsWith('club/pages/'))say('pres',true,'You see '+FS[p]+', as planned.');
+ else say('pres',false,'You see '+FS[p]+'! The input has left the folder pages.')}
+$('pin').oninput=pDraw;$('pex').replaceChildren(...['hours','hours.txt','../secret.txt','../secret','../app.py'].map((x,i)=>{const b=el('button','',x);b.dataset.k=i;b.onclick=()=>{$('pin').value=x;pDraw()};return b}));pDraw();
+
+/* ---------- 3. forged requests ---------- */
+const CP={cookie:'Only the cookie',site:'Cookie with SameSite=Strict',token:'Cookie and CSRF token'};
+const CO=[['Mei\u2019s own form at the club',1,1,1],['The page with the prize, while Mei is logged in',1,0,0],['The page with the prize, while Mei is logged out',0,0,0]];
+let cp='cookie',co=1;
+function judge(p,o){const x=CO[o],ck=x[1]&&(p!=='site'||x[2]);return{ck,tk:!!x[3],ok:!!(ck&&(p!=='token'||x[3]))}}
+function cDraw(){toggle('ctog',Object.entries(CP),cp,k=>{cp=k;cDraw()});toggle('cbtn',CO.map((x,i)=>[String(i),x[0]]),String(co),k=>{co=+k;cDraw()});const r=judge(cp,co);
+ $('creq').textContent='POST /email\nemail = '+(co===0?'mei.new@club.example':'thief@bad.example')+'\nsession cookie: '+(r.ck?'yes, added by the browser':'none')+(cp==='token'?'\ntoken: '+(r.tk?'correct':'missing. The foreign page does not know it'):'');
+ say('cmsg',r.ok===(co===0),r.ok?(co===0?'Accepted, as it should be. Mei wanted this.':'Accepted! The server cannot see that Mei did not want this. Her address is now the address of the thief.'):co===2?'Refused. Without a login, there is no cookie. The attack needs a user who is logged in.':cp==='site'?'Refused. The browser does not add the cookie, because the request comes from another website.':'Refused with the error 403. The token is missing.')}
+cDraw();
+
+/* a quiz with one row of buttons */
+function quiz(ask,btn,msg,next,names,qs,hint){let i=0;const show=()=>{$(ask).textContent=qs[i][0];say(msg,null,'');$(btn).replaceChildren(...names.map((x,k)=>{const b=el('button','',x);b.dataset.k=k;b.onclick=()=>{const ok=k===qs[i][1];say(msg,ok,ok?'Correct. '+qs[i][2]:hint)};return b}))};
+ $(next).onclick=()=>{i=(i+1)%qs.length;show()};show()}
+
+/* ---------- 4. weakness ---------- */
+quiz('wask','wbtn','wmsg','wnext',['SQL injection','File inclusion','CSRF'],[
+ ['The address /doc?file=../../passwords.txt shows a list of passwords.',1,'The input has become part of a path.'],
+ ['A customer opens a page with funny videos. Later, she sees that her shop account has ordered ten lamps.',2,'The foreign page has used her login.'],
+ ['The search for the text  z\u2019 OR 1 = 1 --  shows all orders of all customers.',0,'The input has become part of a command.'],
+ ['A picture on a foreign page has the address https://club.example/delete?id=4. A logged-in user looks at it, and a record is gone.',2,'The browser sends the request with the cookie. And a GET request should never change data.'],
+ ['With the name  boss\u2019 --  an attacker can log in without a password.',0,'The rest of the statement has become a comment.'],
+ ['A shop loads its language file from /shop?lang=en.txt. With another name, the source code appears.',1,'The user must not choose the file name freely.']],
+ 'No. What does the input become: part of a command, part of a path, or an action in the name of a user?');
+
+/* ---------- 5. repair ---------- */
+quiz('xask','xbtn','xmsg','xnext',['Prepared statement','Input validation','CSRF token','File permissions'],[
+ ['The text from a search box is glued into an SQL statement.',0,'Then the input is always a value.'],
+ ['A form that deletes an account accepts every request with a session cookie.',2,'A foreign page cannot know the token.'],
+ ['A visitor books minus 3 seats, and gets money back.',1,'The statement is safe, but the value makes no sense. Check on the server that it is from 1 to 8.'],
+ ['The web program can also read the salary list of the company, which it does not need.',3,'Least privilege: the user of the web program gets no right to read this file.'],
+ ['A name with an apostrophe leads to an SQL error.',0,'The error shows that the name has become part of the command.'],
+ ['A birthday such as 31 February is stored.',1,'Validation checks form and meaning.']],
+ 'Not the first choice here. Ask what is wrong: the command, the value, the origin of the request, or the rights of the program?');
+
+/* ---------- 6. steps in order ---------- */
+const PUZ={"csrf": {"name": "A forged request", "ask": "Follow the attack on Mei, step by step.", "lines": ["Mei logs in to the club", "The club sends her browser a session cookie", "She opens the page with the prize in another tab", "She clicks on the button of the hidden form", "Her browser sends the request with the cookie to the club", "The club changes her e-mail address", "The attacker asks for a new password by e-mail"], "rules": [[0, 1, "The cookie comes after the login."], [1, 2, "The attack works only if she is already logged in."], [2, 3, "The form is on the page that she has opened."], [3, 4, "The form is sent after the click."], [4, 5, "The club acts after the request has arrived."], [5, 6, "The e-mail must go to the new address first."]]}, "token": {"name": "A token at work", "ask": "The club now uses a CSRF token. Mei changes her address herself.", "lines": ["Mei logs in", "The server makes a random token and stores it in the session", "Mei opens the page with the form", "The server puts the token into the form as a hidden field", "Mei sends the form", "The server compares the token of the form with the session", "The server changes the address"], "rules": [[0, 1, "The token belongs to the session, which begins with the login."], [1, 2, "The token must exist before a form can use it."], [2, 3, "The server fills the form when the page is opened."], [3, 4, "She sends the form with the token in it."], [4, 5, "The server can compare only what has arrived."], [5, 6, "Never change data before the check."]]}, "fix": {"name": "Repair a weakness", "ask": "A team finds a weakness in its own application.", "lines": ["Repeat the attack on a test computer", "Write a test that shows the weakness", "Repair the program", "Run the test again, and all older tests", "Put the new version on the real server", "Look for the same mistake in other places"], "rules": [[0, 1, "First understand the attack, and then describe it as a test."], [1, 2, "The test must fail before the repair. Otherwise, it proves nothing."], [2, 3, "Test after the repair."], [3, 4, "Only a tested version goes to the real server."], [4, 5, "In this plan, close the known hole first, and then search for others."]]}};
+let P={k:'csrf'};
+function pStart(k){P={k:k||P.k,put:[]};const n=PUZ[P.k].lines.length,o=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));P.mix=o;say('pmsg',null,'');pShow()}
+function pShow(bad=[]){
+  const z=PUZ[P.k];toggle('ptog',Object.entries(PUZ).map(([k,v])=>[k,v.name]),P.k,pStart);$('pask').textContent=z.ask;
+  const text=(t,i)=>{const e=el(t,'',z.lines[i].trim());e.style.paddingLeft=z.lines[i].search(/\S/)+'ch';return e};
+  const grip=()=>{const g=el('span','grip','\u2807');g.setAttribute('aria-hidden','true');return g};
+  $('pleft').replaceChildren(...P.mix.filter(i=>!P.put.includes(i)).map(i=>{
+    const b=el('button','line');b.dataset.i=i;b.append(grip(),text('span',i));b.onclick=()=>{if(!dragged)place(i,P.put.length)};return b}));
+  $('pright').replaceChildren(...P.put.map((i,n)=>{
+    const d=el('div','placed'+(bad.includes(i)?' bad':''));d.dataset.i=i;d.append(grip(),text('code',i));
+    [['\u25B2','up','Move up',n===0,()=>place(i,n-1)],['\u25BC','down','Move down',n===P.put.length-1,()=>place(i,n+1)],['\u2715','out','Take out',false,()=>place(i,-1)]].forEach(([x,k,l,off,f])=>{
+      const b=el('button',k,x);b.setAttribute('aria-label',`${l}: ${z.lines[i].trim()}`);b.disabled=off;
+      b.onclick=()=>{f();const m=document.querySelector(`.placed[data-i="${i}"]`);if(m){const same=m.querySelector('.'+k);(same.disabled?m.querySelector(k==='up'?'.down':'.up'):same).focus()}};d.append(b)});
+    return d}));
+}
+/* put step i at position n of the program; -1 takes it out */
+function place(i,n){P.put=P.put.filter(x=>x!==i);if(n>=0)P.put.splice(n,0,i);say('pmsg',null,'');pShow()}
+/* drag with a mouse, or with the handle on a touch screen */
+let G=null,dragged=false;
+const boxOf=id=>$(id).getBoundingClientRect(),inside=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+$('order').addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.placed,.line');dragged=false;
+  if(!d||e.button||(e.target.closest('.placed')&&e.target.closest('button'))||(e.pointerType!=='mouse'&&!e.target.closest('.grip')))return;
+  const q=d.getBoundingClientRect();G={d,i:+d.dataset.i,x:e.clientX,y:e.clientY,dx:e.clientX-q.left,dy:e.clientY-q.top,w:q.width,id:e.pointerId};
+});
+addEventListener('pointermove',e=>{
+  if(!G||e.pointerId!==G.id)return;
+  if(!G.ghost){
+    if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6)return;
+    dragged=true;G.ghost=G.d.cloneNode(true);G.ghost.classList.add('ghost');G.ghost.style.width=G.w+'px';G.ghost.setAttribute('aria-hidden','true');document.body.append(G.ghost);G.d.classList.add('moving');G.mark=el('div','mark');
+  }
+  G.ghost.style.left=e.clientX-G.dx+'px';G.ghost.style.top=e.clientY-G.dy+'px';
+  const over=inside(boxOf('pright'),e.clientX,e.clientY);$('pright').classList.toggle('over',over);
+  if(over){const rows=[...$('pright').querySelectorAll('.placed:not(.moving)')];
+    const k=rows.findIndex(x=>{const q=x.getBoundingClientRect();return e.clientY<q.top+q.height/2});
+    G.n=k<0?rows.length:k;if(k<0)$('pright').append(G.mark);else rows[k].before(G.mark)}
+  else{G.mark.remove();G.n=inside(boxOf('pbank'),e.clientX,e.clientY)?-1:null}
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+});
+function drop(e){
+  if(!G||e.pointerId!==G.id)return;const g=G;G=null;
+  if(!g.ghost)return;
+  g.ghost.remove();g.mark.remove();g.d.classList.remove('moving');$('pright').classList.remove('over');
+  if(e.type==='pointerup'&&g.n!==null&&g.n!==undefined)place(g.i,g.n);
+  setTimeout(()=>dragged=false,0);
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('preset').onclick=()=>pStart();
+$('pcheck').onclick=()=>{
+  const z=PUZ[P.k];if(P.put.length<z.lines.length){say('pmsg',false,`Use all the steps first. ${plural(z.lines.length-P.put.length,'step')} left.`);return}
+  const r=z.rules.find(([a,b])=>P.put.indexOf(a)>P.put.indexOf(b));
+  if(r){say('pmsg',false,r[2]);pShow([r[0],r[1]]);return}
+  const pos=i=>P.put.indexOf(i),odd=z.block&&z.lines.findIndex((_,i)=>i>z.block[1]&&pos(i)>pos(z.block[0])&&pos(i)<pos(z.block[1]));
+  if(z.block&&odd>=0){say('pmsg',false,'This line is not indented, so it cannot stand in the middle of the function.');pShow([odd]);return}
+  say('pmsg',true,'Correct. Every step has what it needs.');
+};
+pStart();
+
+</script>
+</body>
+</html>
