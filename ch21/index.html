@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 21: How do we build a web application?</title>
+<meta name="description" content="Fill one template with different data, play the part of the router, put the steps of a form in order, find eight mistakes, and compare a notebook with a Python file.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+.shape{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}.shape>div{max-width:100%;min-width:0}.shape .scroll table{min-width:0}
+.null{color:#8E0820}.doc{background:#fff;border:1.5px solid #C9CED8;border-radius:6px;padding:10px 12px;font:14px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#1B2A4B}
+.doc.on{border-color:#E50A2A;background:#FDECEE}.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+.srv>div{background:#fff;border:1.5px solid #1F5FA9;border-radius:6px;padding:10px 12px;font:15px/1.6 Poppins,sans-serif}.srv b{display:block}.srv .big{font-size:34px;font-weight:600;line-height:1.3}
+.moved{color:#8E0820;font-weight:600}select{max-width:100%}input.num{width:88px;font:16px Poppins,sans-serif;padding:9px 10px;border:1.5px solid var(--ink);border-radius:6px}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+iframe{width:100%;border:1.5px solid #1B2A4B;border-radius:6px;background:#fff;display:block}
+textarea.css{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.5 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;padding:10px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B;tab-size:4}
+#csample{border:1.5px solid #C9CED8;border-radius:6px;padding:14px 16px;font:18px/1.5 Poppins,sans-serif;margin:10px 0}
+input[type=color]{width:56px;height:44px;padding:2px;border:1.5px solid var(--ink);border-radius:6px;background:#fff}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 21</p>
+<h1>How do we build a web application?</h1>
+<p>Flask, templates, databases and uploads. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#tpl">Templates</a><a href="#route">Be the router</a><a href="#order">Journey of a form</a><a href="#err">Find the mistake</a><a href="#home">.ipynb or .py</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="tpl"><h2>One template, different data</h2>
+<p>The template is always the same. Python gives it a list of things. Change the list, and watch the page.</p>
+<div class="panel">
+<div class="bar" id="ttog" role="group" aria-label="Data"></div>
+<div class="two"><div><h3>Data from Python</h3><pre id="tdata"></pre><h3>Template</h3><pre id="ttpl"></pre></div>
+<div><h3>HTML that the server sends</h3><pre id="thtml"></pre><h3>Page in the browser</h3><iframe id="tview" title="The page made from the template" sandbox="allow-same-origin" height="210"></iframe></div></div>
+<div class="two"><div><h3>Always true</h3><ul><li>The template file does not change.</li><li>The browser gets only HTML, and never the template.</li><li>The loop makes one row for each thing.</li></ul></div>
+<div><h3>Depends on the data</h3><ul id="tdiff"></ul></div></div>
+<h3>Always true, or not?</h3><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="route"><h2>Be the router</h2>
+<p>A request arrives. Which function answers it? If none fits, choose the number that the server sends.</p>
+<div class="panel">
+<pre id="routes"></pre>
+<p class="ui" id="rask"></p><div class="bar" id="rbtn"></div>
+<p class="msg" id="rmsg" aria-live="polite"></p><div class="bar"><button id="rnext">Next request</button></div>
+</div></section>
+
+<section id="order"><h2>The journey of a form</h2>
+<p>Drag each step into the list, or tap it to add it at the end. To fix a mistake, drag the step to another place, or use its arrows. You never have to start again.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Task"></div>
+<p id="pask"></p>
+<div class="two">
+<div id="pbank"><h3>Steps</h3><div id="pleft"></div></div>
+<div><h3>Your order</h3><div class="slotbox" id="pright"></div></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="pcheck">Check</button><button id="preset">Start again</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="err"><h2>Find the mistake</h2>
+<p>Something is wrong in eight applications. Find the most likely cause.</p>
+<div class="panel"><p class="ui" id="eask"></p><pre id="ecode"></pre><div class="bar" id="ebtn"></div><p class="msg" id="emsg" aria-live="polite"></p><div class="bar"><button id="enext">Next mistake</button></div>
+</div></section>
+
+<section id="home"><h2>One program, two homes: .ipynb and .py</h2>
+<p>In Paper 2, you save a notebook. Real web applications run from a Python file. Switch between them, and see what changes.</p>
+<div class="panel">
+<div class="bar" id="htog" role="group" aria-label="Where the program lives"></div>
+<div class="two"><div><h3>The project folder</h3><pre id="hdir"></pre><h3>The program</h3><pre id="hcode"></pre></div>
+<div><h3>Always true</h3><ul><li>The routes and the functions are the same.</li><li>The folders <span class="code">templates</span> and <span class="code">static</span> are the same.</li><li>The database and the SQL are the same.</li></ul>
+<h3>Depends on the home</h3><ul id="hdiff"></ul></div></div>
+<h3>Which one would you choose?</h3><p class="ui" id="hask"></p>
+<div class="bar"><button id="hnb">Notebook, .ipynb</button><button id="hpy">Python file, .py</button><button id="hnext">Next situation</button></div><p class="msg" id="hmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p>The ZIP file has the first server, the whole lending shelf (as <span class="code">app.ipynb</span> and as <span class="code">app.py</span>), and <span class="code">kayaks.txt</span> for Question 3. Unpack it, run <span class="code">create_db.py</span> once, and then start the application.</p>
+<div class="bar"><a class="ui" href="chapter21.zip" download>Download chapter21.zip</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 1. template and data ---------- */
+const TPL=`<h1>The lending shelf</h1>
+{% if things|length == 0 %}
+    <p>The shelf is empty.</p>
+{% else %}
+    <ul>
+    {% for thing in things %}
+        <li>{{ thing }}</li>
+    {% endfor %}
+    </ul>
+{% endif %}`;
+const DATA={none:['Nothing',[],['The page shows the message, and no list.']],one:['One thing',['Kite'],['The list has one row.']],three:['Three things',['Kite','Drill','Ukulele'],['The list has three rows.']],html:['A name with HTML',['<b>Kite</b>'],['The list has one row.','Jinja has changed < into &lt;, so the page shows the text exactly as it was typed.']]};
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let td='three';
+function tShow(){toggle('ttog',Object.entries(DATA).map(([k,v])=>[k,v[0]]),td,k=>{td=k;tShow()});
+  const L=DATA[td][1],h='<h1>The lending shelf</h1>\n'+(L.length?'<ul>\n'+L.map(x=>'    <li>'+esc(x)+'</li>\n').join('')+'</ul>':'<p>The shelf is empty.</p>');
+  $('tdata').textContent='things = ['+L.map(x=>'"'+x+'"').join(', ')+']';$('ttpl').textContent=TPL;$('thtml').textContent=h;
+  $('tview').srcdoc='<!doctype html><html lang="en"><body style="font:16px/1.5 sans-serif">'+h+'</body></html>';
+  $('tdiff').replaceChildren(...DATA[td][2].map(x=>el('li','',x)))}
+tShow();
+const FACTS=[
+ ['If you add a fourth thing to the database, you must add a line to the template.',false,'The loop repeats its lines for each thing, also for four or four hundred.'],
+ ['The browser can show {{ thing }} by itself.',false,'Only the server fills the gaps. A browser knows nothing about Jinja.'],
+ ['A letter to all parents, with a gap for each name, works like a template.',true,'One text with gaps, and different data for each letter.'],
+ ['You can test a template with a fixed list, before the database exists.',true,'The template does not know where the data comes from.'],
+ ['An f-string such as f"Hello {name}" uses the same idea.',true,'It is a fixed text with a gap that is filled with a value.'],
+ ['The template needs a new design if the data comes from a text file and not from SQL.',false,'Python reads the data. The template gets the same kind of list.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 2. be the router ---------- */
+$('routes').textContent=`@app.route("/")
+def index():
+
+@app.route("/add", methods=["GET", "POST"])
+def add():
+
+@app.route("/search", methods=["POST"])
+def search():
+
+@app.route("/photo/<filename>")
+def photo(filename):`;
+const RQ=[
+ ['GET /','index','The path is /, and a route without methods allows GET.'],
+ ['POST /add','add','The path fits, and POST is in the list of methods.'],
+ ['GET /search','405','The path exists, but this route allows only POST.'],
+ ['GET /photo/kite.jpg','photo','The part in angle brackets takes the value kite.jpg.'],
+ ['GET /photos/kite.jpg','404','There is no route that begins with /photos. One letter is enough.'],
+ ['GET /add','add','The same function shows the empty form for GET.'],
+ ['POST /','405','A route without methods allows GET, but not POST.'],
+ ['GET /index','404','The name of the function is index, but the path is only /.'],
+ ['POST /search','search','The path and the method both fit.'],
+ ['GET /photo/drill.png','photo','One route answers for every file name.']];
+let ri=0;function rShow(){$('rask').textContent='Request: '+RQ[ri][0];say('rmsg',null,'');
+  $('rbtn').replaceChildren(...['index','add','search','photo','404','405'].map(k=>{const b=el('button','',k==='404'?'404 Not Found':k==='405'?'405 Method Not Allowed':k+'()');b.dataset.k=k;b.onclick=()=>{const ok=k===RQ[ri][1];say('rmsg',ok,ok?'Correct. '+RQ[ri][2]:'No. Compare the path first, letter by letter, and then the method.')};return b}))}
+$('rnext').onclick=()=>{ri=(ri+1)%RQ.length;rShow()};rShow();
+
+/* ---------- 3. steps in order ---------- */
+const PUZ={"add": {"name": "Add a thing", "ask": "A user fills in the form and presses \"Add it\". Put the steps in order, until the user sees the new list.", "lines": ["The browser sends POST /add", "The route calls the function add", "The function reads and checks the data", "SQL inserts the new row", "The server answers with a redirect to /", "The browser sends GET /", "SQL selects all rows", "The template makes the HTML page", "The browser shows the list"], "rules": [[0, 1, "The request must arrive before the route can choose."], [1, 2, "The function is called first, and then it reads the data."], [2, 3, "Check the data before you store it."], [3, 4, "Redirect only after the row is stored."], [4, 5, "The browser asks for / because of the redirect."], [5, 6, "The new request must arrive before the list is read."], [6, 7, "The template needs the rows first."], [7, 8, "The browser can show the page only when it is ready."]]}, "photo": {"name": "Upload a photo", "ask": "The function has received a photo with the form. Put its work in order.", "lines": ["Read the photo from request.files", "Check the type of the file", "Clean the name of the file", "Save the file in uploads", "Insert the name of the file into the database", "Redirect to the list"], "rules": [[0, 1, "You can check only what you have read."], [1, 2, "First decide if you accept the file at all."], [2, 3, "The clean name is needed for saving."], [3, 4, "If the file cannot be saved, the database must not name it."], [4, 5, "The list is complete only after the row is inserted."]]}, "real": {"name": "From notebook to server", "ask": "You have tried out an idea in a notebook. Bring it to real users.", "lines": ["Try the idea in app.ipynb", "Copy the program into app.py", "Test every route on localhost", "Add login, HTTPS and a limit for files", "Put it on a server that is always on", "Give the address to the users"], "rules": [[0, 1, "The idea comes first, in the notebook."], [1, 2, "Test the file that will really run."], [2, 3, "First make it work, and then make it safe for strangers."], [3, 4, "Make it safe before strangers can reach it."], [4, 5, "The address works only when the server runs."]]}};
+let P={k:'add'};
+function pStart(k){P={k:k||P.k,put:[]};const n=PUZ[P.k].lines.length,o=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));P.mix=o;say('pmsg',null,'');pShow()}
+function pShow(bad=[]){
+  const z=PUZ[P.k];toggle('ptog',Object.entries(PUZ).map(([k,v])=>[k,v.name]),P.k,pStart);$('pask').textContent=z.ask;
+  const text=(t,i)=>{const e=el(t,'',z.lines[i].trim());e.style.paddingLeft=z.lines[i].search(/\S/)+'ch';return e};
+  const grip=()=>{const g=el('span','grip','\u2807');g.setAttribute('aria-hidden','true');return g};
+  $('pleft').replaceChildren(...P.mix.filter(i=>!P.put.includes(i)).map(i=>{
+    const b=el('button','line');b.dataset.i=i;b.append(grip(),text('span',i));b.onclick=()=>{if(!dragged)place(i,P.put.length)};return b}));
+  $('pright').replaceChildren(...P.put.map((i,n)=>{
+    const d=el('div','placed'+(bad.includes(i)?' bad':''));d.dataset.i=i;d.append(grip(),text('code',i));
+    [['\u25B2','up','Move up',n===0,()=>place(i,n-1)],['\u25BC','down','Move down',n===P.put.length-1,()=>place(i,n+1)],['\u2715','out','Take out',false,()=>place(i,-1)]].forEach(([x,k,l,off,f])=>{
+      const b=el('button',k,x);b.setAttribute('aria-label',`${l}: ${z.lines[i].trim()}`);b.disabled=off;
+      b.onclick=()=>{f();const m=document.querySelector(`.placed[data-i="${i}"]`);if(m){const same=m.querySelector('.'+k);(same.disabled?m.querySelector(k==='up'?'.down':'.up'):same).focus()}};d.append(b)});
+    return d}));
+}
+/* put step i at position n of the program; -1 takes it out */
+function place(i,n){P.put=P.put.filter(x=>x!==i);if(n>=0)P.put.splice(n,0,i);say('pmsg',null,'');pShow()}
+/* drag with a mouse, or with the handle on a touch screen */
+let G=null,dragged=false;
+const boxOf=id=>$(id).getBoundingClientRect(),inside=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+$('order').addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.placed,.line');dragged=false;
+  if(!d||e.button||(e.target.closest('.placed')&&e.target.closest('button'))||(e.pointerType!=='mouse'&&!e.target.closest('.grip')))return;
+  const q=d.getBoundingClientRect();G={d,i:+d.dataset.i,x:e.clientX,y:e.clientY,dx:e.clientX-q.left,dy:e.clientY-q.top,w:q.width,id:e.pointerId};
+});
+addEventListener('pointermove',e=>{
+  if(!G||e.pointerId!==G.id)return;
+  if(!G.ghost){
+    if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6)return;
+    dragged=true;G.ghost=G.d.cloneNode(true);G.ghost.classList.add('ghost');G.ghost.style.width=G.w+'px';G.ghost.setAttribute('aria-hidden','true');document.body.append(G.ghost);G.d.classList.add('moving');G.mark=el('div','mark');
+  }
+  G.ghost.style.left=e.clientX-G.dx+'px';G.ghost.style.top=e.clientY-G.dy+'px';
+  const over=inside(boxOf('pright'),e.clientX,e.clientY);$('pright').classList.toggle('over',over);
+  if(over){const rows=[...$('pright').querySelectorAll('.placed:not(.moving)')];
+    const k=rows.findIndex(x=>{const q=x.getBoundingClientRect();return e.clientY<q.top+q.height/2});
+    G.n=k<0?rows.length:k;if(k<0)$('pright').append(G.mark);else rows[k].before(G.mark)}
+  else{G.mark.remove();G.n=inside(boxOf('pbank'),e.clientX,e.clientY)?-1:null}
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+});
+function drop(e){
+  if(!G||e.pointerId!==G.id)return;const g=G;G=null;
+  if(!g.ghost)return;
+  g.ghost.remove();g.mark.remove();g.d.classList.remove('moving');$('pright').classList.remove('over');
+  if(e.type==='pointerup'&&g.n!==null&&g.n!==undefined)place(g.i,g.n);
+  setTimeout(()=>dragged=false,0);
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('preset').onclick=()=>pStart();
+$('pcheck').onclick=()=>{
+  const z=PUZ[P.k];if(P.put.length<z.lines.length){say('pmsg',false,`Use all the steps first. ${plural(z.lines.length-P.put.length,'step')} left.`);return}
+  const r=z.rules.find(([a,b])=>P.put.indexOf(a)>P.put.indexOf(b));
+  if(r){say('pmsg',false,r[2]);pShow([r[0],r[1]]);return}
+  const pos=i=>P.put.indexOf(i),odd=z.block&&z.lines.findIndex((_,i)=>i>z.block[1]&&pos(i)>pos(z.block[0])&&pos(i)<pos(z.block[1]));
+  if(z.block&&odd>=0){say('pmsg',false,'This line is not indented, so it cannot stand in the middle of the function.');pShow([odd]);return}
+  say('pmsg',true,'Correct. Every step has what it needs.');
+};
+pStart();
+
+/* ---------- 4. mistakes: the first option is the right one ---------- */
+const ER=[
+ ['The server answers 405 when the form is sent.','@app.route("/save")\ndef save():\n    name = request.form["name"]',['The route does not allow POST','The path is wrong','The database is empty'],'Add methods=["POST"] to the route.'],
+ ['The server answers 400 when the form is sent.','<input type="text" name="mail">\n\nmail = request.form["email"]',['The two names are different','The form needs GET','The template is missing'],'The key in request.form must be the name of the input.'],
+ ['Error 500: TemplateNotFound.','project/\n    app.py\n    index.html',['index.html is not in the folder templates','The route is missing','The file needs the ending .txt'],'Flask looks only in the folder templates.'],
+ ['The page has no rows, and there is no error message.','return render_template("list.html", kayaks=rows)\n\n{% for boat in boats %}',['The template uses another name than Python','The database cannot sort','The loop has no end'],'Python passes kayaks, but the template asks for boats. Jinja treats it as empty.'],
+ ['The photo is missing in request.files.','<form action="/add" method="post">\n    <input type="file" name="photo">',['The form has no enctype','The photo is too beautiful','The method must be GET'],'Add enctype="multipart/form-data" to the form.'],
+ ['A reload adds the same thing again.','run_sql("INSERT INTO Thing ...")\nreturn render_template("index.html", things=rows)',['There is no redirect after the POST','The table has no primary key','The browser is too old'],'The reload repeats the last request, the POST. Return redirect(url_for("index")).'],
+ ['You changed the program, but the page is still the old one.','@app.route("/")\ndef home():\n    return "New text"',['The server was not started again','The route must be /home','HTML is not allowed here'],'Stop the server, and start it again. In a notebook, stop the cell and run it again.'],
+ ['A real server imports app.py, and then nothing more happens.','app = Flask(__name__)\n...\napp.run()',['app.run() starts during the import','The variable app has the wrong name','Flask cannot be imported'],'Write if __name__ == "__main__": before app.run(). Then it starts only if you run the file directly.']];
+let ei=0;function eShow(){$('eask').textContent=ER[ei][0];$('ecode').textContent=ER[ei][1];say('emsg',null,'');$('ebtn').replaceChildren(...mix([0,1,2]).map(k=>{const b=el('button','',ER[ei][2][k]);b.dataset.k=k;b.onclick=()=>say('emsg',k===0,k===0?'Correct. '+ER[ei][3]:'That is not the cause. Read the code once more, name by name.');return b}))}
+$('enext').onclick=()=>{ei=(ei+1)%ER.length;eShow()};eShow();
+
+/* ---------- 5. notebook or Python file ---------- */
+const CODE='app = Flask(__name__)\n\n@app.route("/")\ndef index():\n    rows = run_sql("SELECT ...")\n    return render_template("index.html",\n                           things=rows)\n\nif __name__ == "__main__":\n    app.run()';
+const HOME={nb:['Notebook, .ipynb','app.ipynb',['Start: run the cell. Stop: the stop button.','Saved: code, notes and output in one file.','Good for Paper 2, and for trying out ideas.','You can run the cells in the wrong order.']],py:['Python file, .py','app.py',['Start: python app.py in a terminal. Stop: Ctrl + C.','Saved: only the code.','Good for projects, teams and real servers.','Another program can import it. Nobody has to press "Run".']]};
+let hk='nb';function hShow(){toggle('htog',Object.entries(HOME).map(([k,v])=>[k,v[0]]),hk,k=>{hk=k;hShow()});$('hdir').textContent='shelf/\n    '+HOME[hk][1]+'\n    shelf.db\n    templates/\n        index.html\n        add.html\n    static/\n        style.css\n    uploads/';$('hcode').textContent=CODE;$('hdiff').replaceChildren(...HOME[hk][2].map(x=>el('li','',x)))}
+hShow();
+const HQ=[
+ ['Your teacher gives you a task in the style of Paper 2.','nb','The specimen paper asks for .ipynb files.'],
+ ['Your CCA wants a booking page that runs day and night.','py','A server must be able to start it without a person.'],
+ ['You want to see the result of one SQL query, and change it three times.','nb','You see the output directly below each cell.'],
+ ['Four people work on one application, and compare their versions.','py','A Python file has only code, so changes are easy to see.'],
+ ['You want to explain an experiment step by step, with text, code and results.','nb','A notebook keeps all three together.'],
+ ['A test program loads your application every night, and checks each route.','py','Other programs can import a Python file.']];
+let hi=0;function hqShow(){$('hask').textContent=HQ[hi][0];say('hmsg',null,'')}
+const hAns=k=>{const ok=k===HQ[hi][1];say('hmsg',ok,(ok?'Good choice. ':'Think again. ')+HQ[hi][2])};
+$('hnb').onclick=()=>hAns('nb');$('hpy').onclick=()=>hAns('py');$('hnext').onclick=()=>{hi=(hi+1)%HQ.length;hqShow()};hqShow();
+</script>
+</body>
+</html>
