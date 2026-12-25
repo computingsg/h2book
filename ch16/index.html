@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 16: What makes a database trustworthy?</title>
+<meta name="description" content="Change four versions of a database and see which ones break. Test dependencies, split fields into tables and choose relationships.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+.pick td{text-align:center}.pick td:first-child{text-align:left;font-family:"JetBrains Mono",Consolas,monospace}.pick button{min-width:44px;padding:4px;min-height:38px}.pick button[aria-pressed=true]{background:#1B2A4B;color:#fff}.pick button.bad{outline:3px solid var(--bad)}
+.er{max-width:560px}.er svg{width:100%;height:auto;display:block}.er rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.8}.er line{stroke:var(--ink);stroke-width:2}.er text{font:600 17px Poppins,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 16</p>
+<h1>What makes a database trustworthy?</h1>
+<p>Database design. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#same">Same change, four designs</a><a href="#dep">What decides what?</a><a href="#split">Split it into tables</a><a href="#rel">One or many?</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="same"><h2>Same change, four designs</h2>
+<p>Here is the data of the community club, in four designs. Choose a change, and then switch the design. The facts are always the same. Watch how many rows must change, and what goes wrong.</p>
+<div class="panel">
+<h3>The change</h3><div class="bar" id="ctog" role="group" aria-label="Change"></div>
+<h3 style="margin-top:14px">The design</h3><div class="bar" id="dtog" role="group" aria-label="Design"></div>
+<div id="tables"></div>
+<p class="msg" id="smsg" aria-live="polite"></p>
+<div class="two"><div><h3>Always true</h3><ul><li>The database stores the same facts.</li><li>Every sign-up links a member and a class.</li><li>If a fact is stored once, it cannot disagree with itself.</li></ul></div>
+<div><h3>Depends on the design</h3><ul id="sdiff"></ul></div></div>
+<h3>Always true, or not?</h3><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="dep"><h2>What decides what?</h2>
+<p>Field B depends on field A if each value of A always has exactly one value of B. Look at the data, but think about the real club too.</p>
+<div class="panel">
+<div class="scroll" id="big"></div>
+<p class="ui" id="dask"></p>
+<div class="bar"><button id="dyes">Yes, it does</button><button id="dno">No, it does not</button><button id="dnext">Next question</button></div>
+<p class="msg" id="dmsg" aria-live="polite"></p><p class="ui" id="dscore"></p>
+</div></section>
+
+<section id="split"><h2>Split it into tables</h2>
+<p>Bring the data into 3NF. For each table, switch on all the fields that it needs. A key may be in more than one table. You can change any cell after a check, so a mistake never means starting again.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Database"></div>
+<p id="pstory"></p>
+<div class="scroll pick" id="grid"></div>
+<div class="bar"><button id="pcheck" class="main">Check</button><button id="pclear">Clear</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p><pre id="pout" hidden></pre>
+</div></section>
+
+<section id="rel"><h2>One or many?</h2>
+<p>Read the relationship in both directions, and choose the picture that fits.</p>
+<div class="panel">
+<p class="ui" id="rask"></p>
+<div class="bar" id="ropts" role="group" aria-label="Kind of relationship"></div>
+<div class="er" id="er"></div>
+<p class="msg" id="rmsg" aria-live="polite"></p>
+<div class="bar"><button id="rnext">Next pair</button></div>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p><span class="code">loans_flat.txt</span> has the loans of the lending shelf in one table, and <span class="code">read_table.py</span> reads it, for Lab 16.</p>
+<div class="bar"><a class="ui" href="read_table.py" download>Download read_table.py</a><a class="ui" href="loans_flat.txt" download>Download loans_flat.txt</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+/* ---------- 1. four designs: every table is built from the same facts ---------- */
+const MEMBER=[['M01','Mdm Goh','Blk 214'],['M02','Mr Nathan','Blk 214']],TRAINER=[['T1','Devi'],['T2','Farid']],CLASS=[['C1','Cooking','T1'],['C2','Yoga','T2'],['C3','Photos','T2']],
+ SIGN=[['M01','C1','2026-01-12'],['M01','C2','2026-02-03'],['M01','C3','2026-05-20'],['M02','C2','2026-01-15'],['M02','C1','2026-06-08']];
+const by=(t,k)=>t.find(r=>r[0]===k);
+const FULL=SIGN.map(([m,c,d])=>{const cl=by(CLASS,c);return {MemberID:m,MemberName:by(MEMBER,m)[1],Address:by(MEMBER,m)[2],ClassCode:c,ClassName:cl[1],TrainerID:cl[2],TrainerName:by(TRAINER,cl[2])[1],JoinDate:d}});
+const project=(fs)=>{const seen=new Set(),out=[];FULL.forEach(r=>{const v=fs.map(f=>r[f]),k=v.join('|');if(!seen.has(k)){seen.add(k);out.push(v)}});return out};
+const TB=(name,fields,keys)=>({name,fields,keys,rows:project(fields)});
+const DESIGN={
+ list:['One row for each member',()=>[{name:'Members',keys:['MemberID'],fields:['MemberID','MemberName','Address','Classes'],rows:MEMBER.map(m=>[...m,FULL.filter(r=>r.MemberID===m[0]).map(r=>`${r.ClassCode} ${r.ClassName} (${r.TrainerID} ${r.TrainerName}) ${r.JoinDate}`).join('; ')])}],['One field holds a whole list, so this is not even in 1NF.','You cannot sort or search by class.','A class exists only inside a member.']],
+ n1:['1NF',()=>[TB('SignUp',Object.keys(FULL[0]),['MemberID','ClassCode'])],['Every field holds one value.','Facts about members and classes are repeated in every row.','A class exists only if somebody has joined it.']],
+ n2:['2NF',()=>[TB('Member',['MemberID','MemberName','Address'],['MemberID']),TB('Class',['ClassCode','ClassName','TrainerID','TrainerName'],['ClassCode']),TB('SignUp',['MemberID','ClassCode','JoinDate'],['MemberID','ClassCode'])],['Members and classes have their own tables.','The name of a trainer is repeated for every class.','A trainer exists only if there is a class.']],
+ n3:['3NF',()=>[TB('Member',['MemberID','MemberName','Address'],['MemberID']),TB('Class',['ClassCode','ClassName','TrainerID'],['ClassCode']),TB('Trainer',['TrainerID','TrainerName'],['TrainerID']),TB('SignUp',['MemberID','ClassCode','JoinDate'],['MemberID','ClassCode'])],['Every kind of thing has its own table.','Each name and address is stored once.','You need foreign keys to put the facts together again.']]};
+const CHANGE={
+ move:['Mr Nathan moves',(t,r)=>t.fields.includes('Address')&&r.includes('Mr Nathan')],
+ name:['Farid changes his name',(t,r)=>r.some(v=>v.includes('Farid'))],
+ plan:['Plan a new class, Tai Chi',()=>false],
+ leave:['Mdm Goh leaves Photos',(t,r)=>t.name==='Members'?r[0]==='M01':t.fields.includes('JoinDate')&&r.includes('M01')&&r.includes('C3')]};
+let S={d:'n1',c:'move'};
+function sResult(d,c){const ts=DESIGN[d][1]();let n=0;ts.forEach(t=>{t.hot=t.rows.map(r=>CHANGE[c][1](t,r));n+=t.hot.filter(Boolean).length});
+  if(c==='plan'){const t=ts.find(t=>t.name==='Class');if(t){t.rows.push(['C4','Tai Chi','T1','Devi'].slice(0,t.fields.length));t.hot.push('new');n=1}}
+  return {ts,n}}
+function sText(d,c,n){
+  if(c==='move')return n>1?[false,`${n} rows must change. If you forget one, the club has two addresses for the same man.`]:[true,d==='list'?'One row changes. This design is good for this change, but try the others.':'One row changes, in the table Member. No other copy can be forgotten.'];
+  if(c==='name'){if(d==='list')return [false,`${n} rows must change, and the name is hidden inside a long text in each. It is there ${FULL.filter(r=>r.TrainerName==='Farid').length} times.`];return n>1?[false,`${n} rows must change. If you forget one, the same trainer has two names.`]:[true,'One row changes, in the table Trainer.']}
+  if(c==='plan')return n?[true,d==='n2'?'One new row in Class. But you have to type the name of the trainer Devi again, so a new copy is made.':'One new row in Class. The foreign key T1 says who the trainer is.']:[false,'There is no place for the class. A row needs a member, and nobody has joined yet.'];
+  return d==='list'||d==='n1'?[false,'The sign-up goes, but the class goes with it. Nobody else takes Photos, so its name and its trainer are lost.']:[true,'One row of SignUp is deleted. The class Photos is still in the table Class.'];
+}
+function tableEl(t){const b=el('table'),h=el('tr');t.fields.forEach(f=>h.append(el('th',t.keys.includes(f)?'key':'',f)));const th=el('thead');th.append(h);const tb=el('tbody');t.rows.forEach((r,i)=>{const tr=el('tr',t.hot&&t.hot[i]?(t.hot[i]==='new'?'new':'hot'):'');r.forEach(v=>tr.append(el('td','',v)));tb.append(tr)});b.append(th,tb);return b}
+function sShow(){
+  toggle('ctog',Object.entries(CHANGE).map(([k,v])=>[k,v[0]]),S.c,k=>{S.c=k;sShow()});toggle('dtog',Object.entries(DESIGN).map(([k,v])=>[k,v[0]]),S.d,k=>{S.d=k;sShow()});
+  const {ts,n}=sResult(S.d,S.c);$('tables').replaceChildren(...ts.flatMap(t=>{const w=el('div','scroll');w.append(tableEl(t));return [el('p','tn',t.name),w]}));
+  const [ok,m]=sText(S.d,S.c,n);say('smsg',ok,m);$('sdiff').replaceChildren(...DESIGN[S.d][2].map(x=>el('li','',x)));
+}
+sShow();
+const FACTS=[
+ ['A hospital stores the name of the ward in the record of every patient. The same trouble can happen here.',true,'It is the same pattern: a fact about the ward is repeated for each patient. If the ward gets a new name, many rows must change.'],
+ ['A database in 3NF never has the same value in two tables.',false,'Foreign keys repeat a key on purpose. They are links. The other facts are stored once.'],
+ ['A table in 2NF is always in 1NF.',true,'Each normal form includes the one before it.'],
+ ['If a design has more tables, it is always better.',false,'Split a table only if a dependency tells you to. If you split more, you only make more work.'],
+ ['A table with a primary key of one field can break the rule of 3NF.',true,'It cannot have a partial dependency, but a field may still depend on another field that is not a key.'],
+ ['A shared spreadsheet with a list of orders can have an update anomaly.',true,'The trouble does not come from the software. It comes from storing a fact more than once.'],
+ ['Normalisation makes sure that all the data is correct.',false,'It prevents copies that disagree. A wrong address that is stored once is still wrong. For this you need validation and verification.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 2. dependencies ---------- */
+$('big').append(tableEl(DESIGN.n1[1]()[0]));
+const RULE={MemberID:['MemberName','Address'],ClassCode:['ClassName','TrainerID','TrainerName'],TrainerID:['TrainerName'],MemberName:[],Address:[]};
+const ALLQ=Object.keys(RULE).flatMap(a=>Object.keys(FULL[0]).filter(b=>b!==a).map(b=>[a,b]));
+const YESQ=ALLQ.filter(([a,b])=>RULE[a].includes(b)),NOQ=ALLQ.filter(([a,b])=>!RULE[a].includes(b));
+let Q={right:0,tried:0};
+const clash=(a,b)=>{for(let i=0;i<FULL.length;i++)for(let j=i+1;j<FULL.length;j++)if(FULL[i][a]===FULL[j][a]&&FULL[i][b]!==FULL[j][b])return [FULL[i][a],FULL[i][b],FULL[j][b]];return null};
+function dNew(){const p=rnd(2)?YESQ:NOQ;let q;do{q=p[rnd(p.length)]}while(q===Q.q);Q.q=q;Q.first=true;$('dask').textContent=`Does ${q[1]} depend on ${q[0]}?`;say('dmsg',null,'')}
+function dAns(x){const [a,b]=Q.q,t=RULE[a].includes(b),c=clash(a,b);if(Q.first){Q.tried++;if(x===t)Q.right++;Q.first=false}
+  const via=a==='ClassCode'&&b==='TrainerName'?' It goes through TrainerID, so it is a transitive dependency.':'';
+  say('dmsg',x===t,(x===t?'Correct. ':'Look again. ')+(t?`${a} \u2192 ${b}: each value of ${a} has exactly one value of ${b}.${via}`:c?`For ${a} = ${c[0]}, the table has ${c[1]} and also ${c[2]}.`:a==='MemberName'?`This table shows no clash, but two members could have the same name. Then ${a} would not decide ${b}.`:'This table shows no clash, but only by chance. Members from different blocks can join the same class.'));
+  $('dscore').textContent=`Right the first time: ${Q.right} of ${Q.tried}`}
+$('dyes').onclick=()=>dAns(true);$('dno').onclick=()=>dAns(false);$('dnext').onclick=dNew;dNew();
+
+/* ---------- 3. split into tables. t: table -> [key fields, foreign keys, other fields] ---------- */
+const P={
+ bus:['Bus trips','Each trip has a number, one bus, one driver and a date. A bus has a number, a model and a number of seats. A driver has an ID, a name and a licence number.',
+  {Trip:[['TripNo'],['BusNo','DriverID'],['TripDate']],Bus:[['BusNo'],[],['Model','Seats']],Driver:[['DriverID'],[],['DriverName','LicenceNo']]}],
+ cook:['Recipes','A cook writes many recipes. A recipe uses many ingredients, and an ingredient is used in many recipes. For each, we need the amount. An ingredient has a name and a unit, such as gram.',
+  {Cook:[['CookID'],[],['CookName']],Recipe:[['RecipeID'],['CookID'],['RecipeName']],Ingredient:[['IngredientID'],[],['IngredientName','Unit']],Uses:[['RecipeID','IngredientID'],['RecipeID','IngredientID'],['Amount']]}],
+ film:['Cinema','A film has a title and a length in minutes. A hall has a number of seats. A show has one film, one hall and a start time. A booking is for one seat in one show, and has a phone number.',
+  {Film:[['FilmID'],[],['Title','Minutes']],Hall:[['HallNo'],[],['Seats']],Show:[['ShowID'],['FilmID','HallNo'],['StartTime']],Booking:[['ShowID','SeatNo'],['ShowID'],['Phone']]}]};
+const need=(t)=>[...new Set([...t[0],...t[1],...t[2]])];
+let G={k:'bus'};
+function gNew(k){G={k,on:new Set()};const T=P[k][2],fs=[...new Set(Object.values(T).flatMap(need))].sort();G.fs=fs;
+  toggle('ptog',Object.entries(P).map(([k,v])=>[k,v[0]]),k,gNew);$('pstory').textContent=P[k][1];say('pmsg',null,'');$('pout').hidden=true;
+  const tb=el('table'),h=el('tr');h.append(el('th','','Field'),...Object.keys(T).map(x=>el('th','',x)));const th=el('thead');th.append(h);tb.append(th);const body=el('tbody');
+  fs.forEach(f=>{const r=el('tr');r.append(el('td','',f));Object.keys(T).forEach(t=>{const c=el('td'),b=el('button','','\u00a0');b.dataset.c=t+'.'+f;b.setAttribute('aria-label',`${f} in ${t}`);b.setAttribute('aria-pressed',false);
+    b.onclick=()=>{const id=t+'.'+f;G.on.has(id)?G.on.delete(id):G.on.add(id);const on=G.on.has(id);b.textContent=on?'\u2713':'\u00a0';b.setAttribute('aria-pressed',on);b.classList.remove('bad');$('pout').hidden=true;say('pmsg',null,'')};c.append(b);r.append(c)});body.append(r)});
+  tb.append(body);$('grid').replaceChildren(tb)}
+function gCheck(){const T=P[G.k][2],wrong=[];document.querySelectorAll('#grid button').forEach(b=>b.classList.remove('bad'));
+  if(!G.on.size){say('pmsg',false,'Switch on some fields first.');return}
+  const home=f=>Object.entries(T).find(([n,t])=>t[2].includes(f)||(t[0].length===1&&t[0][0]===f)||(f==='SeatNo'&&n==='Booking'));
+  for(const [n,t] of Object.entries(T)){const w=need(t);
+    for(const f of G.fs){const on=G.on.has(n+'.'+f),ok=w.includes(f);if(on===ok)continue;
+      let m;if(on){const [hn,ht]=home(f);m=f==='SeatNo'?'A seat number says something only for one show. It belongs to a booking.':ht[0].length===1&&ht[0][0]===f?ht[1].some(x=>t[0].length===1&&t[0][0]===x)?`${n} does not need ${f}. The link is already in ${hn}. The foreign key belongs on the side of the many.`:`${n} does not need ${f}. Is there really a direct link between ${n} and ${hn}?`:`${f} depends on ${ht[0].join(' and ')}. Store it once, in ${hn}.`}
+      else if(t[0].includes(f)&&!t[1].includes(f))m=`${n} needs a key. Which field is different for each of its records?`;
+      else if(t[1].includes(f))m=`How does a record in ${n} know its ${home(f)[0].toLowerCase()}? It needs a foreign key.`;
+      else m=`Something is missing in ${n}. Which other facts depend on its key?`;
+      wrong.push([on?0:t[0].includes(f)?1:2,n+'.'+f,m,on])}}
+  if(!wrong.length){say('pmsg',true,'Correct. This is in 3NF. Every field depends on the key, the whole key, and nothing but the key.');
+    $('pout').textContent=Object.entries(T).map(([n,t])=>`${n} (${need(t).join(', ')})\n   primary key: ${t[0].join(' + ')}${t[1].length?'\n   foreign key: '+t[1].join(', '):''}`).join('\n');$('pout').hidden=false;return}
+  wrong.sort((a,b)=>a[0]-b[0]);const x=wrong[0];if(x[3])document.querySelector(`[data-c="${x[1]}"]`).classList.add('bad');
+  say('pmsg',false,`${plural(wrong.length,'cell')} to change. ${x[2]}`)}
+$('pcheck').onclick=gCheck;$('pclear').onclick=()=>gNew(G.k);gNew('bus');
+
+/* ---------- 4. relationships: [A, B, how many B for one A, how many A for one B, sentence] ---------- */
+const PAIR=[
+ ['Mother','Child','m','1','A mother may have many children. Each child has one birth mother.'],
+ ['Student','CCA','m','m','A student may join several CCAs, and a CCA has many students.'],
+ ['Country','Capital','1','1','In most cases, a country has one capital city, and a city is the capital of one country.'],
+ ['Flight','Pilot','m','m','A flight has at least two pilots, and a pilot flies many flights.'],
+ ['Letter','Sender','1','m','A letter has one sender, and a person may send many letters.'],
+ ['Song','Playlist','m','m','A song can be in many playlists, and a playlist has many songs.'],
+ ['Person','Passport','1','1','Think of valid Singapore passports: one for each person, and each belongs to one person.'],
+ ['Hawker','Order','m','1','A hawker takes many orders. Each order goes to one hawker.'],
+ ['Employee','Manager','1','m','Here, each employee has one manager, and a manager has several employees.'],
+ ['Doctor','Patient','m','m','Over time, a doctor sees many patients, and a patient may see several doctors.']];
+let L={i:rnd(PAIR.length),pick:null};
+const KINDS=[['1','1'],['m','1'],['1','m'],['m','m']];
+const MANY={Child:'children',CCA:'CCAs',Country:'countries',Person:'people'};
+const word=(k,n)=>k==='1'?'one '+(n==='CCA'?n:n.toLowerCase()):'many '+(MANY[n]||n.toLowerCase()+'s');
+function erPic(a,b,k){const s=[],line=(x1,y1,x2,y2)=>s.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+  const end=(x,d,c)=>{if(c==='m')[-13,0,13].forEach(q=>line(x+d*24,45,x,45+q));else line(x+d*16,34,x+d*16,56)};
+  if(k){line(170,45,390,45);end(170,1,k[1]);end(390,-1,k[0])}
+  $('er').innerHTML=`<svg viewBox="0 0 560 90" role="img" aria-label="${k?word(k[1],a)+', '+word(k[0],b):a+' and '+b}">${s.join('')}<rect x="10" y="15" width="160" height="60" rx="5"/><rect x="390" y="15" width="160" height="60" rx="5"/><text x="90" y="51">${a}</text><text x="470" y="51">${b}</text></svg>`}
+function rShow(){const [a,b,x,y,why]=PAIR[L.i];$('rask').textContent=`${a} and ${b}`;
+  toggle('ropts',KINDS.map(k=>[k.join(''),`${word(k[1],a)}, ${word(k[0],b)}`]),L.pick,k=>{L.pick=k;rShow()});erPic(a,b,L.pick);
+  if(!L.pick){say('rmsg',null,'');return}
+  const ok=L.pick===x+y;
+  const fk=x+y==='mm'?` You need a link table with two foreign keys, one for ${a} and one for ${b}.`:x+y==='11'?' The foreign key can be on either side.':` The foreign key is in the table ${x==='m'?b:a}, on the side of the many.`;
+  say('rmsg',ok,ok?'Correct. '+why+fk:L.pick[0]!==x?`Not yet. Take one ${a.toLowerCase()}. Is there only one ${b==='CCA'?b:b.toLowerCase()} for it, or can there be many?`:`Not yet. Now read it from the other side. Take one ${b==='CCA'?b:b.toLowerCase()}. Is there only one ${a.toLowerCase()} for it, or can there be many?`)}
+$('rnext').onclick=()=>{L={i:(L.i+1)%PAIR.length,pick:null};rShow()};rShow();
+</script>
+</body>
+</html>

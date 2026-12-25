@@ -1,0 +1,8 @@
+LoanID,BookID,Title,Author,PersonID,Name,Block,DateOut
+L01,B1,Star Maps,Lim,P1,Mei,214,2026-11-02
+L02,B2,Night Train,Osman,P2,Mr Tan,216,2026-11-03
+L03,B3,Coral Reef,Lim,P1,Mei,214,2026-11-09
+L04,B1,Star Maps,Lim,P3,Devi,214,2026-11-16
+L05,B4,Frog Pond,Kaur,P2,Mr Tan,216,2026-11-20
+L06,B2,Night Train,Osman,P1,Mei,214,2026-11-21
+L07,B1,Star Maps,Lim,P2,Mr Tan,216,2026-12-01
