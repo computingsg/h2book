@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 20: What makes a web page easy to use?</title>
+<meta name="description" content="Write CSS and see the result at once, dress one page in three designs, put the lines of an HTML page in order, and measure the contrast of two colours.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Poppins:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="../assets/activity.css?v=14">
+<style>
+.bar button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two h3{margin:8px 0}.two ul{margin:0;padding-left:20px}.two li{margin:4px 0}
+.line{display:block;width:100%;text-align:left;font:15px "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;margin:5px 0;padding:9px 12px}
+.slotbox{border:2px dashed var(--line);border-radius:8px;padding:6px 8px 26px;min-height:140px}
+.slotbox.over{border-color:#0F766E;background:var(--pale)}
+.placed{display:flex;align-items:stretch;gap:4px;margin:5px 0;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;cursor:grab;user-select:none;-webkit-user-select:none}
+.placed.bad{border:2.5px solid var(--bad)}
+.placed code{flex:1;min-width:0;font:15px/1.45 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;padding:10px 2px;align-self:center}
+.placed button{min-height:44px;width:36px;padding:0;border:0;background:transparent;font-size:15px}
+.grip{display:grid;place-items:center;width:26px;flex:none;color:var(--mute);cursor:grab;touch-action:none;font-size:18px}
+.line{user-select:none;-webkit-user-select:none;display:flex!important;padding-left:0!important}
+.mark{height:4px;border-radius:2px;background:#C98A00;margin:3px 0}
+.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;box-shadow:0 6px 18px rgba(0,0,0,.3);margin:0!important}
+.moving{opacity:.35}
+.line span,.placed code,.log,pre{font-variant-ligatures:none}
+@media(min-width:621px){#order .two{grid-template-columns:5fr 7fr}}
+.opt{font-family:"JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;white-space:pre}
+.scroll{overflow-x:auto;margin:6px 0 14px}.scroll table{width:auto;min-width:50%}.scroll td,.scroll th{padding:6px 10px;font-size:14px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll .hot td{background:#FDECEE;color:#8E0820;font-weight:600}.scroll .new td{background:#E5EEF9;color:#1B2A4B;font-weight:600}.scroll .key{text-decoration:underline}
+.tn{font:600 15px "JetBrains Mono",Consolas,monospace;margin:10px 0 0}
+.shape{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-start}.shape>div{max-width:100%;min-width:0}.shape .scroll table{min-width:0}
+.null{color:#8E0820}.doc{background:#fff;border:1.5px solid #C9CED8;border-radius:6px;padding:10px 12px;font:14px/1.5 "JetBrains Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#1B2A4B}
+.doc.on{border-color:#E50A2A;background:#FDECEE}.srv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+.srv>div{background:#fff;border:1.5px solid #1F5FA9;border-radius:6px;padding:10px 12px;font:15px/1.6 Poppins,sans-serif}.srv b{display:block}.srv .big{font-size:34px;font-weight:600;line-height:1.3}
+.moved{color:#8E0820;font-weight:600}select{max-width:100%}input.num{width:88px;font:16px Poppins,sans-serif;padding:9px 10px;border:1.5px solid var(--ink);border-radius:6px}
+pre{white-space:pre-wrap}
+@media(max-width:620px){.two{grid-template-columns:1fr;gap:8px}.scroll td,.scroll th{padding:5px 6px;font-size:13px}}
+iframe{width:100%;border:1.5px solid #1B2A4B;border-radius:6px;background:#fff;display:block}
+textarea.css{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.5 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;padding:10px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:#1B2A4B;tab-size:4}
+#csample{border:1.5px solid #C9CED8;border-radius:6px;padding:14px 16px;font:18px/1.5 Poppins,sans-serif;margin:10px 0}
+input[type=color]{width:56px;height:44px;padding:2px;border:1.5px solid var(--ink);border-radius:6px;background:#fff}
+</style>
+</head>
+<body>
+<header><div>
+<p><a href="../" style="color:#fff">H2 Computing (The Missing Textbook)</a>, Chapter 20</p>
+<h1>What makes a web page easy to use?</h1>
+<p>Usability, HTML and CSS. Practise here, then go back to the book.</p>
+<nav aria-label="On this page"><a href="#look">Three designs</a><a href="#css">Write CSS</a><a href="#order">Build a page</a><a href="#con">Contrast</a><a href="#use">Usability</a><a href="#app">Web or native</a><a href="#files">Files</a></nav>
+</div></header>
+<main>
+
+<section id="look"><h2>One page, three designs</h2>
+<p>The HTML file is always the same. Only the CSS file changes.</p>
+<div class="panel">
+<div class="bar" id="ltog" role="group" aria-label="Design"></div>
+<iframe id="lview" title="The page of the lending shelf" sandbox="allow-same-origin" height="520"></iframe>
+<details><summary class="ui">Show the CSS file</summary><pre id="lcss"></pre></details>
+<div class="two"><div><h3>Always true</h3><ul><li>The words and the picture are the same.</li><li>The order of the elements is the same.</li><li>A screen reader reads the same text.</li></ul></div>
+<div><h3>Depends on the design</h3><ul id="ldiff"></ul></div></div>
+<h3>Always true, or not?</h3><p class="ui" id="fact"></p>
+<div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
+<p class="msg" id="fmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="css"><h2>Write CSS, and see the result</h2>
+<p>Each task asks for one change. Write the rule, and watch the page. Any rule that does the job is accepted.</p>
+<div class="panel">
+<p class="ui" id="task"></p>
+<div class="two"><div><label class="ui" for="code">Your CSS</label><textarea class="css" id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+<div><p class="ui" style="margin:0">The page</p><iframe id="view" title="The page with your CSS" sandbox="allow-same-origin" height="330"></iframe></div></div>
+<details><summary class="ui">Show the HTML</summary><pre id="html"></pre></details>
+<div class="bar"><button id="ccheck" class="main">Check</button><button id="cshow">Show one answer</button><button id="cprev">Previous task</button><button id="cnext">Next task</button></div>
+<p class="msg" id="cmsg" aria-live="polite"></p><p class="ui" id="cscore"></p>
+</div></section>
+
+<section id="order"><h2>Build a page</h2>
+<p>Drag each line into the file, or tap it to add it at the end. To fix a mistake, drag the line to another place, or use its arrows. You never have to start again.</p>
+<div class="panel">
+<div class="bar" id="ptog" role="group" aria-label="Task"></div>
+<p id="pask"></p>
+<div class="two">
+<div id="pbank"><h3>Lines</h3><div id="pleft"></div></div>
+<div><h3>Your file</h3><div class="slotbox" id="pright"></div></div>
+</div>
+<div class="bar" style="margin-top:12px"><button id="pcheck">Check</button><button id="preset">Start again</button></div>
+<p class="msg" id="pmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="con"><h2>Can everybody read it?</h2>
+<p>Choose two colours. The guidelines ask for a contrast of at least 4.5 : 1 for normal text.</p>
+<div class="panel">
+<div class="bar"><label class="ui" for="c1">Text</label><input type="color" id="c1" value="#bbbbbb"><label class="ui" for="c2">Background</label><input type="color" id="c2" value="#ffffff"></div>
+<p id="csample">Borrow a thing for one week. It is free.</p><p class="msg" id="kmsg" aria-live="polite"></p>
+<h3>First guess, then measure</h3><p id="gsample" style="padding:14px 16px;border-radius:6px;font:18px/1.5 Poppins,sans-serif"></p>
+<div class="bar"><button id="gyes">Enough contrast</button><button id="gno">Not enough</button><button id="gnext">Next pair</button></div><p class="msg" id="gmsg" aria-live="polite"></p>
+</div></section>
+
+<section id="use"><h2>Which principle is broken?</h2>
+<p>These are real kinds of problems. Find the principle that helps most.</p>
+<div class="panel"><p class="ui" id="uask"></p><div class="bar" id="ubtn"></div><p class="msg" id="umsg" aria-live="polite"></p><div class="bar"><button id="unext">Next problem</button></div>
+</div></section>
+
+<section id="app"><h2>Web or native?</h2>
+<p>Advise the client. Ask what the users need.</p>
+<div class="panel"><p class="ui" id="aask"></p><div class="bar"><button id="aweb">Web application</button><button id="anat">Native application</button><button id="anext">Next client</button></div><p class="msg" id="amsg" aria-live="polite"></p>
+</div></section>
+
+<section id="files"><h2>Files for the chapter</h2>
+<p>The ZIP file has the pages <span class="code">index.html</span> and <span class="code">add.html</span>, both designs, the pictures, and the program for the contrast. Unpack it into one folder, and open <span class="code">index.html</span> in a browser.</p>
+<div class="bar"><a class="ui" href="chapter20.zip" download>Download chapter20.zip</a></div>
+</section>
+</main>
+<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate. Your answers on this page are not saved or sent.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const say=(id,good,text)=>{const s=document.createElement('span');s.className=good===null?'':good?'good':'no';s.textContent=text;$(id).replaceChildren(s)};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const toggle=(id,names,now,set)=>$(id).replaceChildren(...names.map(([k,x])=>{const b=el('button','',x);b.setAttribute('aria-pressed',k===now);b.onclick=()=>{set(k);$(id).querySelector('[aria-pressed=true]').focus()};return b}));
+
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 1. three designs ---------- */
+const PAGE="\n    <h1>The lending shelf<\/h1>\n    <p>Borrow a thing for one week. It is <b>free<\/b>.<\/p>\n    <img src=\"shelf.jpg\" alt=\"A wooden shelf with games and tools\">\n    <h2>On the shelf today<\/h2>\n    <table>\n        <tr><th>Thing<\/th><th>Owner<\/th><\/tr>\n        <tr><td>Kite<\/td><td>Farid<\/td><\/tr>\n        <tr><td>Drill<\/td><td>Mdm Goh<\/td><\/tr>\n    <\/table>\n    <p class=\"help\">New here? <a href=\"help.html\">Get help<\/a><\/p>\n";
+const CSS1="body {\n    font-family: Georgia;\n    font-size: 11px;\n    color: #BBBBBB;\n    margin: 24px;\n}\nh1 {\n    font-size: 16px;\n}\na {\n    color: #BBBBBB;\n    text-decoration: none;\n}",CSS2="body {\n    font-family: Arial;\n    font-size: 20px;\n    color: #1B2A4B;\n    margin: 24px;\n}\nh1 {\n    font-size: 40px;\n    text-align: center;\n}\nth {\n    background: #1B2A4B;\n    color: white;\n}\nth, td {\n    border: 1px solid #1B2A4B;\n    padding: 12px;\n}\n.help {\n    background: #FBEBDD;\n    padding: 16px;\n}";
+/* a page in a frame without scripts; the CSS is set as text, so it cannot close its own tag */
+function put(f,body,css){f.srcdoc='<!doctype html><html lang="en"><head><style></style></head><body>'+body+'</body></html>';return new Promise(r=>{f.onload=()=>{f.contentDocument.querySelector('style').textContent=css;f.contentDocument.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()});r(f.contentDocument)}})}
+const LOOK={none:['No CSS file','',['The browser uses its own simple design.','Headings are large, and links are blue.']],first:['Arjun\u2019s first design',CSS1,['The text is tiny, with little contrast.','Nobody can see that there is a link.']],good:['After the test',CSS2,['The text is large, with high contrast.','The table and the box for help stand out.']]};
+let lk='first';
+function lShow(){toggle('ltog',Object.entries(LOOK).map(([k,v])=>[k,v[0]]),lk,k=>{lk=k;lShow()});put($('lview'),PAGE,LOOK[lk][1]);$('lcss').textContent=LOOK[lk][1]||'(empty)';$('ldiff').replaceChildren(...LOOK[lk][2].map(x=>el('li','',x)))}
+lShow();
+const FACTS=[
+ ['If you delete the CSS file, the words of the page are lost.',false,'The words are in the HTML file. Only the design is lost.'],
+ ['One CSS file can be used by a hundred pages.',true,'Each page needs only one line with <link>. A change in the CSS file reaches them all.'],
+ ['A page that looks good is also easy to use.',false,'Arjun\u2019s first design was elegant, but nobody could read it. Test it with people.'],
+ ['A class with getters is similar: you can change the inside, and the code that uses it stays the same.',true,'Two parts are separated, so that each can change alone. It is the same idea.'],
+ ['A song can be printed in large letters or read aloud. The song itself is the content.',true,'The content is separated from its appearance, also without a computer.'],
+ ['To change the colour of all headings on ten pages, you must open ten HTML files.',false,'If all pages use the same CSS file, you change one rule.']];
+let fi=rnd(FACTS.length);
+function fShow(){$('fact').textContent=FACTS[fi][0];say('fmsg',null,'')}
+const fAns=x=>say('fmsg',x===FACTS[fi][1],(x===FACTS[fi][1]?'Correct. ':'Think again. ')+FACTS[fi][2]);
+$('fyes').onclick=()=>fAns(true);$('fno').onclick=()=>fAns(false);$('fnext').onclick=()=>{fi=(fi+1)%FACTS.length;fShow()};fShow();
+
+/* ---------- 2. write CSS: [task, start, answer, checks: [selector, property, wanted value, hint]] ---------- */
+const BODY='<h1>Night safari walk</h1>\n<p>Meet at the gate at 7 pm.</p>\n<p class="help">Bring water and a torch.</p>\n<table>\n    <tr><th>Animal</th><th>Seen</th></tr>\n    <tr><td>Owl</td><td>2</td></tr>\n    <tr><td>Colugo</td><td>1</td></tr>\n</table>\n<p id="total">Total: 3 animals</p>';
+const RED='rgb(255, 0, 0)',WH='rgb(255, 255, 255)',BL='rgb(0, 0, 0)',NO='rgba(0, 0, 0, 0)';
+const TASKS=[
+ ['Make the heading h1 red.','h1 {\n    \n}','h1 {\n    color: red;\n}',[['h1','color',RED,'The property for the colour of the text is color.'],['p','color',BL,'Only the heading should change.']]],
+ ['Put the heading h1 in the centre, with a font size of 40px.','','h1 {\n    text-align: center;\n    font-size: 40px;\n}',[['h1','textAlign','center','The property is text-align. The value is center, in American spelling.'],['h1','fontSize','40px','The property is font-size. Do not forget the unit px.'],['p','textAlign',['start','left'],'Only the heading should be in the centre.']]],
+ ['Give all header cells (th) a navy background and white text.','','th {\n    background: navy;\n    color: white;\n}',[['th','backgroundColor','rgb(0, 0, 128)','The property is background.'],['th','color',WH,'White text also needs a rule: color.'],['td','backgroundColor',NO,'Only th should change, and not td.']]],
+ ['Give the paragraph with the class help a yellow background. The other paragraphs stay as they are.','','.help {\n    background: yellow;\n}',[['.help','backgroundColor','rgb(255, 255, 0)','A class needs a dot in front of its name.'],['p','backgroundColor',NO,'Only the paragraph of the class help should change. Which selector chooses it?']]],
+ ['Make the element with the id total bold.','','#total {\n    font-weight: bold;\n}',[['#total','fontWeight','700','An id needs a # in front of its name. The property is font-weight.'],['p','fontWeight','400','Only one element should be bold.']]],
+ ['Give all data cells (td) 12px of space inside, and a solid line of 2px at the bottom only.','','td {\n    padding: 12px;\n    border-bottom: 2px solid black;\n}',[['td','paddingTop','12px','Space inside the border is called padding.'],['td','paddingLeft','12px','The space should be on all four sides.'],['td','borderBottomWidth','2px','Use border-bottom with a width, a style and a colour.'],['td','borderBottomStyle','solid','The style of the line is solid.'],['td','borderTopWidth','0px','The line should be at the bottom only.'],['th','paddingTop','1px','Only td should change, and not th.']]],
+ ['The class help should have red text. Do not delete the first rule.','p {\n    color: blue;\n}\n','p {\n    color: blue;\n}\n.help {\n    color: red;\n}',[['p','color','rgb(0, 0, 255)','The rule for p is missing. Leave it in.'],['.help','color',RED,'A class is stronger than the type of the element. Add a rule for .help.'],['#total','color','rgb(0, 0, 255)','Only the class help should be red.']]],
+ ['Give the whole page the font Arial and 30px of space around it. Use only one rule.','','body {\n    font-family: Arial;\n    margin: 30px;\n}',[['body','fontFamily',/^arial/i,'The property is font-family.'],['td','fontFamily',/^arial/i,'Which element contains all the others that you can see?'],['body','marginTop','30px','Space outside is called margin.'],['body','marginLeft','30px','The space should be on all four sides.']]]];
+let ti=0,done=new Set(),doc=null;$('html').textContent=BODY;
+async function tShow(){$('task').textContent=`Task ${ti+1} of ${TASKS.length}. ${TASKS[ti][0]}`;$('code').value=TASKS[ti][1];say('cmsg',null,'');$('cscore').textContent=`Solved: ${done.size} of ${TASKS.length}`;$('cprev').disabled=ti===0;$('cnext').disabled=ti===TASKS.length-1;doc=null;doc=await put($('view'),BODY,$('code').value)}
+const upd=()=>{if(doc)doc.querySelector('style').textContent=$('code').value};
+$('code').oninput=()=>{upd();say('cmsg',null,'')};
+$('ccheck').onclick=()=>{if(!doc)return;upd();const v=$('code').value;
+  const w=doc.defaultView,bad=TASKS[ti][3].find(([s,p,want])=>{const x=w.getComputedStyle(doc.querySelector(s))[p];return !(want instanceof RegExp?want.test(x):[].concat(want).includes(x))});
+  if(!bad){done.add(ti);say('cmsg',true,'Correct. The page looks as it should.');$('cscore').textContent=`Solved: ${done.size} of ${TASKS.length}`;return}
+  const n=c=>v.split(c).length-1;
+  say('cmsg',false,!v.trim()?'Write a rule first: a selector, and then { property: value; }.':n('{')!==n('}')?'Look at the braces. Each { needs a }.':/\w\s*=/.test(v)?'CSS uses a colon between property and value, and not an equals sign.':bad[3])};
+$('cshow').onclick=()=>{$('code').value=TASKS[ti][2];upd();say('cmsg',null,'This is one way to do it. There are others.')};
+$('cprev').onclick=()=>{ti--;tShow()};$('cnext').onclick=()=>{ti++;tShow()};tShow();
+
+/* ---------- 3. lines in order ---------- */
+const PUZ={
+ page:{name:'A whole page',ask:'Build a page with a title in the tab, a design from a CSS file, and one heading.',
+  lines:['<!doctype html>','<html>','<head>','    <title>The lending shelf</title>','    <link rel="stylesheet" href="style.css">','</head>','<body>','    <h1>The lending shelf</h1>','</body>','</html>'],
+  rules:[[0,1,'The first line of a page says that it is HTML.'],[1,2,'Everything except the first line is inside html.'],[2,3,'The title belongs inside the head.'],[2,4,'The link to the CSS file belongs inside the head.'],[3,5,'The title belongs inside the head, so close the head after it.'],[4,5,'The link belongs inside the head, so close the head after it.'],[5,6,'Close the head before you open the body.'],[6,7,'What people see on the page is inside the body.'],[7,8,'The heading is inside the body, so close the body after it.'],[8,9,'The body was opened last, so it is closed first.']]},
+ table:{name:'A table',ask:'Build a table with one row. The first column is Day. Below the table, there is a paragraph with the source.',
+  lines:['<table>','    <tr>','        <th>Day</th>','        <th>Tide</th>','    </tr>','</table>','<p>Source: tide table</p>'],
+  rules:[[0,1,'A row is inside the table.'],[1,2,'A cell is inside a row.'],[2,3,'The first column is Day.'],[3,4,'Both cells are inside the row.'],[4,5,'The row was opened last, so it is closed first.'],[5,6,'The paragraph is below the table.']]},
+ form:{name:'A form',ask:'Build a form that asks for a thing. The question is before the box, and the button is the last thing in the form.',
+  lines:['<form action="/add" method="post">','    <p>','        What is it?','        <input type="text" name="thing">','    </p>','    <input type="submit" value="Add it">','</form>'],
+  rules:[[0,1,'The browser sends only what is inside the form.'],[1,2,'The question is inside the paragraph.'],[2,3,'The question comes before the box.'],[3,4,'The box is indented for the paragraph, so close the paragraph after it.'],[4,5,'The button is not a part of the paragraph.'],[5,6,'The button must be inside the form. Otherwise it sends nothing.']]}};
+let P={k:'page'};
+function pStart(k){P={k:k||P.k,put:[]};const n=PUZ[P.k].lines.length,o=[...Array(n).keys()];do{for(let i=n-1;i>0;i--){const j=rnd(i+1);[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));P.mix=o;say('pmsg',null,'');pShow()}
+function pShow(bad=[]){
+  const z=PUZ[P.k];toggle('ptog',Object.entries(PUZ).map(([k,v])=>[k,v.name]),P.k,pStart);$('pask').textContent=z.ask;
+  const text=(t,i)=>{const e=el(t,'',z.lines[i].trim());e.style.paddingLeft=z.lines[i].search(/\S/)+'ch';return e};
+  const grip=()=>{const g=el('span','grip','\u2807');g.setAttribute('aria-hidden','true');return g};
+  $('pleft').replaceChildren(...P.mix.filter(i=>!P.put.includes(i)).map(i=>{
+    const b=el('button','line');b.dataset.i=i;b.append(grip(),text('span',i));b.onclick=()=>{if(!dragged)place(i,P.put.length)};return b}));
+  $('pright').replaceChildren(...P.put.map((i,n)=>{
+    const d=el('div','placed'+(bad.includes(i)?' bad':''));d.dataset.i=i;d.append(grip(),text('code',i));
+    [['\u25B2','up','Move up',n===0,()=>place(i,n-1)],['\u25BC','down','Move down',n===P.put.length-1,()=>place(i,n+1)],['\u2715','out','Take out',false,()=>place(i,-1)]].forEach(([x,k,l,off,f])=>{
+      const b=el('button',k,x);b.setAttribute('aria-label',`${l}: ${z.lines[i].trim()}`);b.disabled=off;
+      b.onclick=()=>{f();const m=document.querySelector(`.placed[data-i="${i}"]`);if(m){const same=m.querySelector('.'+k);(same.disabled?m.querySelector(k==='up'?'.down':'.up'):same).focus()}};d.append(b)});
+    return d}));
+}
+/* put step i at position n of the program; -1 takes it out */
+function place(i,n){P.put=P.put.filter(x=>x!==i);if(n>=0)P.put.splice(n,0,i);say('pmsg',null,'');pShow()}
+/* drag with a mouse, or with the handle on a touch screen */
+let G=null,dragged=false;
+const boxOf=id=>$(id).getBoundingClientRect(),inside=(r,x,y)=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;
+$('order').addEventListener('pointerdown',e=>{
+  const d=e.target.closest('.placed,.line');dragged=false;
+  if(!d||e.button||(e.target.closest('.placed')&&e.target.closest('button'))||(e.pointerType!=='mouse'&&!e.target.closest('.grip')))return;
+  const q=d.getBoundingClientRect();G={d,i:+d.dataset.i,x:e.clientX,y:e.clientY,dx:e.clientX-q.left,dy:e.clientY-q.top,w:q.width,id:e.pointerId};
+});
+addEventListener('pointermove',e=>{
+  if(!G||e.pointerId!==G.id)return;
+  if(!G.ghost){
+    if(Math.hypot(e.clientX-G.x,e.clientY-G.y)<6)return;
+    dragged=true;G.ghost=G.d.cloneNode(true);G.ghost.classList.add('ghost');G.ghost.style.width=G.w+'px';G.ghost.setAttribute('aria-hidden','true');document.body.append(G.ghost);G.d.classList.add('moving');G.mark=el('div','mark');
+  }
+  G.ghost.style.left=e.clientX-G.dx+'px';G.ghost.style.top=e.clientY-G.dy+'px';
+  const over=inside(boxOf('pright'),e.clientX,e.clientY);$('pright').classList.toggle('over',over);
+  if(over){const rows=[...$('pright').querySelectorAll('.placed:not(.moving)')];
+    const k=rows.findIndex(x=>{const q=x.getBoundingClientRect();return e.clientY<q.top+q.height/2});
+    G.n=k<0?rows.length:k;if(k<0)$('pright').append(G.mark);else rows[k].before(G.mark)}
+  else{G.mark.remove();G.n=inside(boxOf('pbank'),e.clientX,e.clientY)?-1:null}
+  if(e.clientY<60)scrollBy(0,-12);else if(e.clientY>innerHeight-60)scrollBy(0,12);
+});
+function drop(e){
+  if(!G||e.pointerId!==G.id)return;const g=G;G=null;
+  if(!g.ghost)return;
+  g.ghost.remove();g.mark.remove();g.d.classList.remove('moving');$('pright').classList.remove('over');
+  if(e.type==='pointerup'&&g.n!==null&&g.n!==undefined)place(g.i,g.n);
+  setTimeout(()=>dragged=false,0);
+}
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+$('preset').onclick=()=>pStart();
+$('pcheck').onclick=()=>{
+  const z=PUZ[P.k];if(P.put.length<z.lines.length){say('pmsg',false,`Use all the lines first. ${plural(z.lines.length-P.put.length,'line')} left.`);return}
+  const r=z.rules.find(([a,b])=>P.put.indexOf(a)>P.put.indexOf(b));
+  if(r){say('pmsg',false,r[2]);pShow([r[0],r[1]]);return}
+  const pos=i=>P.put.indexOf(i),odd=z.block&&z.lines.findIndex((_,i)=>i>z.block[1]&&pos(i)>pos(z.block[0])&&pos(i)<pos(z.block[1]));
+  if(z.block&&odd>=0){say('pmsg',false,'This line is not indented, so it cannot stand in the middle of the function.');pShow([odd]);return}
+  say('pmsg',true,'Correct. A browser can show this.');
+};
+pStart();
+
+
+/* ---------- 4. contrast ---------- */
+const chan=v=>{v/=255;return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4};
+const light=c=>0.2126*chan(parseInt(c.slice(1,3),16))+0.7152*chan(parseInt(c.slice(3,5),16))+0.0722*chan(parseInt(c.slice(5,7),16));
+const contrast=(a,b)=>{const x=light(a),y=light(b);return(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+const cut1=x=>(Math.floor(x*10)/10).toFixed(1);   // never round 4.46 up to a pass
+function kShow(){const a=$('c1').value,b=$('c2').value,r=contrast(a,b);$('csample').style.color=a;$('csample').style.background=b;say('kmsg',r>=4.5,`The contrast is ${cut1(r)} : 1. ${r>=4.5?'This is enough for normal text.':r>=3?'This is enough for large headings only.':'This is not enough. Make one colour darker, or the other one lighter.'}`)}
+$('c1').oninput=$('c2').oninput=kShow;kShow();
+const PAIR=[['#ffffff','#e50a2a'],['#ffff66','#ffffff'],['#1b2a4b','#fbebdd'],['#ff8c00','#ffffff'],['#ffffff','#0f766e'],['#0000ff','#000000'],['#ff0000','#008000'],['#333333','#ffd36b'],['#999999','#ffffff'],['#a84300','#ffffff']];
+let gi=0;function gShow(){const [a,b]=PAIR[gi],s=$('gsample');s.textContent='The clinic is closed on Monday.';s.style.color=a;s.style.background=b;say('gmsg',null,'')}
+const gAns=y=>{const r=contrast(...PAIR[gi]),ok=(r>=4.5)===y;say('gmsg',ok,`${ok?'Correct.':'Not quite.'} The contrast is ${cut1(r)} : 1.${PAIR[gi][0]==='#ff0000'?' And some people cannot tell red from green.':''}`)};
+$('gyes').onclick=()=>gAns(true);$('gno').onclick=()=>gAns(false);$('gnext').onclick=()=>{gi=(gi+1)%PAIR.length;gShow()};gShow();
+
+/* ---------- 5. usability: [problem, principle, two others, improvement] ---------- */
+const US=[
+ ['After a mistake, a form says "Exception 0x80".',"Speak the user\u2019s language",'Be consistent','Let people go back','Better: "Please enter your phone number with 8 digits."'],
+ ['You press "Pay", and nothing seems to happen for ten seconds. So you press it again.','Show what is happening','Keep it simple',"Speak the user\u2019s language",'Better: show "Sending your payment\u2026", and switch the button off.'],
+ ['On one page the green button means "Save", and on the next one it means "Delete".','Be consistent','Show what is happening','Prevent mistakes','The same colour should always mean the same.'],
+ ['People can type any text for the month, and many type "Febuary".','Prevent mistakes','Be consistent','Show what is happening','Better: offer a list of the twelve months.'],
+ ['One box is wrong. The page empties all twenty boxes.','Help with mistakes','Keep it simple','Show what is happening','Keep what is right, and mark the box that is wrong.'],
+ ['One tap deletes an album with 300 photos, at once and for ever.','Let people go back','Be consistent',"Speak the user\u2019s language",'Better: ask first, and offer "Undo" for some days.'],
+ ['A page asks for a booking code that was shown two pages earlier.','Show, so that nobody has to remember','Be consistent','Let people go back','The page knows the code. It should fill it in.'],
+ ['The start page has 46 buttons. Most people need only two of them.','Keep it simple','Show what is happening','Help with mistakes','Show the two first, and put the others behind "More".']];
+let ui=0;function uShow(){$('uask').textContent=US[ui][0];say('umsg',null,'');$('ubtn').replaceChildren(...mix([1,2,3]).map(k=>{const x=el('button','',US[ui][k]);x.onclick=()=>say('umsg',k===1,k===1?'Correct. '+US[ui][4]:'This is a good principle, but it does not solve this problem.');return x}))}
+$('unext').onclick=()=>{ui=(ui+1)%US.length;uShow()};uShow();
+
+/* ---------- 6. web or native ---------- */
+const AP=[
+ ['A town council collects ideas for a new playground, for two weeks.','w','People take part once. They will not install anything for it.'],
+ ['Divers record fish under water, on small boats without a signal.','n','It must work offline, and store photos on the device.'],
+ ['A game draws a fast 3D world, and uses the motion sensors all the time.','n','It needs all the speed and the sensors of the device.'],
+ ['A small shop wants to show its menu, and changes it every day.','w','The change is made on the server, and all visitors see it at once.'],
+ ['A teacher shares a quiz with a class that uses phones, tablets and old laptops.','w','One version runs in every browser.'],
+ ['An app counts your steps, also when the phone is in your pocket.','n','It uses a sensor in the background, all day. A web page in a browser cannot do this well.']];
+let ai=0;function aShow(){$('aask').textContent=AP[ai][0];say('amsg',null,'')}
+const aAns=k=>{const ok=AP[ai][1]===k;say('amsg',ok,(ok?'Good advice. ':'Think again. ')+AP[ai][2])};
+$('aweb').onclick=()=>aAns('w');$('anat').onclick=()=>aAns('n');$('anext').onclick=()=>{ai=(ai+1)%AP.length;aShow()};aShow();
+</script>
+</body>
+</html>
