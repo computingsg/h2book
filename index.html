@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>H2 Computing (The Missing Textbook)</title>
-<meta name="description" content="Interactive activities for H2 Computing (The Missing Textbook) by ComputingSG.">
+<meta name="description" content="The textbook, the workbook and the teaching guide for H2 Computing, with an interactive activity for every chapter.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="H2 Computing (The Missing Textbook)">
 <meta property="og:title" content="H2 Computing (The Missing Textbook)">
-<meta property="og:description" content="Interactive activities for H2 Computing (The Missing Textbook) by ComputingSG.">
+<meta property="og:description" content="The textbook, the workbook and the teaching guide for H2 Computing, with an interactive activity for every chapter.">
 <meta property="og:url" content="https://computing.sg/h2book/">
 <meta property="og:image" content="https://computing.sg/h2book/assets/share.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -16,213 +16,101 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Baya Weaver in a yellow HUAT helmet builds a nest that holds the textbook H2 Computing (The Missing Textbook).">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Source+Serif+4&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101828);--ink:light-dark(#1f2937,#e8ecf3);--head:light-dark(#1B2A4B,#fff);--mute:light-dark(#556070,#a9b4c6);--teal:light-dark(#0F766E,#5fd0c2);--line:light-dark(#cbd3de,#3a4760)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Source Serif 4",Georgia,serif}
-header{background:#1B2A4B;color:#fff;padding:48px 20px 44px}
-header>div,main,footer{max-width:860px;margin:auto}
-h1,h2,.ui,footer{font-family:Poppins,"Segoe UI",system-ui,sans-serif}
-h1{font-size:clamp(34px,7vw,56px);line-height:1.1;margin:0}
-h1 span{display:block;font-size:.5em;font-weight:500;margin-top:10px}
-header p{margin:22px 0 0}
-main{padding:36px 20px}
-h2{color:var(--head);font-size:28px;line-height:1.2;margin:4px 0 8px}
-.ch{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
-.ch img{width:100%;height:auto;border-radius:8px;display:block}
-.part{color:var(--teal);font-weight:600;font-size:14px;margin:0}
-.ch+.ch{margin-top:44px}
-.ch p{margin:0 0 14px}
-a.go{display:inline-block;background:#0F766E;color:#fff;text-decoration:none;font-weight:600;font-size:16px;padding:11px 18px;border-radius:6px}
-a:focus-visible{outline:3px solid #C98A00;outline-offset:2px}
-.more{border-top:1px solid var(--line);margin-top:36px;padding-top:20px}
-a{color:var(--teal)}
-footer{padding:0 20px 40px;font-size:14px;color:var(--mute)}
-@media(max-width:640px){.ch{grid-template-columns:1fr;gap:18px}}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Poppins:wght@400;500;600;700&family=Source+Serif+4&display=swap">
+<link rel="stylesheet" href="assets/home.css?v=1">
 </head>
 <body>
-<header><div>
-<h1>H2 Computing <span>The Missing Textbook</span></h1>
-<p>Activities to use alongside the book, by ComputingSG. Version 0.88, release candidate.</p>
-</div></header>
+<header class="home"><div><div>
+<p class="way"><span class="logo">computing<b>‹SG›</b></span></p>
+<h1>H2 Computing <span>(The Missing Textbook)</span></h1>
+<p class="intro">A textbook, a workbook and a teaching guide for <b>H2 Computing</b>, free to read. They are a community guide, not official advice.</p>
+<p class="intro">Every one of the 27 chapters also has an activity on this site, where you can try the ideas and check your answers.</p>
+<nav aria-label="On this page"><a href="#books">Books</a><a href="#understand">Understand</a><a href="#practise">Practise</a><a href="#chapters">By chapter</a><a href="#answers">Answer book</a></nav></div>
+<a class="cover" href="books/h2-computing-textbook.pdf"><img src="assets/cover-textbook.webp?v=1" width="560" height="792" alt=""><span>Open the textbook (20 MB)</span></a></div>
+<svg class="blocks" viewBox="0 0 1600 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><path d="M-20 92V26H32V17H69V26H124V92Z" class="bl"/><path d="M-13 35h11v7h-11z" class="wi"/><path d="M3 35h11v7h-11z" class="wy"/><path d="M19 35h11v7h-11z" class="wg"/><path d="M35 35h11v7h-11z" class="wi"/><path d="M51 35h11v7h-11z" class="wi"/><path d="M67 35h11v7h-11z" class="wi"/><path d="M83 35h11v7h-11z" class="wi"/><path d="M99 35h11v7h-11z" class="wi"/><path d="M-13 49h11v7h-11z" class="wi"/><path d="M3 49h11v7h-11z" class="wi"/><path d="M19 49h11v7h-11z" class="wi"/><path d="M35 49h11v7h-11z" class="wi"/><path d="M51 49h11v7h-11z" class="wy"/><path d="M67 49h11v7h-11z" class="wi"/><path d="M83 49h11v7h-11z" class="wi"/><path d="M99 49h11v7h-11z" class="wi"/><path d="M-13 63h11v7h-11z" class="wi"/><path d="M3 63h11v7h-11z" class="wi"/><path d="M19 63h11v7h-11z" class="wg"/><path d="M35 63h11v7h-11z" class="wi"/><path d="M51 63h11v7h-11z" class="wi"/><path d="M67 63h11v7h-11z" class="wi"/><path d="M83 63h11v7h-11z" class="wi"/><path d="M99 63h11v7h-11z" class="wi"/><path d="M-14 82h9v10h-9z" class="vd"/><path d="M2 82h9v10h-9z" class="vd"/><path d="M18 82h9v10h-9z" class="vd"/><path d="M34 82h9v10h-9z" class="vd"/><path d="M50 82h9v10h-9z" class="vd"/><path d="M66 82h9v10h-9z" class="vd"/><path d="M82 82h9v10h-9z" class="vd"/><path d="M98 82h9v10h-9z" class="vd"/><path d="M146 92V14H192V5H225V14H274V92Z" class="bl"/><path d="M153 23h11v7h-11z" class="wi"/><path d="M169 23h11v7h-11z" class="wi"/><path d="M185 23h11v7h-11z" class="wi"/><path d="M201 23h11v7h-11z" class="wi"/><path d="M217 23h11v7h-11z" class="wi"/><path d="M233 23h11v7h-11z" class="wi"/><path d="M249 23h11v7h-11z" class="wi"/><path d="M153 37h11v7h-11z" class="wi"/><path d="M169 37h11v7h-11z" class="wi"/><path d="M185 37h11v7h-11z" class="wi"/><path d="M201 37h11v7h-11z" class="wi"/><path d="M217 37h11v7h-11z" class="wi"/><path d="M233 37h11v7h-11z" class="wi"/><path d="M249 37h11v7h-11z" class="wi"/><path d="M153 51h11v7h-11z" class="wi"/><path d="M169 51h11v7h-11z" class="wg"/><path d="M185 51h11v7h-11z" class="wi"/><path d="M201 51h11v7h-11z" class="wi"/><path d="M217 51h11v7h-11z" class="wi"/><path d="M233 51h11v7h-11z" class="wi"/><path d="M249 51h11v7h-11z" class="wi"/><path d="M153 65h11v7h-11z" class="wi"/><path d="M169 65h11v7h-11z" class="wi"/><path d="M185 65h11v7h-11z" class="wi"/><path d="M201 65h11v7h-11z" class="wi"/><path d="M217 65h11v7h-11z" class="wg"/><path d="M233 65h11v7h-11z" class="wi"/><path d="M249 65h11v7h-11z" class="wi"/><path d="M152 82h9v10h-9z" class="vd"/><path d="M168 82h9v10h-9z" class="vd"/><path d="M184 82h9v10h-9z" class="vd"/><path d="M200 82h9v10h-9z" class="vd"/><path d="M216 82h9v10h-9z" class="vd"/><path d="M232 82h9v10h-9z" class="vd"/><path d="M248 82h9v10h-9z" class="vd"/><path d="M284 92V44H336V35H373V44H428V92Z" class="bl"/><path d="M291 53h11v7h-11z" class="wi"/><path d="M307 53h11v7h-11z" class="wi"/><path d="M323 53h11v7h-11z" class="wi"/><path d="M339 53h11v7h-11z" class="wi"/><path d="M355 53h11v7h-11z" class="wi"/><path d="M371 53h11v7h-11z" class="wi"/><path d="M387 53h11v7h-11z" class="wi"/><path d="M403 53h11v7h-11z" class="wi"/><path d="M291 67h11v7h-11z" class="wi"/><path d="M307 67h11v7h-11z" class="wi"/><path d="M323 67h11v7h-11z" class="wi"/><path d="M339 67h11v7h-11z" class="wi"/><path d="M355 67h11v7h-11z" class="wi"/><path d="M371 67h11v7h-11z" class="wy"/><path d="M387 67h11v7h-11z" class="wg"/><path d="M403 67h11v7h-11z" class="wi"/><path d="M290 82h9v10h-9z" class="vd"/><path d="M306 82h9v10h-9z" class="vd"/><path d="M322 82h9v10h-9z" class="vd"/><path d="M338 82h9v10h-9z" class="vd"/><path d="M354 82h9v10h-9z" class="vd"/><path d="M370 82h9v10h-9z" class="vd"/><path d="M386 82h9v10h-9z" class="vd"/><path d="M402 82h9v10h-9z" class="vd"/><path d="M466 92V44H518V35H555V44H610V92Z" class="bl"/><path d="M473 53h11v7h-11z" class="wi"/><path d="M489 53h11v7h-11z" class="wi"/><path d="M505 53h11v7h-11z" class="wi"/><path d="M521 53h11v7h-11z" class="wi"/><path d="M537 53h11v7h-11z" class="wi"/><path d="M553 53h11v7h-11z" class="wi"/><path d="M569 53h11v7h-11z" class="wi"/><path d="M585 53h11v7h-11z" class="wi"/><path d="M473 67h11v7h-11z" class="wi"/><path d="M489 67h11v7h-11z" class="wi"/><path d="M505 67h11v7h-11z" class="wi"/><path d="M521 67h11v7h-11z" class="wi"/><path d="M537 67h11v7h-11z" class="wg"/><path d="M553 67h11v7h-11z" class="wi"/><path d="M569 67h11v7h-11z" class="wi"/><path d="M585 67h11v7h-11z" class="wi"/><path d="M472 82h9v10h-9z" class="vd"/><path d="M488 82h9v10h-9z" class="vd"/><path d="M504 82h9v10h-9z" class="vd"/><path d="M520 82h9v10h-9z" class="vd"/><path d="M536 82h9v10h-9z" class="vd"/><path d="M552 82h9v10h-9z" class="vd"/><path d="M568 82h9v10h-9z" class="vd"/><path d="M584 82h9v10h-9z" class="vd"/><path d="M620 92V14H666V5H699V14H748V92Z" class="bl"/><path d="M627 23h11v7h-11z" class="wi"/><path d="M643 23h11v7h-11z" class="wi"/><path d="M659 23h11v7h-11z" class="wi"/><path d="M675 23h11v7h-11z" class="wi"/><path d="M691 23h11v7h-11z" class="wi"/><path d="M707 23h11v7h-11z" class="wi"/><path d="M723 23h11v7h-11z" class="wi"/><path d="M627 37h11v7h-11z" class="wi"/><path d="M643 37h11v7h-11z" class="wi"/><path d="M659 37h11v7h-11z" class="wi"/><path d="M675 37h11v7h-11z" class="wi"/><path d="M691 37h11v7h-11z" class="wi"/><path d="M707 37h11v7h-11z" class="wi"/><path d="M723 37h11v7h-11z" class="wi"/><path d="M627 51h11v7h-11z" class="wy"/><path d="M643 51h11v7h-11z" class="wi"/><path d="M659 51h11v7h-11z" class="wg"/><path d="M675 51h11v7h-11z" class="wi"/><path d="M691 51h11v7h-11z" class="wi"/><path d="M707 51h11v7h-11z" class="wg"/><path d="M723 51h11v7h-11z" class="wi"/><path d="M627 65h11v7h-11z" class="wy"/><path d="M643 65h11v7h-11z" class="wi"/><path d="M659 65h11v7h-11z" class="wi"/><path d="M675 65h11v7h-11z" class="wi"/><path d="M691 65h11v7h-11z" class="wi"/><path d="M707 65h11v7h-11z" class="wi"/><path d="M723 65h11v7h-11z" class="wi"/><path d="M626 82h9v10h-9z" class="vd"/><path d="M642 82h9v10h-9z" class="vd"/><path d="M658 82h9v10h-9z" class="vd"/><path d="M674 82h9v10h-9z" class="vd"/><path d="M690 82h9v10h-9z" class="vd"/><path d="M706 82h9v10h-9z" class="vd"/><path d="M722 82h9v10h-9z" class="vd"/><path d="M786 92V34H826V25H855V34H898V92Z" class="bl"/><path d="M793 43h11v7h-11z" class="wy"/><path d="M809 43h11v7h-11z" class="wi"/><path d="M825 43h11v7h-11z" class="wi"/><path d="M841 43h11v7h-11z" class="wi"/><path d="M857 43h11v7h-11z" class="wi"/><path d="M873 43h11v7h-11z" class="wi"/><path d="M793 57h11v7h-11z" class="wi"/><path d="M809 57h11v7h-11z" class="wi"/><path d="M825 57h11v7h-11z" class="wi"/><path d="M841 57h11v7h-11z" class="wi"/><path d="M857 57h11v7h-11z" class="wi"/><path d="M873 57h11v7h-11z" class="wi"/><path d="M793 71h11v7h-11z" class="wi"/><path d="M809 71h11v7h-11z" class="wi"/><path d="M825 71h11v7h-11z" class="wi"/><path d="M841 71h11v7h-11z" class="wi"/><path d="M857 71h11v7h-11z" class="wi"/><path d="M873 71h11v7h-11z" class="wi"/><path d="M792 82h9v10h-9z" class="vd"/><path d="M808 82h9v10h-9z" class="vd"/><path d="M824 82h9v10h-9z" class="vd"/><path d="M840 82h9v10h-9z" class="vd"/><path d="M856 82h9v10h-9z" class="vd"/><path d="M872 82h9v10h-9z" class="vd"/><path d="M936 92V26H988V17H1025V26H1080V92Z" class="bl"/><path d="M943 35h11v7h-11z" class="wi"/><path d="M959 35h11v7h-11z" class="wi"/><path d="M975 35h11v7h-11z" class="wi"/><path d="M991 35h11v7h-11z" class="wi"/><path d="M1007 35h11v7h-11z" class="wi"/><path d="M1023 35h11v7h-11z" class="wi"/><path d="M1039 35h11v7h-11z" class="wi"/><path d="M1055 35h11v7h-11z" class="wi"/><path d="M943 49h11v7h-11z" class="wi"/><path d="M959 49h11v7h-11z" class="wi"/><path d="M975 49h11v7h-11z" class="wi"/><path d="M991 49h11v7h-11z" class="wi"/><path d="M1007 49h11v7h-11z" class="wi"/><path d="M1023 49h11v7h-11z" class="wi"/><path d="M1039 49h11v7h-11z" class="wi"/><path d="M1055 49h11v7h-11z" class="wg"/><path d="M943 63h11v7h-11z" class="wi"/><path d="M959 63h11v7h-11z" class="wi"/><path d="M975 63h11v7h-11z" class="wi"/><path d="M991 63h11v7h-11z" class="wi"/><path d="M1007 63h11v7h-11z" class="wi"/><path d="M1023 63h11v7h-11z" class="wi"/><path d="M1039 63h11v7h-11z" class="wi"/><path d="M1055 63h11v7h-11z" class="wi"/><path d="M942 82h9v10h-9z" class="vd"/><path d="M958 82h9v10h-9z" class="vd"/><path d="M974 82h9v10h-9z" class="vd"/><path d="M990 82h9v10h-9z" class="vd"/><path d="M1006 82h9v10h-9z" class="vd"/><path d="M1022 82h9v10h-9z" class="vd"/><path d="M1038 82h9v10h-9z" class="vd"/><path d="M1054 82h9v10h-9z" class="vd"/><path d="M1118 92V44H1170V35H1207V44H1262V92Z" class="bl"/><path d="M1125 53h11v7h-11z" class="wi"/><path d="M1141 53h11v7h-11z" class="wi"/><path d="M1157 53h11v7h-11z" class="wi"/><path d="M1173 53h11v7h-11z" class="wi"/><path d="M1189 53h11v7h-11z" class="wy"/><path d="M1205 53h11v7h-11z" class="wi"/><path d="M1221 53h11v7h-11z" class="wi"/><path d="M1237 53h11v7h-11z" class="wy"/><path d="M1125 67h11v7h-11z" class="wi"/><path d="M1141 67h11v7h-11z" class="wg"/><path d="M1157 67h11v7h-11z" class="wi"/><path d="M1173 67h11v7h-11z" class="wi"/><path d="M1189 67h11v7h-11z" class="wi"/><path d="M1205 67h11v7h-11z" class="wi"/><path d="M1221 67h11v7h-11z" class="wi"/><path d="M1237 67h11v7h-11z" class="wi"/><path d="M1124 82h9v10h-9z" class="vd"/><path d="M1140 82h9v10h-9z" class="vd"/><path d="M1156 82h9v10h-9z" class="vd"/><path d="M1172 82h9v10h-9z" class="vd"/><path d="M1188 82h9v10h-9z" class="vd"/><path d="M1204 82h9v10h-9z" class="vd"/><path d="M1220 82h9v10h-9z" class="vd"/><path d="M1236 82h9v10h-9z" class="vd"/><path d="M1272 92V14H1312V5H1341V14H1384V92Z" class="bl"/><path d="M1279 23h11v7h-11z" class="wi"/><path d="M1295 23h11v7h-11z" class="wi"/><path d="M1311 23h11v7h-11z" class="wi"/><path d="M1327 23h11v7h-11z" class="wi"/><path d="M1343 23h11v7h-11z" class="wg"/><path d="M1359 23h11v7h-11z" class="wi"/><path d="M1279 37h11v7h-11z" class="wi"/><path d="M1295 37h11v7h-11z" class="wi"/><path d="M1311 37h11v7h-11z" class="wi"/><path d="M1327 37h11v7h-11z" class="wi"/><path d="M1343 37h11v7h-11z" class="wi"/><path d="M1359 37h11v7h-11z" class="wi"/><path d="M1279 51h11v7h-11z" class="wi"/><path d="M1295 51h11v7h-11z" class="wi"/><path d="M1311 51h11v7h-11z" class="wi"/><path d="M1327 51h11v7h-11z" class="wi"/><path d="M1343 51h11v7h-11z" class="wi"/><path d="M1359 51h11v7h-11z" class="wi"/><path d="M1279 65h11v7h-11z" class="wi"/><path d="M1295 65h11v7h-11z" class="wi"/><path d="M1311 65h11v7h-11z" class="wi"/><path d="M1327 65h11v7h-11z" class="wi"/><path d="M1343 65h11v7h-11z" class="wi"/><path d="M1359 65h11v7h-11z" class="wi"/><path d="M1278 82h9v10h-9z" class="vd"/><path d="M1294 82h9v10h-9z" class="vd"/><path d="M1310 82h9v10h-9z" class="vd"/><path d="M1326 82h9v10h-9z" class="vd"/><path d="M1342 82h9v10h-9z" class="vd"/><path d="M1358 82h9v10h-9z" class="vd"/><path d="M1406 92V26H1441V17H1466V26H1502V92Z" class="bl"/><path d="M1413 35h11v7h-11z" class="wi"/><path d="M1429 35h11v7h-11z" class="wi"/><path d="M1445 35h11v7h-11z" class="wi"/><path d="M1461 35h11v7h-11z" class="wi"/><path d="M1477 35h11v7h-11z" class="wi"/><path d="M1413 49h11v7h-11z" class="wi"/><path d="M1429 49h11v7h-11z" class="wi"/><path d="M1445 49h11v7h-11z" class="wi"/><path d="M1461 49h11v7h-11z" class="wi"/><path d="M1477 49h11v7h-11z" class="wi"/><path d="M1413 63h11v7h-11z" class="wi"/><path d="M1429 63h11v7h-11z" class="wi"/><path d="M1445 63h11v7h-11z" class="wi"/><path d="M1461 63h11v7h-11z" class="wi"/><path d="M1477 63h11v7h-11z" class="wi"/><path d="M1412 82h9v10h-9z" class="vd"/><path d="M1428 82h9v10h-9z" class="vd"/><path d="M1444 82h9v10h-9z" class="vd"/><path d="M1460 82h9v10h-9z" class="vd"/><path d="M1476 82h9v10h-9z" class="vd"/><path d="M1512 92V44H1564V35H1601V44H1656V92Z" class="bl"/><path d="M1519 53h11v7h-11z" class="wi"/><path d="M1535 53h11v7h-11z" class="wi"/><path d="M1551 53h11v7h-11z" class="wi"/><path d="M1567 53h11v7h-11z" class="wi"/><path d="M1583 53h11v7h-11z" class="wi"/><path d="M1599 53h11v7h-11z" class="wi"/><path d="M1615 53h11v7h-11z" class="wi"/><path d="M1631 53h11v7h-11z" class="wi"/><path d="M1519 67h11v7h-11z" class="wi"/><path d="M1535 67h11v7h-11z" class="wi"/><path d="M1551 67h11v7h-11z" class="wi"/><path d="M1567 67h11v7h-11z" class="wi"/><path d="M1583 67h11v7h-11z" class="wi"/><path d="M1599 67h11v7h-11z" class="wy"/><path d="M1615 67h11v7h-11z" class="wi"/><path d="M1631 67h11v7h-11z" class="wi"/><path d="M1518 82h9v10h-9z" class="vd"/><path d="M1534 82h9v10h-9z" class="vd"/><path d="M1550 82h9v10h-9z" class="vd"/><path d="M1566 82h9v10h-9z" class="vd"/><path d="M1582 82h9v10h-9z" class="vd"/><path d="M1598 82h9v10h-9z" class="vd"/><path d="M1614 82h9v10h-9z" class="vd"/><path d="M1630 82h9v10h-9z" class="vd"/></svg></header>
 <main>
-<section class="ch">
-<img src="img/ch01.jpg?v=1" width="1200" height="800" alt="A volunteer and two students stand behind a table with six paper bags of rice. Some bags are nearly empty and others are too full.">
-<div>
-<p class="part ui">Chapter 1</p>
-<h2>How do we turn a problem into steps?</h2>
-<p>Put the steps of an algorithm in order, compare three kinds of loops, and find the light bag with a balance.</p>
-<a class="go ui" href="ch01/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch02.jpg?v=1" width="1200" height="800" alt="A student at a laptop points at the screen, puzzled. Her friend stands behind her and scratches his head.">
-<div>
-<p class="part ui">Chapter 2</p>
-<h2>How do we write code that others can read?</h2>
-<p>Predict values and types, see where slices and ranges stop, and repair code that is hard to read.</p>
-<a class="go ui" href="ch02/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch03.jpg?v=1" width="1200" height="800" alt="Four volunteers work side by side at a kitchen counter. One cuts vegetables, one stirs a pot, one packs boxes and one ties bags.">
-<div>
-<p class="part ui">Chapter 3</p>
-<h2>How do we keep a growing program under control?</h2>
-<p>Build functions line by line, predict what a program prints, and compare a list with a dictionary.</p>
-<a class="go ui" href="ch03/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch04.jpg?v=1" width="1200" height="800" alt="An elderly man shows two students a registration tablet with a red cross on its screen.">
-<div>
-<p class="part ui">Chapter 4</p>
-<h2>How do we know that it works?</h2>
-<p>Fool a check digit, hunt for the mistake in a hidden program, and choose the right validation check.</p>
-<a class="go ui" href="ch04/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch05.jpg?v=1" width="1200" height="800" alt="Two students open a gift box and find a smaller box inside. Three larger open boxes stand in a row beside it.">
-<div>
-<p class="part ui">Chapter 5</p>
-<h2>How can a function call itself?</h2>
-<p>Watch the call stack grow and shrink, put calls and returns in order, and find the faults in recursive functions.</p>
-<a class="go ui" href="ch05/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch06.jpg?v=1" width="1200" height="800" alt="A student stares at a dark laptop at a void deck table. A friend holds up a paper notebook. Behind them, a woman and a child choose a book from a shelf.">
-<div>
-<p class="part ui">Chapter 6</p>
-<h2>How does a program remember?</h2>
-<p>Predict what a program writes to a text file, and find the lines that break a format.</p>
-<a class="go ui" href="ch06/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch07.jpg?v=1" width="1200" height="800" alt="A long shelf in a library. One student checks the books one by one from the left end, while another stands at the middle and points to the right. A librarian watches.">
-<div>
-<p class="part ui">Chapter 7</p>
-<h2>How fast can we find something?</h2>
-<p>Carry out a binary search yourself, compare it with a linear search, and match code to its Big-O.</p>
-<a class="go ui" href="ch07/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch08.jpg?v=1" width="1200" height="800" alt="Seven children of different heights stand in a row in front of a dragon slide. Two of them are swapping places while a student waits behind a camera.">
-<div>
-<p class="part ui">Chapter 8</p>
-<h2>What is the best way to sort?</h2>
-<p>Carry out four sorts, try different pivots in a quicksort, and work out which sort produced a list.</p>
-<a class="go ui" href="ch08/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch09.jpg?v=1" width="1200" height="800" alt="A grandmother in a kebaya shows two students a wooden mould. Five kueh with the same flower shape, in five colours, stand on banana leaves in front of them.">
-<div>
-<p class="part ui">Chapter 9</p>
-<h2>How do we model things in code?</h2>
-<p>Trace objects and references, turn a description into classes, and switch between two versions of one class.</p>
-<a class="go ui" href="ch09/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch10.jpg?v=1" width="1200" height="800" alt="A bicycle, a cargo bike with a wooden box and a trishaw with a red seat stand in a workshop. A mechanic rings a bell while two students look at the box and the seat.">
-<div>
-<p class="part ui">Chapter 10</p>
-<h2>How can classes share what they know?</h2>
-<p>Send the same call to different objects, find the class that provides each method, and choose between "is a" and "has a".</p>
-<a class="go ui" href="ch10/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch11.jpg" width="1200" height="800" alt="Two students look up at the queue screen in a busy polyclinic waiting room.">
-<div>
-<p class="part ui">Chapter 11</p>
-<h2>Who goes first?</h2>
-<p>Move the pointers of a stack and a queue, predict the next slot, and test your own rule for a fair clinic.</p>
-<a class="go ui" href="ch11/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch12.jpg" width="1200" height="800" alt="Two students tie blank cards to the pillars of a void deck. A red string leads from card to card, towards a playground.">
-<div>
-<p class="part ui">Chapter 12</p>
-<h2>How do we store data that keeps changing?</h2>
-<p>Change the pointers of a linked list one statement at a time, and trace a list that is stored in two arrays.</p>
-<a class="go ui" href="ch12/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch13.jpg?v=1" width="1200" height="800" alt="Two students on a boardwalk in a mangrove watch a kingfisher on a forked branch. A heron and an egret stand in the water.">
-<div>
-<p class="part ui">Chapter 13</p>
-<h2>How can data branch?</h2>
-<p>Grow a search tree, delete from it, practise the three traversals, and see how a queue and a stack change the order of a search.</p>
-<a class="go ui" href="ch13/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch14.jpg?v=1" width="1200" height="800" alt="Two students hand out parcels at a community centre. The wall behind them is a grid of pigeonholes.">
-<div>
-<p class="part ui">Chapter 14</p>
-<h2>Can we find it in one step?</h2>
-<p>Place keys in a hash table, switch between three probing rules to see what stays the same, and test a hash function until it breaks.</p>
-<a class="go ui" href="ch14/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch15.jpg?v=1" width="1200" height="800" alt="Four neighbours of different ages look up at a banner in a void deck. In place of words, it shows a row of empty boxes.">
-<div>
-<p class="part ui">Chapter 15</p>
-<h2>How do numbers become everything else?</h2>
-<p>Switch bits on and off, convert between number bases, mix colours from bytes, and follow characters into UTF-8.</p>
-<a class="go ui" href="ch15/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch16.jpg?v=1" width="1200" height="800" alt="In front of the letterboxes of a block, a woman holds three identical letters, and a man finds his letterbox empty.">
-<div>
-<p class="part ui">Chapter 16</p>
-<h2>What makes a database trustworthy?</h2>
-<p>Make the same change in four designs of a database, find out what decides what, and split data into tables that cannot disagree.</p>
-<a class="go ui" href="ch16/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch17.jpg?v=1" width="1200" height="800" alt="Many neighbours ask questions at once in front of a lending shelf. A student with a laptop asks for one question at a time.">
-<div>
-<p class="part ui">Chapter 17</p>
-<h2>How do we ask a database a question?</h2>
-<p>Write real SQL in your browser, compare three ways to join two tables, and change a database without breaking it.</p>
-<a class="go ui" href="ch17/">Open the activity</a>
-</div>
-</section>
-<section class="ch">
-<img src="img/ch18.jpg?v=1" width="1200" height="800" alt="At a flea market, a student tries to push a guitar into a square pigeonhole. Another student points to an open basket with a plant, a kite and a racket.">
-<div>
-<p class="part ui">Chapter 18</p>
-<h2>When is a table the wrong shape?</h2>
-<p>Store the same data as tables, documents and key-value pairs, share it between servers, and advise ten clients.</p>
-<a class="go ui" href="ch18/">Open the activity</a>
-</div>
-</section>
-<section class="ch"><img src="img/ch19.jpg?v=1" width="1200" height="800" alt="On a beach, one student holds a phone up to the clouds while another points down at a glowing cable on the sea floor"><div><p class="part ui">Chapter 19</p><h2>How does a message cross the world?</h2><p>Send packets through a network and cut its lines, compare TCP with UDP, and put the steps of a DNS lookup in order.</p><a class="go ui" href="ch19/">Open the activity</a></div></section>
-<section class="ch"><img src="img/ch20.jpg?v=1" width="1200" height="800" alt="An older lady holds a tablet at arm's length and tries to read it, while one student takes notes and another one looks embarrassed"><div><p class="part ui">Chapter 20</p><h2>What makes a web page easy to use?</h2><p>Write CSS and see the result at once, dress one page in three designs, build an HTML page line by line, and measure contrast.</p><a class="go ui" href="ch20/">Open the activity</a></div></section>
-<section class="ch"><img src="img/ch21.jpg?v=1" width="1200" height="800" alt="A noodle stall cut open: one student takes an order slip at the counter, another one cooks in the kitchen, and a third one takes a jar from the store room"><div><p class="part ui">Chapter 21</p><h2>How do we build a web application?</h2><p>Fill one template with different data, play the part of the router, put the journey of a form in order, find eight mistakes, and compare a notebook with a Python file.</p><a class="go ui" href="ch21/">Open the activity</a></div></section>
-<section class="ch"><img src="img/ch22.jpg?v=1" width="1200" height="800" alt="An older lady hands an open padlock to a student and keeps the key around her own neck, while two other students look on in surprise"><div><p class="part ui">Chapter 22</p><h2>How do we keep a secret and prove who sent it?</h2><p>Send one message with three ciphers, change a signed message, choose the right key, play the firewall, and put the steps of a digital signature in order.</p><a class="go ui" href="ch22/">Open the activity</a></div></section>
-<section class="ch"><img src="img/ch23.jpg?v=1" width="1200" height="800" alt="A crowd of grey cardboard figures blocks a kueh stall, while an old man and a girl behind them cannot reach it, and two students bring a rope and a second table"><div><p class="part ui">Chapter 23</p><h2>What happens when systems are attacked?</h2><p>Attack a pretend server and switch the defences on and off, find the tricks in messages, watch a worm spread, and choose a backup plan that survives.</p><a class="go ui" href="ch23/">Open the activity</a></div></section>
-<section class="ch"><img src="img/ch24.jpg?v=1" width="1200" height="800" alt="A small wooden robot has read a very long slip and throws open every drawer of a card cabinet, while a student holds up a frame with one small slot"><div><p class="part ui">Chapter 24</p><h2>How do web applications get broken, and fixed?</h2><p>Attack a pretend database with your own input, follow a path out of its folder, forge a request, and find the right repair for each weakness.</p><a class="go ui" href="ch24/">Open the activity</a></div></section>
-<section class="ch"><img src="img/ch25.jpg?v=1" width="1200" height="800" alt="A student unveils a big screen with the faces of neighbours, one of them circled in red, while a friend tries to cover it and an embarrassed man hides behind a plant"><div><p class="part ui">Chapter 25</p><h2>Just because we can, should we?</h2><p>Share out rice with three fair rules, find the law that fits a story, and see how quickly a person without a name can be found.</p><a class="go ui" href="ch25/">Open the activity</a></div></section>
-<section class="ch"><img src="img/ch26.jpg?v=1" width="1200" height="800" alt="A small wooden robot has put the same red sticker on a durian, a jackfruit, a rambutan, a cactus and a hairbrush, while an old woman recognises a durian by its smell"><div><p class="part ui">Chapter 26</p><h2>How can a machine learn?</h2><p>Move a mango and watch its neighbours vote, run k-means round by round, and put the seven steps of machine learning in order.</p><a class="go ui" href="ch26/">Open the activity</a></div></section>
-<section class="ch"><img src="img/ch27.jpg?v=1" width="1200" height="800" alt="A small wooden robot has put a green sticker on a drill, a ladder, a lamp, a suitcase and a chair with a broken leg, while a girl holds the leg and stops an old woman from sitting down"><div><p class="part ui">Chapter 27</p><h2>How do we train and test a model?</h2><p>Change the number of neighbours, compare a lazy inspector with real ones on the same hundred things, and put the lines of a program in order.</p><a class="go ui" href="ch27/">Open the activity</a></div></section>
-<p class="more">Working on a practice paper from the book? <a href="practice/">Get the files for Paper 2</a>.</p>
-<p class="more">Practise Paper 2 online: <a href="notebooks/">35 notebooks for Google Colab</a>, for the practice sets and for every chapter.</p>
-<p class="more">Each of the 27 chapters has its own activities. For more coding practice, visit <a href="https://computing.sg/bettercomputing/h2/">Better H2 Computing</a>.</p>
+<h2 id="books">Books</h2>
+<ul class="acts books">
+<li><a href="books/h2-computing-textbook.pdf"><img src="assets/cover-textbook.webp?v=1" width="480" height="679" alt=""><b>Textbook</b></a><span>27 chapters, two practice sets with answers, a glossary and an index.</span><span class="size">PDF, 536 pages, 20 MB</span></li>
+<li><a href="books/h2-computing-workbook-questions.pdf"><img src="assets/cover-workbook.webp?v=1" width="480" height="679" alt=""><b>Workbook</b></a><span>Questions for every chapter, and three more practice sets.</span><span class="size">PDF, 289 pages, 3 MB</span></li>
+<li><a href="books/h2-computing-teaching-guide.pdf"><img src="assets/cover-guide.webp?v=1" width="480" height="679" alt=""><b>Teaching Guide</b></a><span>For teachers: lesson openings, common misconceptions and support for mixed classes.</span><span class="size">PDF, 300 pages, 22 MB</span></li>
+</ul>
+<section class="ask" id="answers"><div><h2>Answer book for instructors</h2>
+<p>The answers and mark schemes of the workbook are in a separate book, which is not on this site, so that you can set the questions as classwork or homework.</p>
+<p>If you teach H2 Computing, write to <a href="mailto:hello@computing.sg?subject=Request%20for%20the%20H2%20Computing%20Workbook%20answer%20book&amp;body=Dear%20ComputingSG%2C%0D%0A%0D%0AI%20teach%20H2%20Computing%20and%20would%20like%20to%20request%20the%20answer%20book%20of%20the%20H2%20Computing%20Workbook.%0D%0A%0D%0AName%3A%0D%0ASchool%20or%20organisation%3A%0D%0AClasses%20I%20teach%3A%0D%0A%0D%0AThank%20you.%0D%0A">hello@computing.sg</a> to request a copy. Please give your name, your school or organisation, and the classes you teach.</p></div>
+<a class="go" href="mailto:hello@computing.sg?subject=Request%20for%20the%20H2%20Computing%20Workbook%20answer%20book&amp;body=Dear%20ComputingSG%2C%0D%0A%0D%0AI%20teach%20H2%20Computing%20and%20would%20like%20to%20request%20the%20answer%20book%20of%20the%20H2%20Computing%20Workbook.%0D%0A%0D%0AName%3A%0D%0ASchool%20or%20organisation%3A%0D%0AClasses%20I%20teach%3A%0D%0A%0D%0AThank%20you.%0D%0A">Request the answer book</a></section>
+<h2 id="understand">Understand</h2>
+<p class="sub">One activity from each part of the book. <a href="#chapters">See all 27</a>.</p>
+<ul class="acts">
+<li><a href="ch05/"><svg class="pic" viewBox="0 0 239 122" aria-hidden="true" focusable="false"><path d="M22.5 8V113.5H112.5V8" class="ln"/><rect x="28" y="13" width="79" height="21" class="cell hit"/><text x="67.5" y="28" class="code c">cans(1)</text><rect x="28" y="38" width="79" height="21" class="cell"/><text x="67.5" y="53" class="code c">cans(2)</text><rect x="28" y="63" width="79" height="21" class="cell"/><text x="67.5" y="78" class="code c">cans(3)</text><rect x="28" y="88" width="79" height="21" class="cell"/><text x="67.5" y="103" class="code c">cans(4)</text><text x="130" y="28" class="code">1 + cans(0)</text><text x="130" y="53" class="code">2 + cans(1)</text><text x="130" y="78" class="code">3 + cans(2)</text><text x="130" y="103" class="code">4 + cans(3)</text></svg><b>Call stack</b></a><span>Watch the calls of a recursive function pile up and return.</span></li>
+<li><a href="ch13/"><svg class="pic" viewBox="0 0 239 122" aria-hidden="true" focusable="false"><path d="M104 20L46 58" class="ln"/><path d="M104 20L162 58" class="ln"/><path d="M46 58L78 98" class="ln"/><path d="M162 58L194 98" class="ln"/><path d="M162 58L130 98" class="ln"/><rect x="85" y="8" width="38" height="24" rx="12" class="box"/><text x="104" y="24.5" class="t c b">57</text><rect x="27" y="46" width="38" height="24" rx="12" class="box"/><text x="46" y="62.5" class="t c b">16</text><rect x="143" y="46" width="38" height="24" rx="12" class="box"/><text x="162" y="62.5" class="t c b">75</text><rect x="59" y="86" width="38" height="24" rx="12" class="box"/><text x="78" y="102.5" class="t c b">17</text><rect x="175" y="86" width="38" height="24" rx="12" class="box"/><text x="194" y="102.5" class="t c b">90</text><rect x="111" y="86" width="38" height="24" rx="12" class="box q"/><text x="130" y="102.5" class="t c b">66</text></svg><b>Search trees</b></a><span>Grow a tree, delete from it, and practise the traversals.</span></li>
+<li><a href="ch15/"><svg class="pic" viewBox="0 0 239 122" aria-hidden="true" focusable="false"><rect x="9.5" y="14.5" width="24" height="42" class="cell"/><text x="21.5" y="28" class="m c">128</text><text x="21.5" y="48" class="code c big2">0</text><rect x="37.5" y="14.5" width="24" height="42" class="cell"/><text x="49.5" y="28" class="m c">64</text><text x="49.5" y="48" class="code c big2">0</text><rect x="65.5" y="14.5" width="24" height="42" class="cell on"/><text x="77.5" y="28" class="m c">32</text><text x="77.5" y="48" class="code c big2">1</text><rect x="93.5" y="14.5" width="24" height="42" class="cell"/><text x="105.5" y="28" class="m c">16</text><text x="105.5" y="48" class="code c big2">0</text><rect x="121.5" y="14.5" width="24" height="42" class="cell on"/><text x="133.5" y="28" class="m c">8</text><text x="133.5" y="48" class="code c big2">1</text><rect x="149.5" y="14.5" width="24" height="42" class="cell on"/><text x="161.5" y="28" class="m c">4</text><text x="161.5" y="48" class="code c big2">1</text><rect x="177.5" y="14.5" width="24" height="42" class="cell"/><text x="189.5" y="28" class="m c">2</text><text x="189.5" y="48" class="code c big2">0</text><rect x="205.5" y="14.5" width="24" height="42" class="cell on"/><text x="217.5" y="28" class="m c">1</text><text x="217.5" y="48" class="code c big2">1</text><text x="9.5" y="82" class="m">binary</text><text x="9.5" y="101" class="code">00101101</text><text x="105" y="82" class="m">decimal</text><text x="105" y="101" class="code">45</text><text x="160" y="82" class="m">hexadecimal</text><text x="160" y="101" class="code">2D</text></svg><b>Bits and bases</b></a><span>Switch bits on and off, and read the number in any base.</span></li>
+<li><a href="ch19/"><svg class="pic" viewBox="0 0 239 122" aria-hidden="true" focusable="false"><path d="M82 24L148 20" class="ln thin"/><path d="M148 20L215 60" class="ln thin"/><path d="M82 24L166 94" class="ln thin"/><path d="M24 60L82 24" class="ln thin"/><path d="M24 60L96 96" class="route"/><path d="M96 96L166 94" class="route"/><path d="M166 94L215 60" class="route"/><path d="M109 14L121 30M121 14L109 30" class="cut"/><circle cx="82" cy="24" r="12" class="node"/><text x="82" y="28.5" class="t c b">A</text><circle cx="148" cy="20" r="12" class="node"/><text x="148" y="24.5" class="t c b">B</text><circle cx="96" cy="96" r="12" class="node"/><text x="96" y="100.5" class="t c b">D</text><circle cx="166" cy="94" r="12" class="node"/><text x="166" y="98.5" class="t c b">E</text><rect x="3" y="49" width="42" height="22" class="navy"/><text x="24" y="64.5" class="w c b">you</text><rect x="194" y="49" width="42" height="22" class="navy"/><text x="215" y="64.5" class="w c b">site</text><rect x="54" y="73" width="12" height="10" class="pk"/><rect x="125" y="90" width="12" height="10" class="pk"/><rect x="185" y="72" width="12" height="10" class="pk"/></svg><b>Packets</b></a><span>Send packets through a network, and cut its lines.</span></li>
+<li><a href="ch22/"><svg class="pic" viewBox="0 0 239 122" aria-hidden="true" focusable="false"><text x="12" y="18" class="m">Mdm Goh sends</text><rect x="12.5" y="23.5" width="156" height="27" class="pane"/><text x="21" y="41" class="code">Send Mei 19 dollars</text><text x="12" y="76" class="m">Arjun receives</text><rect x="12.5" y="81.5" width="156" height="27" class="pane"/><text x="21" y="99" class="code">Send Mei 91 dollars</text><path d="M130 53V70" class="go"/><path d="M130 78L126 71L134 71Z" class="ar"/><path d="M186 37l7 8 14 -17" class="yes"/><path d="M187 88L205 106M205 88L187 106" class="cut"/><rect x="84" y="85" width="18" height="20" class="ring"/></svg><b>Signed messages</b></a><span>Change a message on its way. Does the receiver notice?</span></li>
+<li><a href="ch26/"><svg class="pic" viewBox="0 0 239 122" aria-hidden="true" focusable="false"><path d="M30 8V106H225" class="ln thin"/><text x="127" y="119" class="m c">softness</text><text x="20" y="57" class="m c" transform="rotate(-90 20 57)">smell</text><path d="M108.0 57.0L88.5 66.8" class="vote"/><path d="M108.0 57.0L147.0 57.0" class="vote"/><path d="M108.0 57.0L127.5 37.39999999999999" class="vote"/><circle cx="147.0" cy="57.0" r="5.5" class="dote"/><circle cx="127.5" cy="37.4" r="5.5" class="dote"/><circle cx="186.0" cy="57.0" r="5.5" class="dote"/><circle cx="166.5" cy="27.6" r="5.5" class="dote"/><rect x="83.5" y="61.8" width="10" height="10" class="box"/><rect x="64.0" y="81.4" width="10" height="10" class="box"/><rect x="103.0" y="91.2" width="10" height="10" class="box"/><circle cx="108.0" cy="57.0" r="9" class="new"/><text x="108.0" y="61.5" class="w c b">?</text></svg><b>Nearest neighbours</b></a><span>Move a mango, and watch its neighbours vote.</span></li>
+</ul>
+<h2 id="practise">Practise</h2>
+<ul class="acts">
+<li><a href="notebooks/workbook/"><svg class="pic" viewBox="0 0 239 122" aria-hidden="true" focusable="false"><text x="12" y="19" class="t b">Task 2.1</text><rect x="12" y="27" width="172" height="4" class="bar"/><rect x="12" y="36" width="120" height="4" class="bar"/><rect x="12.5" y="48.5" width="214" height="66" class="pane"/><rect x="12" y="48" width="4" height="67" class="blue"/><path d="M26 57.500l9 5.500l-9 5.500Z" class="ink"/><text x="46" y="67" class="code" xml:space="preserve"># Task 2.1<tspan></tspan></text><text x="46" y="85" class="code" xml:space="preserve"><tspan class="k">def</tspan> enqueue(item):<tspan></tspan></text><text x="46" y="103" class="code" xml:space="preserve">    <tspan></tspan></text><path d="M75 92V105" class="cursor"/></svg><b>Workbook notebooks</b></a><span>59 programming tasks, for Google Colab or Jupyter.</span></li>
+<li><a href="notebooks/"><svg class="pic" viewBox="0 0 239 122" aria-hidden="true" focusable="false"><path d="M8.5 12.5H56L74 30V92H8.5Z" class="cell"/><path d="M56 12.5V30H74" class="ln thin"/><rect x="8" y="66" width="38" height="17" class="green"/><text x="27" y="79" class="w c tiny">TXT</text><text x="41" y="109" class="m c">tasks.txt</text><path d="M20 38H62M20 46H62M20 54H62M34 38V54M48 38V54" class="ln thin"/><path d="M86.5 12.5H134L152 30V92H86.5Z" class="cell"/><path d="M134 12.5V30H152" class="ln thin"/><rect x="86" y="66" width="38" height="17" class="blue"/><text x="105" y="79" class="w c tiny">IPYNB</text><text x="119" y="109" class="m c">ch11.ipynb</text><path d="M98 40H130M104 47H140M104 54H124" class="ln thin"/><path d="M164.5 12.5H212L230 30V92H164.5Z" class="cell"/><path d="M212 12.5V30H230" class="ln thin"/><rect x="164" y="66" width="38" height="17" class="plum"/><text x="183" y="79" class="w c tiny">ZIP</text><text x="197" y="109" class="m c">set1.zip</text><path d="M197 12V60" class="zip"/></svg><b>Textbook notebooks</b></a><span>35 tasks: one for every chapter, and Paper 2 of the practice sets.</span></li>
+<li><a href="practice/"><svg class="pic" viewBox="0 0 239 122" aria-hidden="true" focusable="false"><path d="M40.500 6.500H122V115H40.500Z" class="cell"/><text x="52" y="26" class="t b">Set 1</text><text x="52" y="41" class="m">Paper 2</text><rect x="52" y="52" width="38" height="4" class="bar"/><text x="114" y="57" class="m r">[4]</text><rect x="52" y="67" width="30" height="4" class="bar"/><text x="114" y="72" class="m r">[6]</text><rect x="52" y="82" width="38" height="4" class="bar"/><text x="114" y="87" class="m r">[3]</text><rect x="52" y="97" width="22" height="4" class="bar"/><text x="114" y="102" class="m r">[5]</text><rect x="142.5" y="10.5" width="84" height="21" class="cell"/><text x="151" y="25" class="code tiny2">words.txt</text><rect x="142.5" y="37.5" width="84" height="21" class="cell"/><text x="151" y="52" class="code tiny2">runners.txt</text><rect x="142.5" y="64.5" width="84" height="21" class="cell"/><text x="151" y="79" class="code tiny2">seeds.txt</text><rect x="142.5" y="91.5" width="84" height="21" class="cell"/><text x="151" y="106" class="code tiny2">bikes.txt</text></svg><b>Files for the practice papers</b></a><span>Everything you need for Paper 2 of practice sets 1 and 2.</span></li>
+</ul>
+<p class="sub">For more coding practice, visit <a href="https://computing.sg/bettercomputing/h2/">Better H2 Computing</a>.</p>
+<h2 id="chapters">By chapter</h2>
+<h3>Part 1: Programming Fundamentals</h3>
+<table class="chl p1"><thead><tr><th></th><th>Chapter</th><th>Try</th><th>Textbook</th><th>Workbook</th><th>Teachers</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td class="nm">How do we turn a problem into steps?<small>Algorithms and problem solving</small></td><td><a href="ch01/" aria-label="Activity of Chapter 1">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=8" aria-label="Read Chapter 1 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=6" aria-label="15 questions for Chapter 1 in the workbook">15 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=19" aria-label="Teaching guide for Chapter 1">Guide</a></td></tr>
+<tr><th scope="row">2</th><td class="nm">How do we write code that others can read?<small>Python programs, data types and coding standards</small></td><td><a href="ch02/" aria-label="Activity of Chapter 2">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=23" aria-label="Read Chapter 2 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=14" aria-label="16 questions for Chapter 2 in the workbook">16 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=30" aria-label="Teaching guide for Chapter 2">Guide</a></td></tr>
+<tr><th scope="row">3</th><td class="nm">How do we keep a growing program under control?<small>Functions, lists and dictionaries</small></td><td><a href="ch03/" aria-label="Activity of Chapter 3">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=40" aria-label="Read Chapter 3 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=21" aria-label="18 questions for Chapter 3 in the workbook">18 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=40" aria-label="Teaching guide for Chapter 3">Guide</a></td></tr>
+<tr><th scope="row">4</th><td class="nm">How do we know that it works?<small>Validation, testing and exceptions</small></td><td><a href="ch04/" aria-label="Activity of Chapter 4">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=57" aria-label="Read Chapter 4 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=30" aria-label="21 questions for Chapter 4 in the workbook">21 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=51" aria-label="Teaching guide for Chapter 4">Guide</a></td></tr>
+<tr><th scope="row">5</th><td class="nm">How can a function call itself?<small>Recursion</small></td><td><a href="ch05/" aria-label="Activity of Chapter 5">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=74" aria-label="Read Chapter 5 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=41" aria-label="17 questions for Chapter 5 in the workbook">17 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=61" aria-label="Teaching guide for Chapter 5">Guide</a></td></tr>
+</tbody></table>
+<h3>Part 2: Data Structures and Algorithms</h3>
+<table class="chl p2"><thead><tr><th></th><th>Chapter</th><th>Try</th><th>Textbook</th><th>Workbook</th><th>Teachers</th></tr></thead><tbody>
+<tr><th scope="row">6</th><td class="nm">How does a program remember?<small>Text files</small></td><td><a href="ch06/" aria-label="Activity of Chapter 6">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=89" aria-label="Read Chapter 6 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=51" aria-label="14 questions for Chapter 6 in the workbook">14 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=73" aria-label="Teaching guide for Chapter 6">Guide</a></td></tr>
+<tr><th scope="row">7</th><td class="nm">How fast can we find something?<small>Searching and Big-O notation</small></td><td><a href="ch07/" aria-label="Activity of Chapter 7">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=105" aria-label="Read Chapter 7 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=60" aria-label="18 questions for Chapter 7 in the workbook">18 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=83" aria-label="Teaching guide for Chapter 7">Guide</a></td></tr>
+<tr><th scope="row">8</th><td class="nm">What is the best way to sort?<small>Sorting algorithms</small></td><td><a href="ch08/" aria-label="Activity of Chapter 8">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=120" aria-label="Read Chapter 8 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=70" aria-label="22 questions for Chapter 8 in the workbook">22 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=94" aria-label="Teaching guide for Chapter 8">Guide</a></td></tr>
+<tr><th scope="row">9</th><td class="nm">How do we model things in code?<small>Classes and objects</small></td><td><a href="ch09/" aria-label="Activity of Chapter 9">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=139" aria-label="Read Chapter 9 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=82" aria-label="16 questions for Chapter 9 in the workbook">16 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=104" aria-label="Teaching guide for Chapter 9">Guide</a></td></tr>
+<tr><th scope="row">10</th><td class="nm">How can classes share what they know?<small>Inheritance and polymorphism</small></td><td><a href="ch10/" aria-label="Activity of Chapter 10">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=159" aria-label="Read Chapter 10 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=92" aria-label="15 questions for Chapter 10 in the workbook">15 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=114" aria-label="Teaching guide for Chapter 10">Guide</a></td></tr>
+<tr><th scope="row">11</th><td class="nm">Who goes first?<small>Stacks and queues</small></td><td><a href="ch11/" aria-label="Activity of Chapter 11">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=177" aria-label="Read Chapter 11 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=101" aria-label="20 questions for Chapter 11 in the workbook">20 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=124" aria-label="Teaching guide for Chapter 11">Guide</a></td></tr>
+<tr><th scope="row">12</th><td class="nm">How do we store data that keeps changing?<small>Linked lists</small></td><td><a href="ch12/" aria-label="Activity of Chapter 12">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=197" aria-label="Read Chapter 12 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=113" aria-label="18 questions for Chapter 12 in the workbook">18 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=134" aria-label="Teaching guide for Chapter 12">Guide</a></td></tr>
+<tr><th scope="row">13</th><td class="nm">How can data branch?<small>Binary trees and binary search trees</small></td><td><a href="ch13/" aria-label="Activity of Chapter 13">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=216" aria-label="Read Chapter 13 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=123" aria-label="22 questions for Chapter 13 in the workbook">22 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=144" aria-label="Teaching guide for Chapter 13">Guide</a></td></tr>
+<tr><th scope="row">14</th><td class="nm">Can we find it in one step?<small>Hash tables</small></td><td><a href="ch14/" aria-label="Activity of Chapter 14">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=241" aria-label="Read Chapter 14 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=135" aria-label="17 questions for Chapter 14 in the workbook">17 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=154" aria-label="Teaching guide for Chapter 14">Guide</a></td></tr>
+</tbody></table>
+<h3>Part 3: Data and Information</h3>
+<table class="chl p3"><thead><tr><th></th><th>Chapter</th><th>Try</th><th>Textbook</th><th>Workbook</th><th>Teachers</th></tr></thead><tbody>
+<tr><th scope="row">15</th><td class="nm">How do numbers become everything else?<small>Number bases and characters</small></td><td><a href="ch15/" aria-label="Activity of Chapter 15">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=261" aria-label="Read Chapter 15 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=144" aria-label="17 questions for Chapter 15 in the workbook">17 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=164" aria-label="Teaching guide for Chapter 15">Guide</a></td></tr>
+<tr><th scope="row">16</th><td class="nm">What makes a database trustworthy?<small>Database design</small></td><td><a href="ch16/" aria-label="Activity of Chapter 16">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=276" aria-label="Read Chapter 16 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=153" aria-label="16 questions for Chapter 16 in the workbook">16 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=173" aria-label="Teaching guide for Chapter 16">Guide</a></td></tr>
+<tr><th scope="row">17</th><td class="nm">How do we ask a database a question?<small>SQL and Python</small></td><td><a href="ch17/" aria-label="Activity of Chapter 17">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=291" aria-label="Read Chapter 17 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=162" aria-label="21 questions for Chapter 17 in the workbook">21 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=182" aria-label="Teaching guide for Chapter 17">Guide</a></td></tr>
+<tr><th scope="row">18</th><td class="nm">When is a table the wrong shape?<small>SQL and NoSQL</small></td><td><a href="ch18/" aria-label="Activity of Chapter 18">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=309" aria-label="Read Chapter 18 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=175" aria-label="11 questions for Chapter 18 in the workbook">11 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=192" aria-label="Teaching guide for Chapter 18">Guide</a></td></tr>
+</tbody></table>
+<h3>Part 4: Computer Networks</h3>
+<table class="chl p4"><thead><tr><th></th><th>Chapter</th><th>Try</th><th>Textbook</th><th>Workbook</th><th>Teachers</th></tr></thead><tbody>
+<tr><th scope="row">19</th><td class="nm">How does a message cross the world?<small>Networks, protocols and packets</small></td><td><a href="ch19/" aria-label="Activity of Chapter 19">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=326" aria-label="Read Chapter 19 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=182" aria-label="16 questions for Chapter 19 in the workbook">16 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=201" aria-label="Teaching guide for Chapter 19">Guide</a></td></tr>
+<tr><th scope="row">20</th><td class="nm">What makes a web page easy to use?<small>Usability, HTML and CSS</small></td><td><a href="ch20/" aria-label="Activity of Chapter 20">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=342" aria-label="Read Chapter 20 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=192" aria-label="14 questions for Chapter 20 in the workbook">14 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=211" aria-label="Teaching guide for Chapter 20">Guide</a></td></tr>
+<tr><th scope="row">21</th><td class="nm">How do we build a web application?<small>Flask, templates, databases and uploads</small></td><td><a href="ch21/" aria-label="Activity of Chapter 21">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=359" aria-label="Read Chapter 21 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=202" aria-label="15 questions for Chapter 21 in the workbook">15 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=220" aria-label="Teaching guide for Chapter 21">Guide</a></td></tr>
+</tbody></table>
+<h3>Part 5: Social, Ethical and Security Impact</h3>
+<table class="chl p5"><thead><tr><th></th><th>Chapter</th><th>Try</th><th>Textbook</th><th>Workbook</th><th>Teachers</th></tr></thead><tbody>
+<tr><th scope="row">22</th><td class="nm">How do we keep a secret and prove who sent it?<small>Authentication, encryption and digital signatures</small></td><td><a href="ch22/" aria-label="Activity of Chapter 22">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=378" aria-label="Read Chapter 22 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=214" aria-label="16 questions for Chapter 22 in the workbook">16 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=230" aria-label="Teaching guide for Chapter 22">Guide</a></td></tr>
+<tr><th scope="row">23</th><td class="nm">What happens when systems are attacked?<small>Social engineering, malware and availability</small></td><td><a href="ch23/" aria-label="Activity of Chapter 23">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=396" aria-label="Read Chapter 23 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=223" aria-label="15 questions for Chapter 23 in the workbook">15 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=240" aria-label="Teaching guide for Chapter 23">Guide</a></td></tr>
+<tr><th scope="row">24</th><td class="nm">How do web applications get broken, and fixed?<small>Web application security</small></td><td><a href="ch24/" aria-label="Activity of Chapter 24">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=414" aria-label="Read Chapter 24 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=231" aria-label="13 questions for Chapter 24 in the workbook">13 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=250" aria-label="Teaching guide for Chapter 24">Guide</a></td></tr>
+<tr><th scope="row">25</th><td class="nm">Just because we can, should we?<small>Computing, society and the law</small></td><td><a href="ch25/" aria-label="Activity of Chapter 25">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=430" aria-label="Read Chapter 25 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=241" aria-label="14 questions for Chapter 25 in the workbook">14 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=260" aria-label="Teaching guide for Chapter 25">Guide</a></td></tr>
+</tbody></table>
+<h3>Part 6: Emerging Technologies</h3>
+<table class="chl p6"><thead><tr><th></th><th>Chapter</th><th>Try</th><th>Textbook</th><th>Workbook</th><th>Teachers</th></tr></thead><tbody>
+<tr><th scope="row">26</th><td class="nm">How can a machine learn?<small>Artificial intelligence and machine learning</small></td><td><a href="ch26/" aria-label="Activity of Chapter 26">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=447" aria-label="Read Chapter 26 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=247" aria-label="13 questions for Chapter 26 in the workbook">13 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=270" aria-label="Teaching guide for Chapter 26">Guide</a></td></tr>
+<tr><th scope="row">27</th><td class="nm">How do we train and test a model?<small>Training, testing and tuning with scikit-learn</small></td><td><a href="ch27/" aria-label="Activity of Chapter 27">Activity</a></td><td><a href="books/h2-computing-textbook.pdf#page=464" aria-label="Read Chapter 27 in the textbook">Read</a></td><td><a href="books/h2-computing-workbook-questions.pdf#page=254" aria-label="13 questions for Chapter 27 in the workbook">13 questions</a></td><td><a href="books/h2-computing-teaching-guide.pdf#page=280" aria-label="Teaching guide for Chapter 27">Guide</a></td></tr>
+</tbody></table>
+<h3>Practice sets</h3>
+<table class="chl p0"><thead><tr><th></th><th>Paper 1 and Paper 2</th><th>Questions</th><th>Notebooks</th><th>Files</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td class="nm">Practice set 1</td><td><a href="books/h2-computing-textbook.pdf#page=493" aria-label="Practice set 1 in the textbook">Textbook</a></td><td><a href="notebooks/#sets" aria-label="Notebooks of practice set 1">Notebooks</a></td><td><a href="practice/#set1" aria-label="Files of practice set 1">Files</a></td></tr>
+<tr><th scope="row">2</th><td class="nm">Practice set 2</td><td><a href="books/h2-computing-textbook.pdf#page=509" aria-label="Practice set 2 in the textbook">Textbook</a></td><td><a href="notebooks/#sets" aria-label="Notebooks of practice set 2">Notebooks</a></td><td><a href="practice/#set2" aria-label="Files of practice set 2">Files</a></td></tr>
+<tr><th scope="row">3</th><td class="nm">Practice set 3</td><td><a href="books/h2-computing-workbook-questions.pdf#page=264" aria-label="Practice set 3 in the workbook">Workbook</a></td><td><a href="notebooks/workbook/#sets" aria-label="Notebooks of practice set 3">Notebooks</a></td><td></td></tr>
+<tr><th scope="row">4</th><td class="nm">Practice set 4</td><td><a href="books/h2-computing-workbook-questions.pdf#page=273" aria-label="Practice set 4 in the workbook">Workbook</a></td><td><a href="notebooks/workbook/#sets" aria-label="Notebooks of practice set 4">Notebooks</a></td><td></td></tr>
+<tr><th scope="row">5</th><td class="nm">Practice set 5</td><td><a href="books/h2-computing-workbook-questions.pdf#page=281" aria-label="Practice set 5 in the workbook">Workbook</a></td><td><a href="notebooks/workbook/#sets" aria-label="Notebooks of practice set 5">Notebooks</a></td><td></td></tr>
+</tbody></table>
 </main>
-<footer>© 2026 ComputingSG. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.</footer>
+<footer>© 2026 ComputingSG. A community guide, not official advice. Text and pictures: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>. Code: <a href="https://github.com/computingsg/h2book/blob/main/LICENSE-CODE.txt">MIT</a>.<br>Version 0.88, release candidate.</footer>
 </body>
 </html>
