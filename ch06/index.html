@@ -35,7 +35,7 @@
 <main>
 
 <section id="predict"><h2>Predict the file</h2>
-<p>Read the program, then type exactly what is in the file when it ends. Watch the mode, and look for every <span class="code">\n</span>.</p>
+<p>Read the program, then type the lines that are in the file when it ends. Watch the mode, and look for every <span class="code">\n</span>. The sign <span class="code">&#8629;</span> shows where the old file has a <span class="code">\n</span>. Do not type this sign. Empty lines at the end are not checked.</p>
 <div class="panel two">
 <div><h3>names.txt before</h3><pre id="before"></pre><h3>The program</h3><pre id="prog"></pre></div>
 <div><h3><label for="after">names.txt after</label></h3><textarea id="after" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
@@ -75,14 +75,14 @@ function aStart(){
   let text=start.map(n=>n+'\n').join('');
   for(const b of blocks){if(b.mode==='w') text='';text+=b.writes.join('')}
   A={blocks,text};
-  $('before').textContent=start.join('\n');
+  $('before').textContent=start.map(n=>n+'\u21B5').join('\n');
   $('prog').textContent=blocks.map(b=>`with open("names.txt", "${b.mode}") as file:\n`+b.writes.map(w=>`    file.write(${JSON.stringify(w)})`).join('\n')).join('\n\n');
   $('after').value='';say('amsg',null,'');
 }
 function aCheck(){
   const tidy=s=>s.replace(/\r/g,'').replace(/\n+$/,''),mine=tidy($('after').value),right=tidy(A.text);
   if(!mine){say('amsg',null,'Type the contents of the file first.');return}
-  if(mine===right){say('amsg',true,'Correct. '+(A.blocks.some(b=>b.mode==='w')?'Mode "w" starts with an empty file.':'Mode "a" keeps everything that was there.'));return}
+  if(mine===right){say('amsg',true,'Correct. '+(A.blocks.some(b=>b.mode==='w')?'Mode "w" starts with an empty file.':'Mode "a" keeps everything that was there.')+(A.text.endsWith('\n')?' The file ends with \\n, so the next name would get a new line.':' There is no \\n at the end, so the next name would stand directly after the last one.'));return}
   const flat=s=>s.replace(/\s/g,'');
   say('amsg',false,flat(mine)===flat(right)?'The names are right, but the lines are not. A new line starts only after \\n, and spaces count.':A.blocks.some(b=>b.mode==='w')?'Not yet. What happens to the old contents when a file is opened with "w"?':'Not yet. Mode "a" keeps the old contents, and adds at the end.');
 }

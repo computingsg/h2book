@@ -118,9 +118,9 @@ function ask(d,sql){let out=null;for(const st of d.iterateStatements(sql)){const
 function show(id,fields,rows,hot){const b=el('table'),h=el('tr');fields.forEach(f=>h.append(el('th','',f)));const th=el('thead');th.append(h);const tb=el('tbody');rows.slice(0,60).forEach((r,i)=>{const tr=el('tr',hot&&hot(r)?'hot':'');r.forEach(v=>tr.append(el('td',v===null?'null':'',v===null?'NULL':String(v))));tb.append(tr)});b.append(th,tb);(typeof id==='string'?$(id):id).replaceChildren(b)}
 $('qdata').replaceChildren(...Object.keys(DATA).map(t=>{const w=el('div'),s=el('div','scroll');w.append(el('p','tn',t),s);show(s,FIELDS[t],DATA[t]);return w}));
 
-/* ---------- 1. questions: [question, one answer, hint, does the order count?] ---------- */
+/* ---------- 1. questions: [question, one answer, hint, does the order of the rows count?, may the fields be in any order?] ---------- */
 const Q=[
- ['List all fields of all books.','SELECT *\nFROM Book;','A star stands for all fields.'],
+ ['List all fields of all books.','SELECT *\nFROM Book;','A star stands for all fields.',0,1],
  ['List the names of all people, from A to Z.','SELECT Name\nFROM Person\nORDER BY Name ASC;','ORDER BY sorts the result. ASC goes from A to Z.',1],
  ['List the titles of all books by Lim.',"SELECT Title\nFROM Book\nWHERE Author = 'Lim';",'WHERE chooses the records. Text needs single quotes.'],
  ['List the name and the block of all people who live in a block with a number above 214.','SELECT Name, Block\nFROM Person\nWHERE Block > 214;','A comma separates the fields. Numbers have no quotes.'],
@@ -137,18 +137,21 @@ $('qsel').replaceChildren(...Q.map((q,i)=>{const o=el('option','',String(i+1));o
 function qShow(){$('qsel').value=S.i;$('qask').textContent=`${S.i+1}. ${Q[S.i][0]}`;$('qsql').value=S.text[S.i]||'SELECT ';say('qmsg',null,'');$('qout').replaceChildren();qScore()}
 const qScore=()=>$('qscore').textContent=`Solved: ${S.done.size} of ${Q.length}`;
 const key=r=>JSON.stringify(r),same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
-function judge(sql,i){const [,sol,,ord]=Q[i],want=ask(fresh(),sol);let got;
+const low=f=>f.map(x=>x.toLowerCase());
+function arrange(t,fields){ // the same columns, in the order of the answer; null if the names differ
+  const a=low(t.fields),at=low(fields).map(f=>a.indexOf(f));return a.length===fields.length&&new Set(at).size===a.length&&!at.includes(-1)?t.rows.map(r=>at.map(j=>r[j])):null}
+function judge(sql,i){const [,sol,,ord,free]=Q[i],want=ask(fresh(),sol),rowsOf=t=>free&&arrange(t,want.fields)||t.rows;let got;
   try{got=ask(fresh(),sql)}catch(e){return {ok:false,m:`The database says: ${e.message}. `+(/no such column/.test(e.message)?'Check the spelling of the field, and put text into single quotes.':/syntax/.test(e.message)?'Look at the word just before this place. Is there a comma too many, or is one missing?':/ambiguous/.test(e.message)?'This field is in two tables. Write Table.Field.':'')}}
   if(!got)return {ok:false,m:'This statement gives no table. Begin with SELECT.'};
-  const g=got.rows.map(key),w=want.rows.map(key),n=want.fields.length;let m;
+  const g=rowsOf(got).map(key),w=want.rows.map(key),n=want.fields.length;let m;
   const fits=(a,b)=>same(a,b)||(!ord&&same([...a].sort(),[...b].sort()));
-  if(fits(g,w)){let g2=null;try{g2=ask(fresh(DATA2),sql).rows.map(key)}catch(e){}
+  if(fits(g,w)){let g2=null;try{g2=rowsOf(ask(fresh(DATA2),sql)).map(key)}catch(e){}
     if(!g2||!fits(g2,ask(fresh(DATA2),sol).rows.map(key)))return {ok:false,m:'Not yet. The result is right for these records, but the same query gives a wrong result when the tables have other records. Write exactly the condition in the question.',got}}
   if(fits(g,w))return {ok:true,m:'Correct. '+(i===0?'With WHERE, you could choose some of the records.':sql.replace(/\s+/g,' ').trim().toLowerCase()===sol.replace(/\s+/g,' ').toLowerCase()?'':'Compare your way with the answer of this page. Both give the same result.'),got};
   if(/=\s*null/i.test(sql))m='NULL is never equal to anything. Write IS NULL, or IS NOT NULL.';
   else if(got.fields.length!==n)m=`The result needs ${plural(n,'field')}, but yours has ${got.fields.length}.`;
   else if(same([...g].sort(),[...w].sort()))m='You have the right rows, but not in the right order.';
-  else if(same(got.rows.map(r=>key([...r].reverse())).sort(),[...w].sort()))m='The fields are right, but in the other order. Put them as in the question.';
+  else if([arrange(got,want.fields),got.rows.map(r=>[...r].reverse())].some(t=>t&&same(t.map(key).sort(),[...w].sort())))m='The fields are right, but in another order. Put them as in the question.';
   else if(!g.length)m='No record fits. Check the condition, also capital and small letters.';
   else if(g.length>=20)m=`You have ${g.length} rows, and that is far too many. Is the rule of the join missing?`;
   else if(i===10&&!/left/i.test(sql))m='An inner join keeps only people who have a loan. You are looking for the others.';

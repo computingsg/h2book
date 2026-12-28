@@ -110,7 +110,7 @@ select{font:16px Poppins,system-ui,sans-serif;padding:9px;border-radius:6px;bord
 </div></section>
 
 <section id="which"><h2>Which sort is this?</h2>
-<p>You see a list at the start, and again part of the way through a sort. Which sort was it?</p>
+<p>You see a list at the start, and again part of the way through a sort. Which button describes it? Each one names a sort and a moment. The bubble sort moves the largest items to the right, and the quicksort keeps the order of the items on each side of the pivot.</p>
 <div class="panel">
 <div class="row" id="w0"></div><div class="row" id="w1"></div>
 <div class="bar" id="wopts" role="group" aria-label="Sorts"></div>
@@ -303,6 +303,7 @@ $('kind').onchange=qTable;
 
 /* ---------- 4. which sort ---------- */
 const S=['Insertion sort','Bubble sort','Quicksort','Merge sort'];
+const WHEN=['after 3 insertions','after 2 passes','after the first split, with the first item as the pivot','just before the last merge']; // with these moments, exactly one button fits
 const WHY=['After 3 insertions, the first four items are in order, and the rest have not moved.','After 2 passes, the two largest items are at the end, in order.','This quicksort used the first item as the pivot. Smaller items are on its left, and the others are on its right.','Each half is in order, and only the last merge is left.'];
 const STATE=[
   a=>[...asc(a.slice(0,4)),...a.slice(4)],
@@ -315,8 +316,8 @@ function wStart(){
   do{a=numbers(8);all=STATE.map(f=>f(a).join())}while(new Set([...all,a.join(),asc(a).join()]).size<6||a[0]<25||a[0]>75);
   W={a,k,s:STATE[k](a)};$('w0').replaceChildren(label('Start'),...a.map(v=>cell(v)));$('w1').replaceChildren(label('Later'),...W.s.map(v=>cell(v)));say('wmsg',null,'');
 }
-$('wopts').replaceChildren(...S.map((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>i===W.k?say('wmsg',true,`Correct, ${n.toLowerCase()}. ${WHY[i]}`):say('wmsg',false,[
-  'Not an insertion sort. Is the left part sorted, with the rest untouched?','Not a bubble sort. Are the largest items at the end, in order?','Not a quicksort with the first item as the pivot. Is that item now between smaller and larger ones?','Not a merge sort. Is each half in order?'][i]);return b}));
+$('wopts').replaceChildren(...S.map((n,i)=>{const b=document.createElement('button');b.textContent=n+', '+WHEN[i];b.onclick=()=>i===W.k?say('wmsg',true,`Correct, ${n.toLowerCase()}. ${WHY[i]}`):say('wmsg',false,[
+  'Not this one. After 3 insertions, the first four items are in order, and the rest have not moved.','Not this one. After 2 passes, the two largest items are at the end, in order.','Not this one. Find the first item of the start. Is everything on its left smaller, and everything on its right larger?','Not this one. Before the last merge, each half is in order.'][i]);return b}));
 $('wnew').onclick=wStart;
 
 bStart();iStart();mStart();qStart();qTable();wStart();

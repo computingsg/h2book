@@ -48,7 +48,9 @@ button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
 <p class="ui" id="ask"></p>
 <div class="slots" id="slots"></div>
 <p class="msg" id="pmsg" aria-live="polite"></p>
-</div></section>
+</div>
+<p>The keys on this page are chosen so that every key finds a slot. Quadratic probing cannot always do that. Try it on paper with 7 slots: store 11, 18, 25 and 32, and then 39.</p>
+<details><summary>What happens to 39?</summary><p>All five keys have the hash value 4. The attempts for 39 look at slots 4, 5, 1, 6, 6, 1 and 5, and all of them are full. Slots 0, 2 and 3 are free, but no attempt ever reaches them. So a program must stop after 7 attempts, also when it searches for a key.</p></details></section>
 
 <section id="same"><h2>One idea, many rules</h2>
 <p>This table has 11 slots, and the hash function is key MOD 11. The keys are stored in the order shown. Switch the rule for collisions. What changes, and what stays the same?</p>

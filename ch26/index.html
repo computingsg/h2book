@@ -144,13 +144,16 @@ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 /* ---------- 1. k-nearest neighbours ---------- */
 const MG=[[2,3,'not ripe'],[3,1,'not ripe'],[4,4,'not ripe'],[6,5,'ripe'],[5,7,'ripe'],[8,5,'ripe'],[7,8,'ripe']];
 let nk=3;
-function vote(k,q){const s=MG.map(m=>({m,d:dist(m,q)})).sort((a,b)=>a.d-b.d||(a.m[2]<b.m[2]?-1:1));const n=s.slice(0,k),r=n.filter(x=>x.m[2]==='ripe').length;return{s,n,r,label:r>k-r?'ripe':'not ripe',tie:k<7&&Math.abs(s[k-1].d-s[k].d)<1e-9&&s[k-1].m[2]!==s[k].m[2]}}
+function vote(k,q){const s=MG.map(m=>({m,d:dist(m,q)})).sort((a,b)=>a.d-b.d||(a.m[2]<b.m[2]?-1:1));const n=s.slice(0,k),r=n.filter(x=>x.m[2]==='ripe').length;return{s,n,r,label:r>k-r?'ripe':'not ripe',...close(s,k)}}
+// Mangoes that are equally far away can compete for the last places. What is the smallest and the largest number of votes for ripe?
+function close(s,k){const c=s[k-1].d,near=s.filter(x=>x.d<c-1e-9),same=s.filter(x=>Math.abs(x.d-c)<1e-9),ripe=a=>a.filter(x=>x.m[2]==='ripe').length,free=k-near.length,R=ripe(same);
+ const lo=ripe(near)+Math.max(0,free-(same.length-R)),hi=ripe(near)+Math.min(free,R);return{tie:lo<hi,flip:(lo>k/2)!==(hi>k/2)}}
 function nDraw(){const q=[+$('nx').value,+$('ny').value];$('nxo').textContent=q[0];$('nyo').textContent=q[1];toggle('ntog',[1,3,5,7].map(k=>[String(k),'k = '+k]),String(nk),k=>{nk=+k;nDraw()});
  const v=vote(nk,q),p=$('nplot');axes(p,'Softness','Smell');for(const x of v.n)p.append(sv('line',{x1:X(q[0]),y1:Y(q[1]),x2:X(x.m[0]),y2:Y(x.m[1]),stroke:'#0B7A75','stroke-width':2}));
  for(const m of MG)p.append(m[2]==='ripe'?circ(m[0],m[1],'#B00020'):squ(m[0],m[1],'#1B2A4B','#fff'));
  p.append(sv('circle',{cx:X(q[0]),cy:Y(q[1]),r:11,fill:'#0B7A75'}));const w=sv('text',{x:X(q[0]),y:Y(q[1])+5,'text-anchor':'middle','font-weight':600},'?');w.style.fill='#fff';p.append(w);
  $('nout').textContent='  mango    distance  label\n'+v.s.map((x,i)=>(i<nk?'> ':'  ')+('('+x.m[0]+', '+x.m[1]+')').padEnd(9)+x.d.toFixed(2).padEnd(10)+x.m[2]).join('\n')+'\n\n> has a vote';
- say('nmsg',null,'Votes for ripe: '+v.r+'. Votes for not ripe: '+(nk-v.r)+'. Prediction: '+v.label+'.'+(v.tie?' But look: two mangoes with different labels are at the same distance, and only one of them could vote. Such a prediction is not safe.':''))}
+ say('nmsg',null,'Votes for ripe: '+v.r+'. Votes for not ripe: '+(nk-v.r)+'. Prediction: '+v.label+'.'+(v.tie?' But look: mangoes with different labels are at the same distance, and not all of them could vote. '+(v.flip?'With another choice, the prediction would change, so it is not safe.':'With another choice, the votes would change, but the prediction would stay the same.'):''))}
 $('nx').oninput=$('ny').oninput=nDraw;
 $('nplot').onclick=e=>{const r=$('nplot').getBoundingClientRect(),c=v=>Math.max(0,Math.min(10,Math.round(v)));$('nx').value=c(((e.clientX-r.left)*360/r.width-42)/30);$('ny').value=c((312-(e.clientY-r.top)*350/r.height)/30);nDraw()};
 nDraw();

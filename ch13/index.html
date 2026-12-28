@@ -39,7 +39,7 @@
 </div></section>
 
 <section id="cut"><h2>Delete a node</h2>
-<p>The marked number is deleted from the search tree. If it has two children, its in-order predecessor or successor takes its place. If it has one child, that child moves up.</p>
+<p>The marked number is deleted from the search tree. If it has two children, its in-order predecessor or successor takes its place. If it has one child, that child moves up. If it is a leaf, it is simply removed. Practise this on paper too. Writing the code is optional.</p>
 <div class="panel">
 <div class="bar"><label for="rule">Replace with</label><select id="rule"><option value="p">In-order predecessor</option><option value="s">In-order successor</option></select><button id="dnew">New tree</button></div>
 <p id="dask" class="ui"></p>
@@ -146,25 +146,26 @@ let D;
 function bst(values){let root=null;for(const v of values){if(!root){root=node(v);continue}let c=root;for(;;){const s=v<c.d?'left':'right';if(!c[s]){c[s]=node(v);break}c=c[s]}}return root}
 function dStart(fresh){
   if(fresh||!D){let vs;do vs=pick(8);while(height(bst(vs))>5);
-    const all=visit.in(bst(vs)),two=all.filter(n=>n.left&&n.right),one=all.filter(n=>!n.left!==!n.right);
-    const from=two.length&&(Math.random()<.75||!one.length)?two:one;
+    const all=visit.in(bst(vs)),two=all.filter(n=>n.left&&n.right),one=all.filter(n=>!n.left!==!n.right),leaf=all.filter(n=>!n.left&&!n.right);
+    const x=Math.random(),from=x<.2?leaf:x<.45&&one.length||!two.length?one.length?one:leaf:two;
     D={vs,v:from[Math.floor(Math.random()*from.length)].d}}
   D.root=bst(D.vs);D.t=visit.in(D.root).find(n=>n.d===D.v);D.over=false;say('dmsg',null,'');dShow();
 }
 function dShow(wrong){
-  const two=D.t.left&&D.t.right;
-  $('dask').textContent=D.over?`The tree after ${D.v} is deleted.`:`Delete ${D.v}. `+(two?`It has two children. Tap its in-order ${$('rule').value==='p'?'predecessor':'successor'}.`:'It has one child. Tap the node that moves up.');
+  const two=D.t.left&&D.t.right,leaf=!D.t.left&&!D.t.right;
+  $('dask').textContent=D.over?`The tree after ${D.v} is deleted.`:`Delete ${D.v}. `+(two?`It has two children. Tap its in-order ${$('rule').value==='p'?'predecessor':'successor'}.`:leaf?'It is a leaf. Tap the node that disappears.':'It has one child. Tap the node that moves up.');
   draw($('dtree'),D.root,{tap:D.over?null:dTap,wrong,mark:D.over?D.moved:D.t});
 }
 function dTap(n){
-  const t=D.t,two=t.left&&t.right,p=$('rule').value==='p',a=p?'left':'right',b=p?'right':'left';
-  let want=two?t[a]:t.left||t.right;if(two) while(want[b]) want=want[b];
-  if(n!==want){say('dmsg',false,two?`Not ${n.d}. Go ${a} once, and then ${b} as far as possible.`:`Not ${n.d}. The only child of ${t.d} moves up.`);dShow(n);return}
+  const t=D.t,two=t.left&&t.right,leaf=!t.left&&!t.right,p=$('rule').value==='p',a=p?'left':'right',b=p?'right':'left';
+  let want=leaf?t:two?t[a]:t.left||t.right;if(two) while(want[b]) want=want[b];
+  if(n!==want){say('dmsg',false,two?`Not ${n.d}. Go ${a} once, and then ${b} as far as possible.`:leaf?`Not ${n.d}. A leaf has nothing below it, so no other node moves.`:`Not ${n.d}. The only child of ${t.d} moves up.`);dShow(n);return}
   const swap=(root,x,y)=>root===x?y:(function f(q){if(q){if(q.left===x)q.left=y;else if(q.right===x)q.right=y;else{f(q.left);f(q.right)}}}(root),root);
   if(two){D.root=swap(D.root,want,want[a]);t.d=want.d;D.moved=t}
+  else if(leaf){D.root=swap(D.root,t,null);D.moved=null}
   else{D.root=swap(D.root,t,want);D.moved=want}
   D.over=true;
-  say('dmsg',true,(two?`Correct. ${want.d} takes the place of ${D.v}.`:`Correct. ${want.d} moves up, with everything below it.`)+` In-order, the tree is still sorted: ${visit.in(D.root).map(q=>q.d).join(', ')}.`);dShow();
+  say('dmsg',true,(two?`Correct. ${want.d} takes the place of ${D.v}.`:leaf?`Correct. ${D.v} is removed, and nothing else changes.`:`Correct. ${want.d} moves up, with everything below it.`)+` In-order, the tree is still sorted: ${visit.in(D.root).map(q=>q.d).join(', ')}.`);dShow();
 }
 $('rule').onchange=()=>dStart(false);$('dnew').onclick=()=>dStart(true);
 
