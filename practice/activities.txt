@@ -1,0 +1,3 @@
+Kayaking,3
+Pottery,2
+Robotics,4

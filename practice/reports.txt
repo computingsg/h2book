@@ -1,0 +1,4 @@
+2,Team Otter,41.5
+1,Kayak Club,18.2
+2,Class 6B,23.0
+3,The Tan family,9.6

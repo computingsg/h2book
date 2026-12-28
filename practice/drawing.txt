@@ -1,0 +1,12 @@
+circle,sun,8,1,2
+rectangle,house,2,5,4,3
+move,sun,-3,1
+undo
+circle,ball,1,9,1
+move,house,3,0
+move,ball,2,-1
+undo
+undo
+undo
+move,ball,5,5
+rectangle,door,3,6,1,2

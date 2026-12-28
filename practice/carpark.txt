@@ -1,0 +1,14 @@
+in,SKA42,1
+in,SLB7,2
+in,SGX315,1
+in,SKA24,3
+in,SMT88,2
+out,SGX315
+in,SNE5,3
+out,SBA1
+in,SKA42,2
+in,SDF63,1
+out,SLB7
+in,SJJ90,2
+in,SQP11,3
+in,SRR20,1

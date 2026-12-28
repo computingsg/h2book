@@ -1,0 +1,9 @@
+Gate,3,Hall,Well
+Hall,0,Bats,Lake
+Well,5,-,Nest
+Bats,8,-,-
+Lake,2,Arch,Tomb
+Nest,1,Deep,-
+Arch,0,-,-
+Tomb,20,-,-
+Deep,12,-,-
