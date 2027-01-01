@@ -6,14 +6,14 @@ const arrow='<svg aria-hidden="true"><use href="#arrow"/></svg>';
 const external='target="_blank" rel="noopener"';
 const games=[
  ['Robot Rally','Algorithms','#ff9874','#8a3449',1,'order',8,'How do you turn a problem into steps?'],
- ['AI Inspector','Machine learning','#e4acff','#7138af',27,'insp',464,'How can you tell if a model works?'],
- ['Pixel Pop','Binary','#59f0ed','#196789',15,'mix',261,'How does a computer store a colour?'],
+ ['AI Inspector','Machine learning','#e4acff','#7138af',27,'insp',462,'How can you tell if a model works?'],
+ ['Pixel Pop','Binary','#59f0ed','#196789',15,'mix',260,'How does a computer store a colour?'],
  ['Treasure Hunt','Search','#ff9fc7','#962d69',7,'search',105,'How fast can you find one item?'],
- ['Data Diner','Databases','#ffdb63','#3a4a9d',17,'ask',291,'How do you ask a database a question?']
+ ['Data Diner','Databases','#ffdb63','#3a4a9d',17,'ask',290,'How do you ask a database a question?']
 ];
 const links=i=>{
  const [,,,,ch,id,page]=games[i];
- return `<a ${external} href="${site}ch${String(ch).padStart(2,'0')}/#${id}">Try activity ↗</a><a ${external} href="${site}books/h2-computing-textbook.pdf?v=11#page=${page}">Read Ch ${ch} (PDF) ↗</a>`;
+ return `<a ${external} href="${site}ch${String(ch).padStart(2,'0')}/#${id}">Try activity ↗</a><a ${external} href="${site}books/h2-computing-textbook.pdf?v=12#page=${page}">Read Ch ${ch} (PDF) ↗</a>`;
 };
 const pos=i=>`--pos:${(i%3)*50}% ${i<3?0:100}%`;
 const key='h2-open-house-2027';
