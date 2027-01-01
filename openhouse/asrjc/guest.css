@@ -1,0 +1,39 @@
+#teachers .spark {
+  display:grid; place-items:center; flex:none; min-width:44px; min-height:44px;
+  font:inherit; border-radius:30%; position:relative;
+}
+#teachers .spark:first-child svg {transform:none}
+#teachers .spark:hover, #teachers .spark:focus-visible {filter:drop-shadow(0 0 9px #ffbf40)}
+#teachers .spark:hover {transform:scale(1.12)}
+#spark-hint {font-size:15px; font-weight:700; color:var(--gold); text-align:center}
+#spark-hint:not(:empty) {margin-top:10px}
+#guest {
+  width:min(620px,96vw); max-height:96dvh; padding:0 0 14px; text-align:center;
+  border:1px solid #8f79da; background:linear-gradient(155deg,#352062,#120e38 53%,#231549);
+}
+#guest::backdrop {background:#05011ee0; backdrop-filter:blur(5px)}
+#guest .gc-top {display:flex; align-items:center; justify-content:space-between; padding:9px 13px 0 20px; color:var(--mint); font-size:12px; font-weight:800; letter-spacing:2px}
+#guest-close {font:400 28px/1 system-ui; color:white; width:44px; height:44px}
+#guest h2 {font-size:clamp(29px,7vw,46px);color:var(--gold);text-shadow:0 3px #972d5e}
+#guest-info {font-size:clamp(12px,2.9vw,15px); margin:5px 4px 12px}
+#guest canvas {display:block; width:100%; height:auto; max-height:calc(95dvh - 265px); min-height:170px; object-fit:contain; background:#100a2c}
+#guest .gc-controls {display:flex; gap:8px; padding:14px 6px 8px; align-items:center; justify-content:center; flex-wrap:wrap}
+#guest .btn {font-size:clamp(13px,3.4vw,16px); padding:8px clamp(9px,2.5vw,20px); min-height:44px; min-width:22%;justify-content:center}
+#dance-note {font-size:13px; margin:4px 16px 0; line-height:1.35; overflow-wrap:anywhere}
+@media (max-height:500px) and (orientation:landscape) {
+  #guest[open] {display:grid; grid-template-columns:55% 1fr; align-items:center; width:min(96vw,810px); padding:0}
+  #guest canvas {grid-column:1; grid-row:1/6; max-height:90dvh}
+  #guest .gc-top {font-size:10px; padding:4px 8px; letter-spacing:1px}
+  #guest h2 {font-size:25px}
+  #guest-info, #dance-note {font-size:12px; margin:4px 6px 9px}
+  #guest .gc-controls {padding:4px 6px 10px}
+  #guest .btn {padding:6px 9px; font-size:13px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #teachers .spark:hover {transform:none}
+}
+
+/* Match the existing 92% page width at tablet sizes. */
+@media (min-width:701px) and (max-width:1100px) {
+  .asr #booths::before {inset-inline:-4vw}
+}

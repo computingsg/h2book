@@ -31,6 +31,8 @@
 <link rel="preload" href="../hero.webp" as="image">
 <link rel="stylesheet" href="../fair.css">
 <script src="../fair.js?v=11" defer></script>
+<link rel="stylesheet" href="guest.css?v=1">
+<script defer src="guest.js?v=1"></script>
 </head>
 <body class="asr">
 <a class="skip" href="#booths">Skip to games</a>
@@ -59,7 +61,8 @@
 </section>
 <section class="section wrap" id="teachers">
 <div class="eyebrow">ANDERSON SERANGOON JUNIOR COLLEGE</div>
-<h2 class="splash"><svg><use href="#burst"/></svg>Meet your Computing teachers<svg><use href="#burst"/></svg></h2>
+<h2 class="splash"><button class="spark" type="button" aria-label="Secret switch. Press three times." aria-haspopup="dialog" aria-controls="guest"><svg aria-hidden="true"><use href="#burst"/></svg></button>Meet your Computing teachers<button class="spark" type="button" aria-label="Secret switch. Press three times." aria-haspopup="dialog" aria-controls="guest"><svg aria-hidden="true"><use href="#burst"/></svg></button></h2>
+<div id="spark-hint" role="status"></div>
 <p class="sub">Welcome to ASR! Choose a starting point for a welcome from our two AI avatars. Then try a bonus puzzle and bring your solution to the teachers.</p>
 <div class="filters welcomes"><button data-greet="0">I’m new to coding</button><button data-greet="1">I already code</button><button data-greet="2">I’m curious about AI</button></div>
 <div class="duo">
@@ -126,4 +129,18 @@
 </main>
 <footer><div class="wrap"><a class="logo" href="https://computing.sg/h2book/"><svg><use href="#ticket"/></svg>Computing<span>SG</span></a><small>Independent student guide · No account needed</small><a href="../">All-JC carnival ↗</a><a href="#home">Back to top ↑</a></div></footer>
 <dialog id="modal" aria-labelledby="title"><div class="modalbar"><span id="tag"></span><button aria-label="Close" id="close" class="circle">×</button></div><div id="body"></div></dialog>
+<dialog id="guest" aria-labelledby="guest-title" aria-describedby="guest-info">
+  <div class="gc-top"><span>ASRJC &nbsp; / &nbsp; SECRET GUEST</span><button class="circle" id="guest-close" aria-label="Close dance" autofocus>×</button></div>
+  <h2 id="guest-title">Boss Cheu Ker Jim</h2>
+  <p id="guest-info">Former JC Computing teacher · Cartoon tribute</p>
+  <canvas width="1200" height="840" role="img" aria-label="Boss Cheu in a teal jacket shuffles, swings his arms and strikes a pose on a neon dance floor."></canvas>
+  <div class="gc-controls">
+    <button class="btn" id="dance-play">Pause</button>
+    <button class="btn glass" id="dance-replay">Replay</button>
+    <button class="btn glass" id="dance-music">Add music</button>
+    <input type="file" hidden accept="audio/*" id="dance-file" aria-label="Choose music from this device">
+    <audio preload="none"></audio>
+  </div>
+  <p id="dance-note" role="status">Choose your own music to play along. It stays on this device.</p>
+</dialog>
 </body></html>
