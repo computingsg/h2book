@@ -13,7 +13,7 @@ const games=[
 ];
 const links=i=>{
  const [,,,,ch,id,page]=games[i];
- return `<a ${external} href="${site}ch${String(ch).padStart(2,'0')}/#${id}">Try activity ↗</a><a ${external} href="${site}books/h2-computing-textbook.pdf?v=10#page=${page}">Read Ch ${ch} (PDF) ↗</a>`;
+ return `<a ${external} href="${site}ch${String(ch).padStart(2,'0')}/#${id}">Try activity ↗</a><a ${external} href="${site}books/h2-computing-textbook.pdf?v=11#page=${page}">Read Ch ${ch} (PDF) ↗</a>`;
 };
 const pos=i=>`--pos:${(i%3)*50}% ${i<3?0:100}%`;
 const key='h2-open-house-2027';
