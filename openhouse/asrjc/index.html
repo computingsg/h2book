@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d31">
+<title>ASRJC H2 Computing Carnival · JC Open House 2027 | ComputingSG</title>
+<meta name="description" content="Meet the H2 Computing teachers at Anderson Serangoon Junior College. Play five mini-games, try the textbook, plan your first project and find a JC. No coding experience needed to play.">
+<meta property="og:image" content="https://computing.sg/h2book/openhouse/asrjc/hosts.webp">
+<link rel="icon" href="../icon.svg">
+<link rel="preload" href="../hero.webp" as="image">
+<link rel="stylesheet" href="../fair.css">
+<script src="../fair.js" defer></script>
+</head>
+<body class="asr">
+<a class="skip" href="#booths">Skip to games</a>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="ticket" viewBox="0 0 66 48"><path fill="currentColor" d="M4 1h58q3 0 3 3v12a8 8 0 0 0 0 16v12q0 3-3 3H4q-3 0-3-3V32a8 8 0 0 0 0-16V4q0-3 3-3Z"/><path fill="#211442" d="m33 8 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="burst" viewBox="0 0 60 50"><path d="m45 15-9-12m0 23L9 15m27 23-20 6" stroke="#ffd352" stroke-width="6" stroke-linecap="round"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="logo" href="#home"><svg><use href="#ticket"/></svg>Computing<span>SG</span></a>
+<nav id="menu" aria-label="Explore"><a href="#teachers">Teachers</a><a href="#booths">Booths</a><a href="#projects">Projects</a><a href="#book">Textbook</a><a href="#finder">JC finder</a><a href="#faq">FAQ</a></nav>
+<div class="tools">
+<button id="sound" class="circle" title="Sound effects" aria-label="Sound effects" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="wave" d="m16 10 5 5m0-5-5 5"/></svg></button>
+<button id="pass" class="pass"><svg><use href="#ticket"/></svg>My pass <b id="count">0/5</b></button>
+<button id="burger" class="circle" aria-label="Navigation menu" aria-controls="menu" aria-expanded="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+</div></div></header>
+<main id="home">
+<section class="hero">
+<div class="scene" aria-hidden="true"></div>
+<div class="wrap"><div class="intro">
+<div class="kicker"><span>★</span> ASRJC OPEN HOUSE 2027 <span>★</span></div>
+<h1>H2 Computing<br><em>Carnival!</em></h1>
+<p>AI can write code. Can you tell when it’s wrong? Meet the teachers at Anderson Serangoon Junior College and try five Computing games.</p>
+<div class="actions"><button class="btn" id="start"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 3Q4 1 6 2L18 9Q20 10 18 11L6 18Q4 19 4 17Z" fill="currentColor"/></svg><span>Start playing</span></button><a class="btn glass" href="#teachers"><span class="pair"><i class="face"></i><i class="face second"></i></span>Meet the teachers</a></div><a class="event" href="#teachers">15 Jan 2027 · 10 am – 5 pm · ASRJC ↓</a>
+</div></div>
+</section>
+<section class="section wrap" id="teachers">
+<div class="eyebrow">ANDERSON SERANGOON JUNIOR COLLEGE</div>
+<h2 class="splash"><svg><use href="#burst"/></svg>Meet your Computing teachers<svg><use href="#burst"/></svg></h2>
+<p class="sub">Welcome to ASR! Choose a starting point for a welcome from our two AI avatars. Then try a bonus puzzle and bring your solution to the teachers.</p>
+<div class="filters welcomes"><button data-greet="0">I’m new to coding</button><button data-greet="1">I already code</button><button data-greet="2">I’m curious about AI</button></div>
+<div class="duo">
+<article class="panel"><div class="person"><div class="face" role="img" aria-label="AI avatar of Mr Lam"></div><div><small>TEACHER 01</small><h3>Mr Lam Meng Hwee</h3></div></div>
+<p>Mr Lam teaches H2 Computing and H2 Further Mathematics. He studied Applied Mathematics at NUS.</p>
+<p class="ask">Ask Mr Lam<br><strong>“When two programs work, how do I decide which one is better?”</strong></p>
+<button class="btn" data-bonus="0">Try Queue Dash <svg><use href="#arrow"/></svg></button></article>
+<article class="panel"><div class="person"><div class="face second" role="img" aria-label="AI avatar of Mdm Sundraes"></div><div><small>TEACHER 02</small><h3>Mdm Sundraes Teckwani</h3></div></div>
+<p>Mdm Sundraes teaches H2 Computing and H1 Mathematics. She studied Mathematics and Computational Science at NUS.</p>
+<p class="ask">Ask Mdm Sundraes<br><strong>“How can I turn a small classroom exercise into a project of my own?”</strong></p>
+<button class="btn" data-bonus="1">Try Bug Detective <svg><use href="#arrow"/></svg></button></article>
+</div>
+<p class="credit">AI illustrations based on teacher profiles at <a href="https://asrcomp.github.io/about.html" target="_blank" rel="noopener">ASR Computing ↗</a> · <a href="https://www.asrjc.moe.edu.sg/about-asrjc/our-people/" target="_blank" rel="noopener">College directory ↗</a>. Avatar dialogue, puzzles and suggested questions by ComputingSG.</p>
+<div class="visit panel"><div><div class="eyebrow">ASR OPEN HOUSE 2027</div><h3>15 January · 10 am to 5 pm</h3><p>1033 Upper Serangoon Road, Singapore</p></div><a class="btn glass" href="https://www.asrjc.moe.edu.sg/open-house-2027/" target="_blank" rel="noopener">Visit information ↗</a></div>
+</section>
+<section id="booths" class="wrap section">
+<h2 class="splash"><svg><use href="#burst"/></svg>Pick a booth<svg><use href="#burst"/></svg></h2>
+<p class="sub">Play in any order. Collect a stamp at each stop. No coding experience needed.</p>
+<div id="cards"></div>
+<noscript>Please enable JavaScript to play and use the school finder. You can still read the FAQ and open the textbook below.</noscript>
+</section>
+<section id="projects" class="wrap section">
+<div class="project panel">
+<div class="poster" role="img" aria-label="A rocket taking off from the pages of a book"></div>
+<div class="pad"><div class="eyebrow">THE PROJECT LAB</div>
+<h2>What would you build?</h2>
+<p>A portfolio starts with a problem you care about. Pick an interest and take home a plan for your first experiment.</p>
+<div id="interests" class="filters"></div>
+<div id="idea" aria-live="polite"></div>
+<button class="btn" id="plan">Make my project card <svg><use href="#arrow"/></svg></button>
+</div></div></section>
+<section class="wrap section" id="book">
+<div class="eyebrow">INSIDE THE SUBJECT</div><h2>Try a page of H2 Computing</h2>
+<p class="sub">Meet the free 27-chapter textbook. Choose a question to explore in the book or try it in your browser.</p>
+<div class="books">
+<a href="https://computing.sg/h2book/books/h2-computing-textbook.pdf?v=10" target="_blank" rel="noopener"><img loading="lazy" width="560" height="792" src="https://computing.sg/h2book/assets/cover-textbook.webp?v=10" alt="Open the H2 Computing textbook PDF"></a>
+<div><div id="chapters"></div><a class="textlink" href="https://computing.sg/h2book/" target="_blank" rel="noopener">All chapters, workbook and resources ↗</a></div>
+</div></section>
+<section class="section band" id="finder"><div class="wrap">
+<div class="eyebrow">SINGAPORE · SCHOOL GUIDE</div><h2>Which JCs offer H2 Computing?</h2>
+<p class="sub">Look up a school, then check its subject combinations and entry requirements before you choose.</p>
+<div class="panel directory">
+<label class="lookup"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input id="search" type="search" aria-label="Search schools by name or initials" placeholder="Search by school or initials, e.g. ASRJC"></label>
+<div class="filters" id="filters"></div>
+<p id="summary" role="status"></p>
+<div id="schools"></div>
+<p class="note">Checked 1 January 2027. Some published lists cover earlier intakes. “Not listed” means H2 Computing was absent from the combinations checked. Schools can update their offers, and places may depend on demand, tests or prerequisites. IB schools follow a different programme. Millennia Institute is included as a three-year A-Level option.</p>
+</div>
+</div></section>
+<section class="section wrap" id="faq">
+<h2 class="splash"><svg><use href="#burst"/></svg>Curious about H2?<svg><use href="#burst"/></svg></h2>
+<div class="questions">
+<details open><summary>Can I take Computing at ASRJC if I’m new to code?</summary><p>ASR Computing describes a selection assessment after matriculation that tests computational thinking. It requires no prior programming language knowledge. Ask the teachers when to register, which combinations are available and what laptop you’ll need. These carnival games are for exploration only.</p><a class="textlink" href="https://asrcomp.github.io/about.html" target="_blank" rel="noopener">ASR subject guide ↗</a><a class="textlink" href="https://www.asrjc.moe.edu.sg/joining-asrjc/joint-admission-exercise/" target="_blank" rel="noopener">ASR admissions ↗</a></details>
+<details><summary>What could I try beyond lessons at ASR?</summary><p>ASR students have taken part in game design, app development and programming competitions. Explore their work, then ask a senior how they chose a problem, shared tasks and improved an early prototype.</p><a class="textlink" href="https://asrcomp.github.io/" target="_blank" rel="noopener">Explore ASR Computing highlights ↗</a></details>
+<details><summary>Why learn to code when AI can do it?</summary><p>Imagine an AI timetable that schedules two CCAs in the same room. What rule did it miss? How would you catch that clash every time? In Computing you practise describing the problem, checking the output and fixing the cause. Those skills travel with you as tools change.</p><button class="textlink" data-play="1">Try AI Inspector →</button></details>
+<details><summary>I didn’t take O-Level Computing. Can I start?</summary><p>Yes, some JCs welcome beginners. For example, <a href="https://sites.google.com/moe.edu.sg/yijcsubjectinfo/list-of-subjects/list-of-subjects/h2-computing" target="_blank" rel="noopener">YIJC</a> describes a selection test, and <a href="https://www.acjc.moe.edu.sg/student-life/academics/subjects/computing/" target="_blank" rel="noopener">ACJC</a> describes a written route for those without programming experience. Ask your chosen school about this intake. Try writing instructions for a robot first.</p><button class="textlink" data-play="0">Guide the robot →</button></details>
+<details><summary>What would I actually do in class?</summary><p>You might break a queueing problem into steps, write a Python program, compare ways to search data or build a web app with a database. You’ll also explore how networks carry messages, how to protect information and how a model can make mistakes.</p><a class="textlink" href="https://isomer-user-content.by.gov.sg/334/70f52ee5-d61f-4162-b086-c65f3f81b889/9569_y27_sy.pdf" target="_blank" rel="noopener">Explore the 2027 H2 Computing syllabus (9569, PDF) ↗</a><p>Ask your JC which syllabus applies to your examination year.</p></details>
+<details><summary>How do I know whether I’ll enjoy it?</summary><p>Think about what happened when a booth went wrong. Did you want to change one thing and see what happened? That curiosity helps. Expect to spend time reading, tracing mistakes and explaining why a solution works. Try a chapter with a friend and swap solutions.</p></details>
+<details><summary>Do I need H2 Maths? What can I pair it with?</summary><p>Each JC sets its own permitted combinations. Ask to see a combination containing Computing and your other favourite subjects. Check Maths requirements both at the JC and for any university courses you’re considering. A Computing place alone doesn’t guarantee a particular combination.</p><a class="textlink" href="#finder">Find a school’s official page →</a></details>
+<details><summary>Is this useful outside a computing degree?</summary><p>A biologist might search DNA data, a designer might test two interfaces, and a business owner might forecast demand. All three need to choose useful data, spot assumptions and explain what could go wrong. These are habits you can practise here.</p></details>
+<details><summary>What makes a good first portfolio piece?</summary><p>Keep a working demo, a test that failed and a short account of what changed after feedback. Credit any AI help and explain what you checked yourself. Use made-up data and ask permission before sharing anyone’s work or image.</p><a class="textlink" href="#projects">Choose my first project →</a></details>
+<details><summary>What should I ask at the open house?</summary><p>“Can I see a project a beginner built?” “What happens when I get stuck?” “Can I take Computing with my preferred subjects?” “Is there a selection exercise, and when do I sign up?” Ask a senior to show you a bug they’re proud of fixing.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="logo" href="https://computing.sg/h2book/"><svg><use href="#ticket"/></svg>Computing<span>SG</span></a><small>Independent student guide · No account needed</small><a href="../">All-JC carnival ↗</a><a href="#home">Back to top ↑</a></div></footer>
+<dialog id="modal" aria-labelledby="title"><div class="modalbar"><span id="tag"></span><button aria-label="Close" id="close" class="circle">×</button></div><div id="body"></div></dialog>
+</body></html>
