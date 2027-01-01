@@ -71,9 +71,9 @@ pre{white-space:pre-wrap}
 <div class="panel">
 <div class="bar" id="jtog" role="group" aria-label="Kind of join"></div>
 <pre id="jsql"></pre><p class="ui" id="jmsg" aria-live="polite"></p><div class="scroll" id="jout"></div>
-<div class="two"><div><h3>Always true</h3><ul><li>A join puts records of two tables side by side.</li><li>The rule compares a foreign key with a primary key.</li><li>A book with two loans is in the result twice.</li></ul></div>
+<div class="two"><div><h3>True of all three queries here</h3><ul><li>A join puts records of two tables side by side.</li><li>The rule compares a foreign key with a primary key.</li><li>A book with two loans is in the result twice.</li></ul></div>
 <div><h3>Depends on the join</h3><ul id="jdiff"></ul></div></div>
-<h3>Always true, or not?</h3><p class="ui" id="fact"></p>
+<h3>True or false?</h3><p class="ui" id="fact"></p>
 <div class="bar"><button id="fyes">True</button><button id="fno">False</button><button id="fnext">Next statement</button></div>
 <p class="msg" id="fmsg" aria-live="polite"></p>
 </div></section>
@@ -111,7 +111,7 @@ const DATA={"Book": [["B1", "Star Maps", "Lim"], ["B2", "Night Train", "Osman"],
 const FIELDS={Book:['BookID','Title','Author'],Person:['PersonID','Name','Block'],Loan:['LoanID','BookID','PersonID','DateOut','DateBack']};
 let SQL=null;
 /* the same tables with other records: a correct query must work for these, too */
-const DATA2={"Book": [...DATA.Book, ["B6", "Red Lantern", "Lim"]], "Person": [["P1", "Mei", 214], ["P2", "Mr Tan", 216], ["P3", "Devi", 214], ["P4", "Mr Nathan", 218], ["P5", "Siti", 210], ["P6", "Ali", 215], ["P7", "Wen", 212]], "Loan": [[1, "B6", "P5", "2026-10-05", null], [2, "B1", "P3", "2026-10-08", "2026-10-15"], [3, "B2", "P1", "2026-10-12", null], [4, "B3", "P6", "2026-10-19", "2026-10-30"], [5, "B3", "P1", "2026-11-04", "2026-11-11"], [6, "B5", "P3", "2026-11-06", "2026-11-13"], [7, "B3", "P1", "2026-11-18", null], [8, "B4", "P1", "2026-11-25", "2026-12-02"], [9, "B5", "P2", "2026-12-03", null]]};
+const DATA2={"Book": [...DATA.Book, ["B6", "Red Lantern", "Lim"]], "Person": [["P1", "Mei", 214], ["P2", "Mr Tan", 216], ["P3", "Devi", 214], ["P4", "Mr Nathan", 218], ["P5", "Siti", 210], ["P6", "Ali", 214], ["P7", "Wen", 215]], "Loan": [[1, "B6", "P5", "2026-10-05", null], [2, "B1", "P3", "2026-10-08", "2026-10-15"], [3, "B2", "P1", "2026-10-12", null], [4, "B3", "P6", "2026-10-19", "2026-10-30"], [5, "B3", "P1", "2026-11-04", "2026-11-11"], [6, "B5", "P3", "2026-11-06", "2026-11-13"], [7, "B3", "P1", "2026-11-18", null], [8, "B4", "P1", "2026-11-25", "2026-12-02"], [9, "B5", "P2", "2026-12-03", null], [10, "B2", "P3", "2026-10-02", "2026-10-06"]]};
 function fresh(data=DATA){const d=new SQL.Database();d.run('PRAGMA foreign_keys = ON;CREATE TABLE Book(BookID TEXT PRIMARY KEY, Title TEXT NOT NULL, Author TEXT NOT NULL);CREATE TABLE Person(PersonID TEXT PRIMARY KEY, Name TEXT NOT NULL, Block INTEGER);CREATE TABLE Loan(LoanID INTEGER PRIMARY KEY AUTOINCREMENT, BookID TEXT NOT NULL, PersonID TEXT NOT NULL, DateOut TEXT NOT NULL, DateBack TEXT, FOREIGN KEY (BookID) REFERENCES Book(BookID), FOREIGN KEY (PersonID) REFERENCES Person(PersonID));');
   for(const t in data)data[t].forEach(r=>d.run(`INSERT INTO ${t} VALUES (${r.map(()=>'?').join(',')})`,r));return d}
 // result of the last query: {fields, rows}; a query without rows still tells us its fields
@@ -152,7 +152,7 @@ function judge(sql,i){const [,sol,,ord,free]=Q[i],want=ask(fresh(),sol),rowsOf=t
   if(/=\s*null/i.test(sql))m='NULL is never equal to anything. Write IS NULL, or IS NOT NULL.';
   else if(got.fields.length!==n)m=`The result needs ${plural(n,'field')}, but yours has ${got.fields.length}.`;
   else if(same([...g].sort(),[...w].sort()))m='You have the right rows, but not in the right order.';
-  else if([arrange(got,want.fields),got.rows.map(r=>[...r].reverse())].some(t=>t&&same(t.map(key).sort(),[...w].sort())))m='The fields are right, but in another order. Put them as in the question.';
+  else if([arrange(got,want.fields),got.rows.map(r=>[...r].reverse())].some(t=>t&&same(t.map(key).sort(),[...w].sort())))m=free?'The values are right, but a field has another name. Keep the names of the fields, without AS.':'The fields are right, but in another order. Put them as in the question.';
   else if(!g.length)m='No record fits. Check the condition, also capital and small letters.';
   else if(g.length>=20)m=`You have ${g.length} rows, and that is far too many. Is the rule of the join missing?`;
   else if(i===10&&!/left/i.test(sql))m='An inner join keeps only people who have a loan. You are looking for the others.';

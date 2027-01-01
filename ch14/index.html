@@ -63,7 +63,7 @@ button[aria-pressed=true]{background:#1B2A4B;color:#fff;border-color:#1B2A4B}
 <div class="bar"><label for="look">Search for</label><select id="look"></select><button id="rnew">New keys</button></div>
 <p class="ui" id="ltext" aria-live="polite"></p>
 <div class="two">
-<div><h3>Always true</h3><ul><li>The first slot to try is the hash value.</li><li>If a slot is full, the rule gives the next one to try.</li><li>A search follows the same path as the insertion, until it finds the key or an empty slot.</li></ul></div>
+<div><h3>Always true</h3><ul><li>The first slot to try is the hash value.</li><li>If a slot is full, the rule gives the next one to try.</li><li>A search follows the same path as the insertion, until it finds the key or an empty slot, or has tried every slot that the rule allows.</li></ul></div>
 <div><h3>Depends on the rule</h3><ul id="rdiff"></ul></div>
 </div>
 </div>
