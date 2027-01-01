@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="../fair.css">
 <script src="../fair.js?v=11" defer></script>
 <link rel="stylesheet" href="guest.css?v=1">
-<script defer src="guest.js?v=1"></script>
+<script defer src="guest.js?v=2"></script>
 </head>
 <body class="asr">
 <a class="skip" href="#booths">Skip to games</a>
@@ -137,10 +137,9 @@
   <div class="gc-controls">
     <button class="btn" id="dance-play">Pause</button>
     <button class="btn glass" id="dance-replay">Replay</button>
-    <button class="btn glass" id="dance-music">Add music</button>
-    <input type="file" hidden accept="audio/*" id="dance-file" aria-label="Choose music from this device">
-    <audio preload="none"></audio>
+    <button class="btn glass" id="dance-music">Mute</button>
+    <audio preload="none" src="maple-rag.mp3"></audio>
   </div>
-  <p id="dance-note" role="status">Choose your own music to play along. It stays on this device.</p>
+  <p id="dance-note" role="status">Scott Joplin · Maple Leaf Rag</p>
 </dialog>
 </body></html>

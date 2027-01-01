@@ -4,7 +4,7 @@
   const dlg = document.querySelector('#guest');
   const canvas = dlg.querySelector('canvas'), ctx = canvas.getContext('2d');
   const play = dlg.querySelector('#dance-play'), music = dlg.querySelector('#dance-music');
-  const file = dlg.querySelector('input'), audio = dlg.querySelector('audio');
+  const audio = dlg.querySelector('audio');
   const note = dlg.querySelector('#dance-note'), hint = document.querySelector('#spark-hint');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const tau = 2*Math.PI, {sin,cos,abs,max,min} = Math;
@@ -197,48 +197,64 @@
     for(let i=0;i<8;i++)oval(258+i*12,16,3.3,3.3,ending||i<=b%8?gold:'#705c9c');
   }
 
-  let frame=0, time=0, start=0, track='', taps=0;
+  // 120 bpm, public-domain performance by Pracchia-78, final strain at 2:10.
+  // https://commons.wikimedia.org/wiki/File:Scott_Joplin_-_Maple_Leaf_Rag.ogg
+  const credit=note.textContent;
+  let frame=0, time=0, taps=0, run=0, silentStart=null, lastAdvance=0;
   function pause() {
+    run++;
     cancelAnimationFrame(frame);frame=0;
     audio.pause();
     play.textContent=time>=length?'Done':'Play';
   }
-  function tick(now) {
-    time=min(length,max(0,(now-start)/1000));
-    draw(time);
-    if(time>=length) pause();
-    else frame=requestAnimationFrame(tick);
+  function withoutAudio(id) {
+    if(id!==run || !frame || silentStart!==null)return;
+    silentStart=performance.now()-time*1000;
+    audio.pause();
+    note.textContent='Music unavailable. Replay to try again.';
   }
-  function silent() {
-    if(!track) return;
-    audio.pause();audio.removeAttribute('src');audio.load();
-    URL.revokeObjectURL(track);track='';file.value='';
-    note.textContent='Choose your own music to play along. It stays on this device.';
-    music.textContent='Add music';
+  function tick(now) {
+    // Use the media clock even while muted, keeping the footwork on the beat.
+    if(silentStart!==null)time=min(length,max(0,(now-silentStart)/1000));
+    else if(audio.ended)time=length;
+    else if(!audio.seeking && audio.currentTime>time) {
+      time=min(length,audio.currentTime);
+      lastAdvance=now;
+    } else if(now-lastAdvance>4000)withoutAudio(run);
+    draw(time);
+    if(time>=length)pause();
+    else frame=requestAnimationFrame(tick);
   }
   function resume(reset=false) {
     pause();
     if(reset || time>=length) time=0;
-    if(track) {
-      const url=track;
-      audio.currentTime=time;
-      audio.play().catch(error=>{
-        if(url!==track || error.name==='AbortError')return;
-        silent();note.textContent='Could not play that file. Try an MP3 or continue without music.';
-      });
-    }
-    play.textContent='Pause'; start=performance.now()-time*1000;
+    const id=run;
+    silentStart=null;
+    lastAdvance=performance.now();
+    note.textContent=credit;
+    play.textContent='Pause';
+    draw(time);
     frame=requestAnimationFrame(tick);
+    try {
+      if(audio.error)audio.load();
+      if(reset || time===0 || Math.abs(audio.currentTime-time)>.2)audio.currentTime=time;
+      // Keep play() in the tap handler so mobile browsers see the user gesture.
+      audio.play().catch(()=>withoutAudio(id));
+    } catch {withoutAudio(id)}
   }
   function reveal() {
     if(dlg.open)return;
     dlg.showModal();dlg.scrollTop=0;
-    time=0;
+    time=0;note.textContent=credit;
     if(motion.matches) {draw(length);pause()}
     else resume();
   }
   document.querySelectorAll('#teachers .spark').forEach(trigger=>{
     trigger.onclick=()=>{
+      if(!taps && audio.preload==='none') {
+        audio.preload='auto';
+        audio.load();
+      }
       taps=(taps+1)%3;
       hint.textContent=['','Two more taps on the golden rays…','One more tap…'][taps];
       if(!taps)reveal();
@@ -252,18 +268,11 @@
     const r=dlg.getBoundingClientRect();
     if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)dlg.close();
   });
-  dlg.onclose=()=>{pause();silent();time=0};
+  dlg.onclose=()=>{pause();time=0;audio.currentTime=0};
   document.addEventListener('visibilitychange',()=>{if(document.hidden && dlg.open)pause()});
   motion.addEventListener('change',()=>{if(motion.matches && dlg.open)pause()});
-  music.onclick=()=>{if(track)silent();else {pause();file.click()}};
-  audio.loop=true;
-  file.onchange=()=>{
-    const chosen=file.files[0];
-    if(!chosen||!dlg.open)return;
-    track=URL.createObjectURL(chosen);
-    audio.src=track;
-    note.textContent='Local music · '+chosen.name;
-    music.textContent='Remove music';
-    if(motion.matches) {time=0;pause()} else resume(true);
+  music.onclick=()=>{
+    audio.muted=!audio.muted;
+    music.textContent=audio.muted?'Unmute':'Mute';
   };
 })();
